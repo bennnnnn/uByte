@@ -19,9 +19,9 @@ import { UsersTab, AnalyticsTab, GrowthTab, BannerTab, AuditTab, BlogTab, Messag
 
 /* ── Tab header subtitles (concise one-liners per tab) ───────────────────── */
 const TAB_SUBTITLES: Record<Tab, string> = {
-  users:           "Search, filters, and account actions (ban, plan, delete)",
+  users:           "Search, filters, and account actions (ban, reset, delete)",
   analytics:       "Tutorial performance and step heatmap",
-  growth:          "Conversion funnel, signup trend & churn signals",
+  growth:          "Activation funnel, signup trend & churn signals",
   audit:           "Admin action history",
   banner:          "Site-wide announcement banner",
   blog:            "Create and edit blog posts without touching the repo",
@@ -46,7 +46,7 @@ const defaultCls = "text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900 dark:text
 
 export default function AdminPage() {
   const data = useAdminData();
-  const { user, loading, fetching, error, router, tab, setTab, exportUsersCSV, printRef, isSuperAdmin, hasPermission } = data;
+  const { user, loading, fetching, error, router, tab, setTab, exportUsersCSV, isSuperAdmin, hasPermission } = data;
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   // Filter sidebar sections to tabs the current admin has permission for
@@ -227,9 +227,6 @@ export default function AdminPage() {
           {tab === "site-settings"  && <SiteSettingsTab />}
         </div>
       </main>
-
-      {/* Hidden element used by printRevenuePDF */}
-      <div ref={printRef} className="hidden" aria-hidden />
     </div>
   );
 }

@@ -11,9 +11,7 @@ interface Props {
   tutorialSlug: string;
   next: { slug: string; title: string } | null;
   onDismiss: () => void;
-  isPro: boolean;
   stepsDone?: number;
-  totalSteps?: number;
   streakDays?: number;
   totalXp?: number;
   allTutorials?: { slug: string; title: string }[];
@@ -25,9 +23,7 @@ export default function CongratsModal({
   tutorialSlug,
   next,
   onDismiss,
-  isPro,
   stepsDone = 0,
-  totalSteps = 0,
   streakDays = 0,
   totalXp = 0,
   allTutorials = [],

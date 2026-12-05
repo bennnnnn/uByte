@@ -3,13 +3,12 @@
  *
  * Runs once per day (scheduled in vercel.json).
  * 1. Deletes read notifications older than 30 days.
- * 2. Downgrades "canceling" users whose billing period has now ended.
- *    (set by cancelUserPlanGracefully in the Paddle webhook on subscription.canceled)
+ * 2. Deletes push subscriptions older than 90 days.
  *
  * Secured with CRON_SECRET to prevent unauthorised calls.
  */
 import { NextRequest, NextResponse } from "next/server";
-import { deleteOldNotifications, downgradeExpiredCancelingUsers } from "@/lib/db";
+import { deleteOldNotifications } from "@/lib/db";
 import { deleteOldPushSubscriptions } from "@/lib/db/push-subscriptions";
 import { withErrorHandling } from "@/lib/api-utils";
 
@@ -23,20 +22,17 @@ export const GET = withErrorHandling("GET /api/cron/cleanup", async (request: Ne
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const [deletedNotifications, expiredDowngrades, deletedPushSubs] = await Promise.all([
+  const [deletedNotifications, deletedPushSubs] = await Promise.all([
     deleteOldNotifications(30),
-    downgradeExpiredCancelingUsers(),
     // Push subscriptions older than 90 days are expired by browser vendors — clean them up
     deleteOldPushSubscriptions(90),
   ]);
 
   console.log(`[cron/cleanup] Deleted ${deletedNotifications} old notifications`);
-  console.log(`[cron/cleanup] Downgraded ${expiredDowngrades} expired canceling subscriptions`);
   console.log(`[cron/cleanup] Deleted ${deletedPushSubs} stale push subscriptions`);
 
   return NextResponse.json({
     ok: true,
     deleted: { notifications: deletedNotifications, push_subscriptions: deletedPushSubs },
-    downgraded: { expired_subscriptions: expiredDowngrades },
   });
 });

@@ -4,7 +4,7 @@
  */
 
 export const ALL_PERMISSIONS = [
-  "users",        // View and manage users (ban, delete, change plan)
+  "users",        // View and manage users (ban, delete, reset progress)
   "growth",       // View growth metrics and funnel
   "audit",        // View admin audit log
   "admins",       // Manage admin access and permissions
@@ -54,7 +54,7 @@ export const DEFAULT_LIMITED_PERMISSIONS: AdminPermission[] = [
 
 /** Human-readable labels for each permission. */
 export const PERMISSION_LABELS: Record<AdminPermission, string> = {
-  users:       "Users — view, ban, delete, change plan",
+  users:       "Users — view, ban, delete, reset progress",
   growth:      "Growth metrics & funnel",
   audit:       "Audit log",
   admins:      "Admin management",

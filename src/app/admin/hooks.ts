@@ -8,7 +8,7 @@
 
 "use client";
 
-import { useEffect, useState, useRef, useCallback } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/AuthProvider";
 import { apiFetch } from "@/lib/api-client";
@@ -78,8 +78,6 @@ export function useAdminData() {
   const [bannerData, setBannerData] = useState<BannerData | null>(null);
   const [bannerSaving, setBannerSaving] = useState(false);
   const [bannerMessage, setBannerMessage] = useState<string | null>(null);
-
-  const printRef = useRef<HTMLDivElement>(null);
 
   /* ── Initial bulk fetch (runs once after auth resolves) ──────────────── */
   useEffect(() => {
@@ -238,8 +236,6 @@ export function useAdminData() {
     bannerData, setBannerData, bannerSaving, bannerMessage, saveBanner,
     /* computed */
     totalCompletions,
-    /* ref */
-    printRef,
     /* csv export */
     exportUsersCSV,
   };

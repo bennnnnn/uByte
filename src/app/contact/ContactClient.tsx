@@ -6,7 +6,6 @@ import { apiFetch } from "@/lib/api-client";
 
 const SUBJECTS = [
   "General question",
-  "Billing & subscription",
   "Bug report",
   "Feature request",
   "Learning progress or content issue",

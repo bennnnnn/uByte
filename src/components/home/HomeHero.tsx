@@ -27,7 +27,6 @@ export default function HomeHero({
 
   const xp = profile?.xp ?? 0;
   const streak = profile?.streak_days ?? 0;
-  const plan = profile?.plan ?? "free";
   const totalStepsCompleted = Object.values(stepCountByLang ?? {}).reduce((s, v) => s + v, 0);
 
   if (isLoggedIn) {
@@ -39,7 +38,6 @@ export default function HomeHero({
         xp={xp}
         streak={streak}
         totalStepsCompleted={totalStepsCompleted}
-        plan={plan}
       />
     );
   }

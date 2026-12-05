@@ -20,8 +20,6 @@ export interface ProfileData {
   theme: string;
   xp: number;
   streak_days: number;
-  plan: string;
-  subscription_expires_at?: string | null;
   emailVerified: boolean;
   isAdmin: boolean;
   onboarding_goal?: string | null;
@@ -131,8 +129,6 @@ function extractProfile(data: { profile?: Record<string, unknown> }): ProfileDat
     theme: (p.theme as string) || "system",
     xp: (p.xp as number) || 0,
     streak_days: (p.streak_days as number) || 0,
-    plan: (p.plan as string) || "free",
-    subscription_expires_at: (p.subscription_expires_at as string | null) ?? null,
     emailVerified: !!(p.email_verified as number),
     isAdmin: !!(p.is_admin as number),
     onboarding_goal: (p.onboarding_goal as string | null) ?? null,
@@ -240,21 +236,10 @@ export default function AuthProvider({ children }: { children: React.ReactNode }
 
   // ── Auth actions ──
   const signup = useCallback(async (name: string, email: string, password: string): Promise<string | null> => {
-    // Pick up referral code stored by ReferralTracker when user arrived via ?ref= link
-    let referralCode: string | null = null;
-    try {
-      const raw = localStorage.getItem("ubyte_ref");
-      if (raw) {
-        const { code, expires } = JSON.parse(raw) as { code: string; expires: number };
-        if (Date.now() < expires) referralCode = code;
-        localStorage.removeItem("ubyte_ref"); // consume — one use only
-      }
-    } catch { /* ignore */ }
-
     const res = await apiFetch("/api/auth/signup", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, email, password, ...(referralCode ? { referralCode } : {}) }),
+      body: JSON.stringify({ name, email, password }),
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) return data.error || "Signup failed";

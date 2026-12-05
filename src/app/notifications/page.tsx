@@ -10,7 +10,6 @@ import type { Notification } from "@/components/profile/types";
 
 /* ── Type icons (mirrors NotificationsTab) ─────────────────────────────── */
 const TYPE_ICONS: Record<string, string> = {
-  plan: "⭐",
   badge: "🏆",
   streak: "🔥",
   welcome: "👋",

@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, lazy, Suspense } from "react";
-import Link from "next/link";
 import AiFeedbackCard from "@/components/AiFeedbackCard";
 import type { StepProgressState } from "@/hooks/useStepProgress";
 
@@ -13,7 +12,7 @@ interface Props {
 }
 
 export default function TutorialHintPanel({ progress, onRequestHint }: Props) {
-  const { output, status, aiFeedback, setAiFeedback, aiFeedbackLoading, aiFeedbackUpgrade, aiFeedbackLoginRequired } = progress;
+  const { output, status, aiFeedback, setAiFeedback, aiFeedbackLoading, aiFeedbackLoginRequired } = progress;
   const [authOpen, setAuthOpen] = useState(false);
   const [authMode, setAuthMode] = useState<"signup" | "login">("signup");
 
@@ -31,7 +30,7 @@ export default function TutorialHintPanel({ progress, onRequestHint }: Props) {
         </p>
       )}
 
-      {!aiFeedbackLoading && aiFeedbackLoginRequired && !aiFeedbackUpgrade && !aiFeedback && (
+      {!aiFeedbackLoading && aiFeedbackLoginRequired && !aiFeedback && (
         <div className="space-y-2">
           <p className="text-sm font-semibold text-indigo-800 ">
             Sign in to get hints when you&apos;re stuck
@@ -58,8 +57,7 @@ export default function TutorialHintPanel({ progress, onRequestHint }: Props) {
         </div>
       )}
 
-
-      {!aiFeedbackLoading && !aiFeedback && !aiFeedbackUpgrade && !aiFeedbackLoginRequired && (
+      {!aiFeedbackLoading && !aiFeedback && !aiFeedbackLoginRequired && (
         <button
           type="button"
           onClick={onRequestHint}

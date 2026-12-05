@@ -1,10 +1,12 @@
 import Link from "next/link";
-import { getLangIcon } from "@/lib/languages/icons";
+import { getLangIcon, LANGUAGE_TAGLINES } from "@/lib/languages/icons";
 import { getTotalLessonCount } from "@/lib/tutorial-steps";
 import { tutorialLangUrl } from "@/lib/urls";
 import { getAllTutorials } from "@/lib/tutorials";
 import type { PopularLanguage } from "@/lib/db/home-popular";
 import type { SupportedLanguage } from "@/lib/languages/types";
+import SectionHeading from "./SectionHeading";
+import { FEATURED_LANG_ORDER, LANG_ACCENTS, STARTER_LABELS } from "./lang-accents";
 
 interface Props {
   languages: PopularLanguage[];
@@ -15,148 +17,104 @@ interface Props {
 export default function TrendingSection({ languages, compact = false }: Props) {
   if (languages.length === 0) return null;
 
-  const featuredOrder: SupportedLanguage[] = ["python", "go", "javascript", "typescript", "sql", "java", "rust", "csharp", "cpp"];
-  const STARTER_LABELS: Partial<Record<SupportedLanguage, string>> = {
-    python: "Best for beginners",
-    go: "Best for backend basics",
-    javascript: "Best for web",
-    typescript: "Best for JavaScript developers",
-    sql: "Best for data fundamentals",
-    java: "Best for structured OOP",
-    rust: "Best for systems thinking",
-    csharp: "Best for .NET and Unity",
-    cpp: "Best for performance-focused learning",
+  const rank = (slug: string) => {
+    const i = FEATURED_LANG_ORDER.indexOf(slug as SupportedLanguage);
+    return i === -1 ? 99 : i;
   };
-
-  const sorted = [...languages].sort((a, b) => {
-    const aRank = featuredOrder.indexOf(a.slug as SupportedLanguage);
-    const bRank = featuredOrder.indexOf(b.slug as SupportedLanguage);
-    return (aRank === -1 ? 99 : aRank) - (bRank === -1 ? 99 : bRank);
-  });
-  const featured = sorted.slice(0, 3);
-  const allLangs = sorted.slice(0, compact ? 3 : 9);
+  const sorted = [...languages].sort((a, b) => rank(a.slug) - rank(b.slug));
+  const shown = sorted.slice(0, compact ? 3 : 9);
 
   return (
     <section aria-labelledby="tutorials-heading">
-
-      {!compact && (
-        <div className="mb-10">
-          <div className="mb-5 flex items-center justify-between">
-            <div>
-              <p className="mb-0.5 text-xs font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">
-                Start here
-              </p>
-              <h2 className="text-xl font-bold text-zinc-900 dark:text-zinc-100">
-                Recommended first tracks
-              </h2>
-            </div>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-3">
-            {featured.map(lang => {
-              const supportedLang = lang.slug as SupportedLanguage;
-              const lessons = getTotalLessonCount(supportedLang);
-              const tutorials = getAllTutorials(supportedLang);
-              const topicCount = tutorials.length;
-              const totalMinutes = tutorials.reduce((sum, tutorial) => sum + tutorial.estimatedMinutes, 0);
-              return (
-                <Link
-                  key={lang.slug}
-                  href={tutorialLangUrl(lang.slug)}
-                  className="group flex flex-col rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-md dark:border-zinc-700/60 dark:bg-zinc-800/80 dark:hover:border-indigo-700"
-                >
-                  {/* Icon + name */}
-                  <div className="flex items-center gap-3">
-                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-zinc-50 text-2xl dark:bg-zinc-700">
-                      {getLangIcon(lang.slug)}
-                    </span>
-                    <p className="text-lg font-bold text-zinc-900 group-hover:text-indigo-600 dark:text-zinc-100 dark:group-hover:text-indigo-400">
-                      {lang.name}
-                    </p>
-                  </div>
-
-                  <p className="mt-4 text-xs font-semibold uppercase tracking-widest text-indigo-500 dark:text-indigo-400">
-                    {STARTER_LABELS[supportedLang] ?? "Structured track"}
-                  </p>
-                  <div className="mt-3 flex flex-wrap gap-2 text-xs text-zinc-500 dark:text-zinc-400">
-                    <span className="rounded-full bg-zinc-100 px-2.5 py-1 dark:bg-zinc-700/70">{topicCount} topics</span>
-                    <span className="rounded-full bg-zinc-100 px-2.5 py-1 dark:bg-zinc-700/70">{lessons} lessons</span>
-                    <span className="rounded-full bg-zinc-100 px-2.5 py-1 dark:bg-zinc-700/70">~{Math.max(1, Math.round(totalMinutes / 60))}h</span>
-                  </div>
-
-                  {/* CTA */}
-                  <p className="mt-auto pt-5 text-right text-sm font-semibold text-indigo-600 group-hover:underline dark:text-indigo-400">
-                    Start track →
-                  </p>
-                </Link>
-              );
-            })}
-          </div>
-        </div>
+      {compact ? (
+        <h2 id="tutorials-heading" className="mb-5 text-2xl font-black tracking-tight text-zinc-900">
+          More tracks to explore
+        </h2>
+      ) : (
+        <SectionHeading
+          id="tutorials-heading"
+          eyebrow="Choose your track"
+          title="9 languages. One playground."
+          subtitle="Every track is a structured path of short, hands-on lessons. Start anywhere — switch anytime."
+        />
       )}
 
-      {/* ── All tutorials grid ───────────────────────────────────────── */}
-      <div>
-        <div className="mb-5">
-          {!compact && (
-            <p className="mb-0.5 text-xs font-bold uppercase tracking-widest text-zinc-400 dark:text-zinc-500">
-              Full catalog
-            </p>
-          )}
-          <h2 id="tutorials-heading" className="text-xl font-bold text-zinc-900 dark:text-zinc-100">
-            {compact ? "Other tracks to explore" : "Browse all languages"}
-          </h2>
-        </div>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {shown.map((lang, idx) => {
+          const slug = lang.slug as SupportedLanguage;
+          const accent = LANG_ACCENTS[slug] ?? LANG_ACCENTS.python;
+          const tutorials = getAllTutorials(slug);
+          const lessons = getTotalLessonCount(slug);
+          const hours = Math.max(1, Math.round(tutorials.reduce((s, t) => s + t.estimatedMinutes, 0) / 60));
+          const isTopPick = !compact && idx === 0;
 
-        <div className={`grid gap-4 ${compact ? "grid-cols-1 sm:grid-cols-3" : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4"}`}>
-          {allLangs.map(lang => {
-            const supportedLang = lang.slug as SupportedLanguage;
-            const lessons = getTotalLessonCount(supportedLang);
-            const tutorials = getAllTutorials(supportedLang);
-            const totalMinutes = tutorials.reduce((sum, tutorial) => sum + tutorial.estimatedMinutes, 0);
-            return (
-              <Link
-                key={lang.slug}
-                href={tutorialLangUrl(lang.slug)}
-                className="group flex min-h-[120px] flex-col rounded-xl border border-zinc-200 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-md dark:border-zinc-700/60 dark:bg-zinc-800/80 dark:hover:border-indigo-700"
-              >
-                {/* Icon + name + lesson count inline */}
-                <div className="flex items-center gap-2.5">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-zinc-50 text-lg dark:bg-zinc-700">
-                    {getLangIcon(lang.slug)}
-                  </span>
-                  <p className="text-sm font-bold leading-tight text-zinc-900 group-hover:text-indigo-600 dark:text-zinc-100 dark:group-hover:text-indigo-400">
-                    {lang.name}
-                    <span className="ml-2 font-normal text-zinc-400 dark:text-zinc-500">{lessons} lessons</span>
-                  </p>
-                </div>
-
-                {/* Learner count + CTA row */}
-                <div className="mt-auto flex items-center justify-between pt-4">
-                  <span className="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">
-                    {tutorials.length} topics · ~{Math.max(1, Math.round(totalMinutes / 60))}h
-                  </span>
-                  <span className="text-xs font-semibold text-indigo-600 group-hover:underline dark:text-indigo-400">
-                    Start →
-                  </span>
-                </div>
-              </Link>
-            );
-          })}
-        </div>
-
-        {!compact && (
-          <div className="mt-6 text-center">
+          return (
             <Link
-              href="/tutorial"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+              key={lang.slug}
+              href={tutorialLangUrl(lang.slug)}
+              className="group relative flex flex-col overflow-hidden rounded-3xl border border-zinc-200/80 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-transparent hover:shadow-2xl hover:shadow-zinc-300/50"
             >
-              Browse all tutorials →
+              {/* Gradient border on hover */}
+              <span
+                aria-hidden
+                className={`pointer-events-none absolute inset-0 rounded-3xl bg-gradient-to-br ${accent.gradient} opacity-0 transition-opacity duration-300 [mask:linear-gradient(#000_0_0)_content-box_exclude,linear-gradient(#000_0_0)] p-[1.5px] group-hover:opacity-100`}
+              />
+              {/* Soft colour glow */}
+              <span
+                aria-hidden
+                className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full opacity-40 transition-all duration-500 group-hover:scale-125 group-hover:opacity-80"
+                style={{ background: `radial-gradient(circle, ${accent.glow}, transparent 70%)` }}
+              />
+
+              <div className="relative flex items-start justify-between gap-3">
+                <span
+                  className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br ${accent.gradient} text-3xl shadow-lg transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110`}
+                >
+                  <span className="drop-shadow-sm">{getLangIcon(lang.slug)}</span>
+                </span>
+                {isTopPick && (
+                  <span className="rounded-full bg-zinc-900 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white">
+                    Top pick
+                  </span>
+                )}
+              </div>
+
+              <h3 className="relative mt-5 text-xl font-black tracking-tight text-zinc-900">
+                {lang.name}
+              </h3>
+              <p className={`relative mt-1 text-xs font-bold uppercase tracking-[0.14em] ${accent.text}`}>
+                {STARTER_LABELS[slug] ?? "Structured track"}
+              </p>
+              <p className="relative mt-3 text-sm leading-relaxed text-zinc-500">
+                {LANGUAGE_TAGLINES[slug]}
+              </p>
+
+              <div className="relative mt-6 flex items-center justify-between border-t border-zinc-100 pt-4">
+                <span className="text-xs font-semibold text-zinc-500">
+                  {tutorials.length} topics · {lessons} lessons · ~{hours}h
+                </span>
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-zinc-100 text-zinc-600 transition-all duration-300 group-hover:bg-zinc-900 group-hover:text-white">
+                  <svg className="h-4 w-4 transition-transform group-hover:translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                  </svg>
+                </span>
+              </div>
             </Link>
-          </div>
-        )}
+          );
+        })}
       </div>
 
+      {!compact && (
+        <div className="mt-10 text-center">
+          <Link
+            href="/tutorial"
+            className="inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-white px-6 py-3 text-sm font-bold text-zinc-800 shadow-sm transition-all hover:-translate-y-0.5 hover:border-zinc-300 hover:shadow-md"
+          >
+            See every tutorial
+            <span aria-hidden>→</span>
+          </Link>
+        </div>
+      )}
     </section>
   );
 }

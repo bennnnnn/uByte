@@ -16,7 +16,6 @@ import {
   getSafeNextPath,
   type AuthPageMode,
 } from "@/lib/auth-redirect";
-import { readStoredReferralCode } from "@/components/ReferralTracker";
 
 type Mode = "login" | "signup" | "forgot";
 
@@ -26,7 +25,7 @@ const LOGIN_EYEBROW = "Welcome back";
 const SIGNUP_VALUE_POINTS = [
   "Free lessons across 9 languages",
   "Live code execution right in your browser",
-  "Pay only when you want detailed hints",
+  "AI hints when you get stuck, always free",
 ];
 
 const LOGIN_VALUE_POINTS = [
@@ -67,9 +66,7 @@ export default function AuthPage({ variant }: { variant: AuthPageMode }) {
   const handlingSubmitRef = useRef(false);
 
   const nextPath = getSafeNextPath(searchParams.get("next"));
-  // Read referral code from localStorage so it survives the OAuth redirect
-  const storedRef = typeof window !== "undefined" ? readStoredReferralCode() : null;
-  const googleHref = buildGoogleAuthHref(mode === "signup" ? "signup" : "login", nextPath, storedRef);
+  const googleHref = buildGoogleAuthHref(mode === "signup" ? "signup" : "login", nextPath);
   const isSignupPage = mode === "signup";
   const isForgotPage = mode === "forgot";
 

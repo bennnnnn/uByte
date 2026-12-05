@@ -214,98 +214,6 @@ export async function incrementTokenVersion(userId: number): Promise<number> {
   return (row?.token_version as number) ?? 0;
 }
 
-export async function getUserPlan(userId: number): Promise<string> {
-  const sql = getSql();
-  const [row] = await sql`SELECT plan FROM users WHERE id = ${userId}`;
-  return (row?.plan as string) ?? "free";
-}
-
-/** Update user plan and optionally save the Paddle customer ID. */
-export async function updateUserPlan(
-  userId: number,
-  plan: string,
-  paddleCustomerId?: string
-): Promise<void> {
-  const sql = getSql();
-  if (paddleCustomerId) {
-    await sql`UPDATE users SET plan = ${plan}, paddle_customer_id = ${paddleCustomerId} WHERE id = ${userId}`;
-  } else {
-    await sql`UPDATE users SET plan = ${plan} WHERE id = ${userId}`;
-  }
-}
-
-/** Ensure the subscription_expires_at column exists. Called lazily from cancellation paths only. */
-async function ensureSubscriptionExpiresAtColumn(): Promise<void> {
-  /* schema via npm run migrate */
-}
-
-/**
- * Stores the trial end date (current_billing_period.ends_at from Paddle) so the
- * UI can show a countdown. Does NOT change the plan column.
- */
-export async function setTrialExpiry(userId: number, expiresAt: string): Promise<void> {
-  const sql = getSql();
-  await ensureSubscriptionExpiresAtColumn();
-  await sql`UPDATE users SET subscription_expires_at = ${expiresAt} WHERE id = ${userId}`;
-}
-
-/**
- * Marks a subscription as cancelled but keeps the plan active until the
- * billing period ends. Called from the Paddle webhook on subscription.canceled.
- *
- * plan becomes "canceling" — hasPaidAccess() treats this as paid until expiry.
- * A daily cron (see /api/cron/cleanup) downgrades expired "canceling" users.
- */
-export async function cancelUserPlanGracefully(
-  userId: number,
-  expiresAt: string // ISO-8601 from Paddle current_billing_period.ends_at
-): Promise<void> {
-  const sql = getSql();
-  await ensureSubscriptionExpiresAtColumn();
-  await sql`
-    UPDATE users
-    SET plan = 'canceling', subscription_expires_at = ${expiresAt}
-    WHERE id = ${userId}
-  `;
-}
-
-/**
- * Downgrade users whose access has expired:
- * - "canceling": billing period ended; revert to free.
- * - "pro": referral-reward grants set plan='pro' + subscription_expires_at=+30d.
- *   Real paying subscribers never have subscription_expires_at set (only set on
- *   cancellation which flips the plan to 'canceling'), so including 'pro' here
- *   only catches the referral case without touching real subscribers.
- *
- * Safety net for missed Paddle webhooks — Paddle is always the source of truth.
- */
-export async function downgradeExpiredCancelingUsers(): Promise<number> {
-  const sql = getSql();
-  await ensureSubscriptionExpiresAtColumn();
-  const result = await sql`
-    UPDATE users
-    SET plan = 'free', subscription_expires_at = NULL
-    WHERE plan IN ('canceling', 'pro')
-      AND subscription_expires_at IS NOT NULL
-      AND subscription_expires_at::timestamptz < NOW()
-    RETURNING id
-  `;
-  return result.length;
-}
-
-/** Save a Paddle customer ID to an existing user record (without changing their plan). */
-export async function savePaddleCustomerId(userId: number, paddleCustomerId: string): Promise<void> {
-  const sql = getSql();
-  await sql`UPDATE users SET paddle_customer_id = ${paddleCustomerId} WHERE id = ${userId} AND paddle_customer_id IS NULL`;
-}
-
-/** Look up user by Paddle customer ID. */
-export async function getUserByPaddleCustomerId(paddleCustomerId: string): Promise<User | undefined> {
-  const sql = getSql();
-  const [row] = await sql`SELECT * FROM users WHERE paddle_customer_id = ${paddleCustomerId}`;
-  return row as User | undefined;
-}
-
 export async function getPublicProfile(userId: number): Promise<{
   id: number; name: string; avatar: string; bio: string;
   xp: number; streak_days: number; longest_streak: number;
@@ -379,7 +287,7 @@ export async function verifyEmail(token: string): Promise<User | undefined> {
   return user as User;
 }
 
-/** Returns the total number of registered users (for social proof on pricing page). */
+/** Returns the total number of registered users (for public social-proof stats). */
 export async function getTotalUserCount(): Promise<number> {
   const sql = getSql();
   const rows = await sql`SELECT COUNT(*) AS cnt FROM users`;

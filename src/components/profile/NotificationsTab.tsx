@@ -7,7 +7,6 @@ import { apiFetch } from "@/lib/api-client";
 import type { Notification } from "./types";
 
 const TYPE_ICONS: Record<string, string> = {
-  plan: "⭐",
   badge: "🏆",
   streak: "🔥",
   welcome: "👋",

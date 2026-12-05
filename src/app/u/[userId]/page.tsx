@@ -100,7 +100,7 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
 
   return (
     <div className="mx-auto max-w-3xl px-6 py-12">
-      <script async
+      <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify([personJsonLd, breadcrumbJsonLd]).replace(/</g, "\\u003c"),

@@ -116,7 +116,7 @@ export const GET = withErrorHandling("GET /api/auth/google/callback", async (req
         user.id,
         "success",
         "Welcome to uByte! 🎉",
-        "Your account is ready. Start with a tutorial and use paid hints only when you want extra help.",
+        "Your account is ready. Start with a tutorial and ask for an AI hint whenever you want extra help.",
         "/tutorial/go"
       ).catch(() => {});
     }

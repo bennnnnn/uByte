@@ -5,7 +5,6 @@ import type { TutorialStep } from "@/lib/tutorial-steps";
 import type { AiFeedbackSchema } from "@/lib/ai/feedback-client";
 import type { FailureKind } from "@/lib/step-validation";
 import { useAuth } from "@/components/AuthProvider";
-import { hasPaidAccess } from "@/lib/plans";
 import { apiFetch } from "@/lib/api-client";
 import { useToast } from "@/components/Toast";
 import { useTutorialAiHints } from "@/hooks/tutorial/useTutorialAiHints";
@@ -26,7 +25,6 @@ export interface StepProgressState {
   aiFeedback: AiFeedbackSchema | null;
   setAiFeedback: (v: AiFeedbackSchema | null) => void;
   aiFeedbackLoading: boolean;
-  aiFeedbackUpgrade: boolean;
   aiFeedbackLoginRequired: boolean;
   failCount: number;
   showInlineChat: boolean;
@@ -51,8 +49,7 @@ export function useStepProgress(
   userId?: number
 ): StepProgressState {
   void next;
-  const { toggleProgress, incrementStepCount, profile, refreshProfile } = useAuth();
-  const isPro = hasPaidAccess(profile?.plan);
+  const { toggleProgress, incrementStepCount, refreshProfile } = useAuth();
   const { toast } = useToast();
 
   const [stepIndex, setStepIndex] = useState(0);
@@ -72,7 +69,6 @@ export function useStepProgress(
     aiFeedback,
     setAiFeedback,
     aiFeedbackLoading,
-    aiFeedbackUpgrade,
     aiFeedbackLoginRequired,
     hintInflightRef,
     pendingAutoHintRef,
@@ -81,7 +77,6 @@ export function useStepProgress(
     clearHints,
   } = useTutorialAiHints({
     userId,
-    isPro,
     tutorialSlug,
     lang,
     stepIndex,
@@ -212,7 +207,6 @@ export function useStepProgress(
     aiFeedback,
     setAiFeedback,
     aiFeedbackLoading,
-    aiFeedbackUpgrade,
     aiFeedbackLoginRequired,
     failCount,
     showInlineChat,

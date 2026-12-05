@@ -45,7 +45,7 @@ export default async function LeaderboardPage() {
 
   return (
     <>
-      <script async
+      <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />

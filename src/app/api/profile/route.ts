@@ -35,8 +35,6 @@ function buildProfile(user: User) {
     has_password_login: userHasPasswordLogin(user.password_hash),
     is_admin: user.is_admin,
     email_verified: user.email_verified,
-    plan: user.plan ?? "free",
-    subscription_expires_at: user.subscription_expires_at ?? null,
     email_marketing: user.email_marketing !== 0,
     onboarding_goal: user.onboarding_goal ?? null,
     onboarding_lang: user.onboarding_lang ?? null,

@@ -11,8 +11,6 @@ export const SITE_SETTING_DEFAULTS: Record<string, string> = {
   registration_open:            "1",
   maintenance_mode:             "0",
   ai_enabled:                   "1",
-  referral_enabled:             "1",
-  pro_features_enabled:         "1",
 };
 
 // Keep backward-compat alias

@@ -1,9 +1,7 @@
 import { NextResponse } from "next/server";
 import { createHash } from "crypto";
 import { getCachedAiResponse, setCachedAiResponse } from "@/lib/db/ai-feedback-responses";
-import { canMakeAiCall, getLifetimeAiHintCount, incrementTodayAiUsage, isInCooldown, setLastAiCallAt, AI_COOLDOWN_SECONDS, FREE_HINT_LIMIT } from "@/lib/db/ai-usage";
-import { getUserById } from "@/lib/db";
-import { hasPaidAccess } from "@/lib/plans";
+import { canMakeAiCall, incrementTodayAiUsage, isInCooldown, setLastAiCallAt, AI_COOLDOWN_SECONDS } from "@/lib/db/ai-usage";
 import { isFeatureEnabled } from "@/lib/db/site-settings";
 import { callAiFeedback } from "@/lib/ai/feedback-client";
 import { withErrorHandling, protectedRoute, parseJsonBody } from "@/lib/api-utils";
@@ -67,23 +65,11 @@ export const POST = withErrorHandling(
     modelName: MODEL_NAME,
   };
 
-  // Plan check — free users get FREE_HINT_LIMIT lifetime hints before upgrade is required.
-  const [dbUser, proFeaturesEnabled] = await Promise.all([getUserById(user.userId), isFeatureEnabled("pro_features_enabled")]);
-  if (proFeaturesEnabled && !hasPaidAccess(dbUser?.plan)) {
-    const lifetimeUsed = await getLifetimeAiHintCount(user.userId);
-    if (lifetimeUsed >= FREE_HINT_LIMIT) {
-      return NextResponse.json(
-        { error: "upgrade_required", hintsUsed: lifetimeUsed, limit: FREE_HINT_LIMIT },
-        { status: 402 }
-      );
-    }
-  }
-
-  // Cache hit — return immediately at no cost (Pro users only reach this point)
+  // Cache hit — return immediately at no cost
   const cached = await getCachedAiResponse(cacheKey);
   if (cached) return NextResponse.json(cached);
 
-  // Daily quota check (Pro users)
+  // Daily quota check (same for every user — protects AI cost)
   const { allowed, used, limit } = await canMakeAiCall(user.userId);
   if (!allowed) {
     return NextResponse.json(

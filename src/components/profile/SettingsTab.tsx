@@ -11,7 +11,6 @@ import DangerZoneSection from "./settings/DangerZoneSection";
 
 interface Props {
   profile: Profile;
-  plan?: string;
   onSave: (data: { name: string; bio: string }) => Promise<boolean>;
   onChangePassword: (currentPw: string, newPw: string) => Promise<string | null>;
   onDeleteAccount: () => Promise<void>;

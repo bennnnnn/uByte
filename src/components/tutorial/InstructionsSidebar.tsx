@@ -52,10 +52,10 @@ export default function InstructionsSidebar({
   onContinueAfterPass,
   onRequestHint,
 }: Props) {
-  const { stepIndex, status, completedSteps, skippedSteps, tutorialDone, aiFeedback, aiFeedbackLoading, aiFeedbackUpgrade, aiFeedbackLoginRequired, failCount } = progress;
+  const { stepIndex, status, completedSteps, skippedSteps, tutorialDone, aiFeedback, aiFeedbackLoading, aiFeedbackLoginRequired, failCount } = progress;
   const { profile } = useAuth();
   const isGuest = !profile;
-  const aiHintActive = aiFeedbackLoading || !!aiFeedback || aiFeedbackUpgrade || aiFeedbackLoginRequired;
+  const aiHintActive = aiFeedbackLoading || !!aiFeedback || aiFeedbackLoginRequired;
   const dotsRef = useRef<HTMLDivElement>(null);
 
   // Scroll active step dot into view when step or done-state changes

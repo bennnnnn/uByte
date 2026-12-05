@@ -36,11 +36,11 @@ const VALUES = [
   },
   {
     title: "Free for everyone",
-    body: "Every lesson is free. No paywalls on content. Pro only adds detailed hints and extra guidance for learners who want help without leaving the lesson.",
+    body: "Every lesson is free. No paywalls, no paid tiers — AI hints and guidance are included for every learner, right inside the lesson.",
   },
   {
     title: "Help when you want it",
-    body: "The core product stays simple: learn for free, then pay only if you want detailed hints at the exact point where you're stuck.",
+    body: "Stuck on a step? Ask for an AI hint at the exact point where you're stuck — without leaving the lesson.",
   },
 ];
 
@@ -67,7 +67,7 @@ export default function AboutPage() {
     "@type": "AboutPage",
     name: `About ${APP_NAME}`,
     description:
-      "Learn why uByte focuses on free interactive coding tutorials with optional paid hints.",
+      "Learn why uByte focuses on free interactive coding tutorials with built-in AI hints.",
     url: absoluteUrl("/about"),
     mainEntity: buildOrganizationJsonLd(),
   };
@@ -92,7 +92,7 @@ export default function AboutPage() {
           </h1>
           <p className="mt-5 max-w-2xl text-lg text-zinc-600 dark:text-zinc-400">
             uByte is a free, interactive learning platform focused on tutorials across multiple languages.
-            Every lesson runs in your browser. Pay only if you want detailed hints. No fluff.
+            Every lesson runs in your browser. Everything is free. No fluff.
           </p>
         </section>
 
@@ -109,7 +109,7 @@ export default function AboutPage() {
               the fastest path from zero to productive is hands on, in your browser, with immediate feedback.</strong>
             </p>
             <p>
-              That means live code execution, focused lessons, and optional paid hints right inside the tutorial.
+              That means live code execution, focused lessons, and free AI hints right inside the tutorial.
               No setup required — open a browser, start writing code.
             </p>
           </div>

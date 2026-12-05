@@ -23,13 +23,13 @@ const securityHeaders = [
       // accounts.google.com required for Google One Tap / GSI stylesheet (gsi/style).
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com",
       "font-src 'self' https://fonts.gstatic.com",
-      // Go Playground, Sentry, Vercel Analytics/Vitals, Paddle API, Google OAuth.
+      // Go Playground, Sentry, Vercel Analytics/Vitals, Google OAuth.
       // Fixed: vitals.vercel-insights.com was missing the https:// scheme.
       "connect-src 'self' https://go.dev https://*.sentry.io https://va.vercel-scripts.com https://vitals.vercel-insights.com https://oauth2.googleapis.com https://www.googleapis.com https://accounts.google.com",
       // Restrict where forms may be submitted (prevents open-redirect via <form action>).
       "form-action 'self' https://accounts.google.com",
       "img-src 'self' data: https:",
-      // Paddle checkout overlay + Google One Tap run in iframes.
+      // Google One Tap runs in an iframe.
       "frame-src https://accounts.google.com",
       // Prevent <base> tag injection (could redirect all relative URLs to an attacker's origin).
       "base-uri 'self'",
@@ -116,7 +116,7 @@ const nextConfig: NextConfig = {
       // Legacy: /practice-exams → tutorials (exams/certifications product removed)
       { source: "/practice-exams", destination: "/tutorial", permanent: true },
       { source: "/practice-exams/:path*", destination: "/tutorial/:path*", permanent: true },
-      // Pricing/billing pages removed — everything is free
+      // Legacy URLs from before uByte became fully free — keep redirecting old links.
       { source: "/pricing", destination: "/tutorial", permanent: true },
       { source: "/billing", destination: "/tutorial", permanent: true },
       { source: "/referral", destination: "/tutorial", permanent: true },

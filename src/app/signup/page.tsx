@@ -5,7 +5,7 @@ import AuthPage from "@/components/auth/AuthPage";
 /** Auth SEO: defined here only — `signup/layout.tsx` is a passthrough (single source of truth). */
 export const metadata: Metadata = {
   title: "Create your free account — uByte",
-  description: "Join uByte for free and start learning through interactive tutorials with live code, saved progress, and optional paid hints.",
+  description: "Join uByte for free and start learning through interactive tutorials with live code, saved progress, and free AI hints.",
   robots: { index: false, follow: false },
 };
 

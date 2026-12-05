@@ -92,7 +92,7 @@ export async function requireSuperAdmin(): Promise<
 
 /**
  * Super admins, or limited admins whose effective permissions include "users"
- * (ban, delete, change plan, etc.). Matches the Users tab visibility.
+ * (ban, delete, reset progress, etc.). Matches the Users tab visibility.
  */
 export async function requireAdminUsersManagement(): Promise<
   { admin: User; response: null } | { admin: null; response: NextResponse }

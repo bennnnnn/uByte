@@ -39,11 +39,6 @@ jobs:
           JWT_SECRET: ci-secret-at-least-32-characters-long
           NEXT_PUBLIC_GOOGLE_CLIENT_ID: 000000000000-ci.apps.googleusercontent.com
           NEXT_PUBLIC_BASE_URL: https://www.ubyte.dev
-          PADDLE_WEBHOOK_SECRET: ci-paddle-webhook-secret-min-32-chars
-          PADDLE_API_KEY: ci-paddle-api-key
-          NEXT_PUBLIC_PADDLE_CLIENT_TOKEN: test_ci_token
-          NEXT_PUBLIC_PADDLE_PRO_PRICE_ID: pri_ci_monthly
-          NEXT_PUBLIC_PADDLE_YEARLY_PRICE_ID: pri_ci_yearly
           GOOGLE_CLIENT_ID: 000000000000-ci.apps.googleusercontent.com
           GOOGLE_CLIENT_SECRET: ci-google-secret
 
@@ -74,11 +69,6 @@ jobs:
           JWT_SECRET: ci-secret-at-least-32-characters-long
           NEXT_PUBLIC_GOOGLE_CLIENT_ID: 000000000000-ci.apps.googleusercontent.com
           NEXT_PUBLIC_BASE_URL: http://127.0.0.1:3000
-          PADDLE_WEBHOOK_SECRET: ci-paddle-webhook-secret-min-32-chars
-          PADDLE_API_KEY: ci-paddle-api-key
-          NEXT_PUBLIC_PADDLE_CLIENT_TOKEN: test_ci_token
-          NEXT_PUBLIC_PADDLE_PRO_PRICE_ID: pri_ci_monthly
-          NEXT_PUBLIC_PADDLE_YEARLY_PRICE_ID: pri_ci_yearly
           GOOGLE_CLIENT_ID: 000000000000-ci.apps.googleusercontent.com
           GOOGLE_CLIENT_SECRET: ci-google-secret
 

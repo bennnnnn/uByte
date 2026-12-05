@@ -15,7 +15,6 @@ interface Notification {
 }
 
 const TYPE_ICONS: Record<string, string> = {
-  plan:    "⭐",
   badge:   "🏆",
   streak:  "🔥",
   welcome: "👋",

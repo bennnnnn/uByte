@@ -147,7 +147,6 @@ function SettingsPage() {
 
         <SettingsTab
           profile={profile}
-          plan={profile.plan}
           onSave={saveProfile}
           onChangePassword={changePassword}
           onDeleteAccount={deleteAccount}

@@ -7,7 +7,6 @@ import type { FailureKind } from "@/lib/step-validation";
 
 export function useTutorialAiHints(opts: {
   userId?: number;
-  isPro: boolean;
   tutorialSlug: string;
   lang: string;
   stepIndex: number;
@@ -18,7 +17,6 @@ export function useTutorialAiHints(opts: {
 }) {
   const [aiFeedback, setAiFeedback] = useState<AiFeedbackSchema | null>(null);
   const [aiFeedbackLoading, setAiFeedbackLoading] = useState(false);
-  const [aiFeedbackUpgrade, setAiFeedbackUpgrade] = useState(false);
   const [aiFeedbackLoginRequired, setAiFeedbackLoginRequired] = useState(false);
   const hintInflightRef = useRef(false);
   const pendingAutoHintRef = useRef<{
@@ -62,14 +60,8 @@ export function useTutorialAiHints(opts: {
       hintInflightRef.current = false;
       return;
     }
-    if (!opts.isPro) {
-      setAiFeedbackUpgrade(true);
-      hintInflightRef.current = false;
-      return;
-    }
     hintInflightRef.current = true;
     setAiFeedbackLoading(true);
-    setAiFeedbackUpgrade(false);
     apiFetch("/api/tutorial-hint", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -85,15 +77,15 @@ export function useTutorialAiHints(opts: {
     })
       .then(async (r) => {
         const d = await r.json();
-        if (r.status === 402 && d?.error === "upgrade_required") {
-          setAiFeedback(null);
-          setAiFeedbackUpgrade(true);
-        } else if (d?.friendly_one_liner) {
+        if (d?.friendly_one_liner) {
           setAiFeedback(d as AiFeedbackSchema);
         } else {
           setAiFeedback({
-            friendly_one_liner: "Hint is temporarily unavailable. Check the output above.",
-            root_cause: "ai_unavailable",
+            friendly_one_liner:
+              r.status === 429 && typeof d?.message === "string"
+                ? d.message
+                : "Hint is temporarily unavailable. Check the output above.",
+            root_cause: r.status === 429 ? "rate_limited" : "ai_unavailable",
             evidence: [],
             hint: fallback.hint,
             next_step: fallback.nextStep,
@@ -130,7 +122,6 @@ export function useTutorialAiHints(opts: {
 
   function clearHints() {
     setAiFeedback(null);
-    setAiFeedbackUpgrade(false);
     setAiFeedbackLoginRequired(false);
     hintInflightRef.current = false;
     pendingAutoHintRef.current = null;
@@ -140,7 +131,6 @@ export function useTutorialAiHints(opts: {
     aiFeedback,
     setAiFeedback,
     aiFeedbackLoading,
-    aiFeedbackUpgrade,
     aiFeedbackLoginRequired,
     hintInflightRef,
     pendingAutoHintRef,
