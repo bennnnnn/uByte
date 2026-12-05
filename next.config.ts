@@ -120,6 +120,11 @@ const nextConfig: NextConfig = {
       { source: "/pricing", destination: "/tutorial", permanent: true },
       { source: "/billing", destination: "/tutorial", permanent: true },
       { source: "/referral", destination: "/tutorial", permanent: true },
+      // Email/password auth was removed (Google-only sign-in). Links in already-sent
+      // verification / password-reset emails land on the sign-in page instead of a 404.
+      { source: "/reset-password", destination: "/login", permanent: false },
+      { source: "/verify-email", destination: "/login", permanent: false },
+      { source: "/forgot-password", destination: "/login", permanent: false },
     ];
   },
   async headers() {

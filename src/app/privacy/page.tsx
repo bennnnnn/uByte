@@ -54,7 +54,7 @@ export default function PrivacyPage() {
       </Section>
 
       <Section title="Data We Collect">
-        <p><strong>Account data</strong> — when you register, we collect your name, email address, and a hashed password (we never store your password in plain text). If you sign in with Google, we receive your name, email, and Google account ID.</p>
+        <p><strong>Account data</strong> — you sign up and sign in with Google. When you do, we receive your name, email address, and Google account ID from Google. We never ask for or receive your Google password, and new accounts have no uByte password. Accounts created before we moved to Google-only sign-in may still have a legacy hashed password on file; it is no longer used to sign in and is deleted together with your account.</p>
         <p><strong>Learning progress</strong> — tutorial step completions, bookmarks, XP points, streaks, and achievements.</p>
         <p><strong>Code submissions</strong> — code you write and run in tutorials is sent to third-party execution services (see &ldquo;Third-Party Services&rdquo; below) to produce output. We do not permanently store the code you run unless you explicitly share a snippet.</p>
         <p><strong>Shared snippets</strong> — if you click &ldquo;Share&rdquo; in the Playground, the snippet is stored on our servers and accessible via its unique link.</p>
@@ -68,7 +68,7 @@ export default function PrivacyPage() {
         <ul className="list-disc space-y-1 pl-5">
           <li>Provide and personalise the Service (progress tracking, XP, streaks, achievements)</li>
           <li>Generate AI tutor replies when you ask a question in a lesson</li>
-          <li>Send transactional emails (email verification, welcome, streak reminders, password resets)</li>
+          <li>Send transactional emails (welcome, account security notices, streak reminders)</li>
           <li>Send push notifications if you have opted in (streak reminders only)</li>
           <li>Detect and prevent abuse, fraud, and security incidents</li>
           <li>Improve the platform using aggregated, anonymised analytics</li>
@@ -118,6 +118,7 @@ export default function PrivacyPage() {
           <li><strong>Shared code snippets</strong> — retained until you delete them or your account is closed; we may also purge inactive snippets after 12 months</li>
           <li><strong>Email logs</strong> — basic send/bounce records retained for 90 days</li>
           <li><strong>Error logs</strong> — retained in Sentry for 90 days</li>
+          <li><strong>Historical billing records</strong> — uByte used to offer an optional paid plan, processed by Paddle as Merchant of Record. uByte no longer takes payments. If you paid in the past, Paddle may retain the transaction records it is legally required to keep for tax purposes (see Paddle&apos;s <a href="https://www.paddle.com/legal/privacy" target="_blank" rel="noopener noreferrer" className="text-indigo-600 hover:underline">Privacy Policy</a>). We no longer use the plan or Paddle customer-ID details we once stored and are deleting them from our own systems</li>
         </ul>
       </Section>
 
@@ -151,7 +152,7 @@ export default function PrivacyPage() {
       </Section>
 
       <Section title="Security">
-        <p>We implement industry-standard security measures including HTTPS everywhere, HTTP-only signed cookies, bcrypt password hashing, CSRF protection, rate limiting on authentication endpoints, and input validation. No system is perfectly secure; we cannot guarantee absolute security, but we take reasonable precautions and will notify affected users of any breach as required by law.</p>
+        <p>We implement industry-standard security measures including HTTPS everywhere, HTTP-only signed cookies, Google sign-in (so we never handle your password), CSRF protection, rate limiting on authentication endpoints, and input validation. No system is perfectly secure; we cannot guarantee absolute security, but we take reasonable precautions and will notify affected users of any breach as required by law.</p>
       </Section>
 
       <Section title="Changes to This Policy">

@@ -7,10 +7,6 @@
  *
  * Uses localStorage to accumulate lesson counts across sessions.
  * The gate is NOT dismissable — users must act to continue.
- *
- * Email verification is no longer enforced as a hard gate (it caused major
- * drop-off, especially for Google sign-in users). The dismissable banner in
- * EmailVerificationBanner.tsx still nudges unverified users.
  */
 
 import { useState, useEffect, lazy, Suspense } from "react";
@@ -131,10 +127,6 @@ export default function TutorialGate({ tutorialSlug, completedLessons, children 
       </>
     );
   }
-
-  // ── Email verification is no longer enforced as a hard gate ──
-  // (It caused major drop-off, especially for Google sign-in users
-  // who were already verified upstream. The dismissable banner remains.)
 
   // ── No gate — render tutorial content ────────────────────────────────────
   return <>{children}</>;

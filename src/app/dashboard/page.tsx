@@ -245,24 +245,6 @@ function DashboardPage() {
     return false;
   };
 
-  const changePassword = async (currentPw: string, newPw: string): Promise<string | null> => {
-    const body: Record<string, string> = { newPassword: newPw };
-    if (currentPw) body.currentPassword = currentPw;
-    const res = await apiFetch("/api/profile", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
-    if (res.ok) {
-      const json = await res.json() as { profile?: Profile };
-      if (json.profile) setProfile(json.profile);
-      else await fetchData();
-      return null;
-    }
-    const data = await res.json() as { error?: string };
-    return data.error ?? "Failed to change password";
-  };
-
   const deleteAccount = async () => {
     await apiFetch("/api/profile", { method: "DELETE" });
     logout();
@@ -478,7 +460,6 @@ function DashboardPage() {
                 <SettingsTab
                   profile={profile}
                   onSave={saveProfile}
-                  onChangePassword={changePassword}
                   onDeleteAccount={deleteAccount}
                   onResetProgress={resetProgress}
                   onLogoutAll={async () => { await logoutAll(); router.push("/"); }}

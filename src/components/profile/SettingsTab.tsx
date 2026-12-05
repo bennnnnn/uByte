@@ -6,13 +6,11 @@ import Button from "@/components/ui/Button";
 import { apiFetch } from "@/lib/api-client";
 import type { Profile } from "./types";
 import ProfileSection from "./settings/ProfileSection";
-import PasswordSection from "./settings/PasswordSection";
 import DangerZoneSection from "./settings/DangerZoneSection";
 
 interface Props {
   profile: Profile;
   onSave: (data: { name: string; bio: string }) => Promise<boolean>;
-  onChangePassword: (currentPw: string, newPw: string) => Promise<string | null>;
   onDeleteAccount: () => Promise<void>;
   onResetProgress: () => Promise<void>;
   onLogoutAll: () => Promise<void>;
@@ -20,7 +18,7 @@ interface Props {
   renderDangerZone?: boolean;
 }
 
-export default function SettingsTab({ profile, onSave, onChangePassword, onDeleteAccount, onResetProgress, onLogoutAll, renderDangerZone = true }: Props) {
+export default function SettingsTab({ profile, onSave, onDeleteAccount, onResetProgress, onLogoutAll, renderDangerZone = true }: Props) {
   const { toast } = useToast();
   const [editName, setEditName] = useState(profile.name);
   const [editBio, setEditBio] = useState(profile.bio);
@@ -62,7 +60,6 @@ export default function SettingsTab({ profile, onSave, onChangePassword, onDelet
         onChangeName={setEditName}
         onChangeBio={setEditBio}
       />
-      <PasswordSection profile={profile} onChangePassword={onChangePassword} onToast={toast} />
 
       <div className="flex items-center gap-4">
         <Button onClick={handleSave} disabled={saving} size="lg">
@@ -75,7 +72,7 @@ export default function SettingsTab({ profile, onSave, onChangePassword, onDelet
       <div className="rounded-2xl border border-zinc-200 bg-surface-card p-6 dark:border-zinc-800">
         <h3 className="mb-1 text-base font-semibold text-zinc-900 dark:text-zinc-100">Email preferences</h3>
         <p className="mb-4 text-sm text-zinc-500 dark:text-zinc-400">
-          Control which emails you receive from uByte. Transactional emails (password resets, security alerts) are always sent.
+          Control which emails you receive from uByte. Transactional emails (account and security notices) are always sent.
         </p>
         <label className="flex cursor-pointer items-start gap-3">
           <div className="relative mt-0.5 flex-shrink-0">

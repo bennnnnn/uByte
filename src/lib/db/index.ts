@@ -5,7 +5,6 @@ export * from "./step-progress";
 export * from "./achievements";
 export * from "./bookmarks";
 export * from "./activity";
-export * from "./passwords";
 export * from "./leaderboard";
 export * from "./ratings";
 export * from "./chat";

@@ -5,6 +5,7 @@ import {
   createUserWithGoogle,
   linkGoogleId,
   logActivity,
+  markEmailVerified,
   updateStreak,
 } from "@/lib/db";
 import { signToken, setAuthCookie } from "@/lib/auth";
@@ -12,6 +13,7 @@ import { setCsrfCookie } from "@/lib/csrf";
 import { withErrorHandling } from "@/lib/api-utils";
 import { sendGoogleLinkedEmail, sendWelcomeEmail } from "@/lib/email";
 import { createNotification } from "@/lib/db/notifications";
+import { isFeatureEnabled } from "@/lib/db/site-settings";
 import { buildAuthPageHref, getSafeNextPath, type AuthPageMode } from "@/lib/auth-redirect";
 
 const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID;
@@ -96,12 +98,27 @@ export const GET = withErrorHandling("GET /api/auth/google/callback", async (req
           /* non-critical */
         }
       } else {
+        // Admin "Registration open" switch: Google is the only way to sign up.
+        if (!(await isFeatureEnabled("registration_open"))) {
+          return createAuthRedirect(origin, authMode, nextPath, "registration_closed");
+        }
         user = await createUserWithGoogle(
           name ?? email.split("@")[0],
           email,
           googleId
         );
         isNewUser = true;
+      }
+    }
+
+    // Google verified this email address (same as the account email) — legacy email/password accounts that never
+    // confirmed their address are now treated as verified (sign-in is Google-only).
+    if (user.email_verified !== 1 && user.email.toLowerCase() === email.toLowerCase()) {
+      try {
+        await markEmailVerified(user.id);
+        user = { ...user, email_verified: 1 };
+      } catch (err) {
+        console.error("[google-auth] Failed to mark email verified:", err);
       }
     }
 

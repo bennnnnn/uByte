@@ -49,7 +49,7 @@ export default function TermsPage() {
       </Section>
 
       <Section title="Your Account">
-        <p>One account per person. You are responsible for maintaining the confidentiality of your credentials and for all activity under your account. Notify us immediately if you suspect unauthorised access.</p>
+        <p>One account per person. You sign in with your Google account and are responsible for keeping that Google account secure and for all activity under your uByte account. Notify us immediately if you suspect unauthorised access.</p>
         <p>You may not create accounts for others, use bots to create accounts, or share your account.</p>
       </Section>
 

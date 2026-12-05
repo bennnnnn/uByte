@@ -20,20 +20,17 @@ export interface ProfileData {
   theme: string;
   xp: number;
   streak_days: number;
-  emailVerified: boolean;
   isAdmin: boolean;
   onboarding_goal?: string | null;
   onboarding_lang?: string | null;
 }
 
-// ─── Auth Context (user, login, signup, logout) ──────
+// ─── Auth Context (user, Google sign-in, logout) ─────
 
 interface UserContextType {
   user: User | null;
   loading: boolean;
-  login: (email: string, password: string) => Promise<string | null>;
   loginWithGoogle: (credential: string) => Promise<{ error: string | null; isNewUser: boolean }>;
-  signup: (name: string, email: string, password: string) => Promise<string | null>;
   logout: () => Promise<void>;
   logoutAll: () => Promise<void>;
 }
@@ -41,9 +38,7 @@ interface UserContextType {
 const UserContext = createContext<UserContextType>({
   user: null,
   loading: true,
-  login: async () => null,
   loginWithGoogle: async () => ({ error: null, isNewUser: false }),
-  signup: async () => null,
   logout: async () => {},
   logoutAll: async () => {},
 });
@@ -129,7 +124,6 @@ function extractProfile(data: { profile?: Record<string, unknown> }): ProfileDat
     theme: (p.theme as string) || "system",
     xp: (p.xp as number) || 0,
     streak_days: (p.streak_days as number) || 0,
-    emailVerified: !!(p.email_verified as number),
     isAdmin: !!(p.is_admin as number),
     onboarding_goal: (p.onboarding_goal as string | null) ?? null,
     onboarding_lang: (p.onboarding_lang as string | null) ?? null,
@@ -222,7 +216,7 @@ export default function AuthProvider({ children }: { children: React.ReactNode }
     try { localStorage.setItem("ubyte_auth_changed", String(Date.now())); } catch { /* ignore */ }
   }, []);
 
-  // ── Shared post-auth hydration (used by login, loginWithGoogle — not email signup) ──
+  // ── Post-auth hydration (used by loginWithGoogle) ──
   const hydrateAfterAuth = useCallback(async (userData: User) => {
     setUser(userData);
     setLimited(false);
@@ -235,44 +229,6 @@ export default function AuthProvider({ children }: { children: React.ReactNode }
   }, [applyAppState]);
 
   // ── Auth actions ──
-  const signup = useCallback(async (name: string, email: string, password: string): Promise<string | null> => {
-    const res = await apiFetch("/api/auth/signup", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, email, password }),
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) return data.error || "Signup failed";
-    if (data.ok === true && typeof data.email === "string") {
-      trackConversion("signup");
-      try { localStorage.setItem("ubyte_has_account", "1"); } catch { /* noop */ }
-      // No session — user signs in on the next step so they see a clear success → login flow.
-    } else {
-      return "Signup failed";
-    }
-    return null;
-  }, []);
-
-  const login = useCallback(async (email: string, password: string): Promise<string | null> => {
-    const res = await apiFetch("/api/auth/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password }),
-    });
-    if (!res.ok) {
-      const data = await res.json().catch(() => ({}));
-      return data.error || "Login failed";
-    }
-    const data = await res.json().catch(() => ({}));
-    if (data.user) {
-      await hydrateAfterAuth(data.user);
-      trackConversion("login", { method: "email" });
-      try { localStorage.setItem("ubyte_has_account", "1"); } catch { /* noop */ }
-      broadcastAuthChange();
-    }
-    return null;
-  }, [hydrateAfterAuth, broadcastAuthChange]);
-
   const loginWithGoogle = useCallback(async (credential: string): Promise<{ error: string | null; isNewUser: boolean }> => {
     const res = await apiFetch("/api/auth/google-id-token", {
       method: "POST",
@@ -286,6 +242,7 @@ export default function AuthProvider({ children }: { children: React.ReactNode }
     const data = await res.json().catch(() => ({}));
     if (data.user) {
       await hydrateAfterAuth(data.user);
+      if (data.isNewUser) trackConversion("signup", { method: "google" });
       trackConversion("login", { method: "google" });
       try { localStorage.setItem("ubyte_has_account", "1"); } catch { /* noop */ }
       broadcastAuthChange();
@@ -364,8 +321,8 @@ export default function AuthProvider({ children }: { children: React.ReactNode }
   }, []);
 
   const userCtx = useMemo(
-    () => ({ user, loading, login, loginWithGoogle, signup, logout, logoutAll }),
-    [user, loading, login, loginWithGoogle, signup, logout, logoutAll]
+    () => ({ user, loading, loginWithGoogle, logout, logoutAll }),
+    [user, loading, loginWithGoogle, logout, logoutAll]
   );
 
   const appDataCtx = useMemo(

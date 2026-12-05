@@ -6,8 +6,7 @@
  * @see https://resend.com/docs
  *
  * Onboarding drip sequence (triggered by /api/cron/onboarding-drip):
- *   Day 0 (email signup) → sendWelcomeEmail(..., verifyToken) — one email: welcome + confirm link
- *   Day 0 (Google)       → sendWelcomeEmail — welcome only (Google already verified the address)
+ *   Day 0 (Google sign-up) → sendWelcomeEmail — welcome only (Google already verified the address)
  *   Day 3           → sendDay3Email             — motivate, suggest first tutorial
  *   Day 7           → sendDay7Email             — one week in, reinforce the habit
  */
@@ -140,102 +139,40 @@ export async function sendGoogleLinkedEmail(
     html: `
       <div style="font-family:sans-serif;max-width:480px;margin:auto">
         <h2 style="color:#4f46e5">Google sign-in linked</h2>
-        <p>Hi ${name},</p>
-        <p>Google sign-in has been linked to your uByte account. You can now sign in with either your password or Google.</p>
-        <p style="color:#dc2626;font-weight:600">If you didn't do this, your account may be compromised. Change your password immediately.</p>
-        <a href="${siteUrl}/settings" style="display:inline-block;margin:16px 0;padding:12px 24px;background:#dc2626;color:#fff;border-radius:8px;text-decoration:none;font-weight:600">Secure my account</a>
+        <p>Hi ${escapeHtml(name)},</p>
+        <p>Google sign-in has been linked to your uByte account. uByte now uses Google sign-in only, so use <strong>Continue with Google</strong> with this Google account from now on — your progress, XP, and streaks are all still here.</p>
+        <p style="color:#dc2626;font-weight:600">If you didn't do this, contact us right away so we can secure your account.</p>
+        <a href="${siteUrl}/contact" style="display:inline-block;margin:16px 0;padding:12px 24px;background:#dc2626;color:#fff;border-radius:8px;text-decoration:none;font-weight:600">Contact support</a>
         <p style="color:#6b7280;font-size:12px">You're receiving this because a Google account was linked to your uByte account.</p>
       </div>
     `,
   }, { context: "sendGoogleLinkedEmail" });
 }
 
-export async function sendVerificationEmail(
-  to: string,
-  name: string,
-  token: string
-): Promise<void> {
-  const resend = getResend();
-  if (!resend) {
-    logMissingResendApiKey("sendVerificationEmail");
-    if (process.env.NODE_ENV !== "production") {
-      console.info(`[email] verify-email token for ${to}: ${token}`);
-    }
-    return;
-  }
-
-  const safeName = escapeHtml(name);
-  const link = `${BASE_URL}/verify-email?token=${token}`;
-  await sendEmail(resend, {
-    from: FROM,
-    to,
-    subject: "Verify your email — uByte",
-    html: `
-      <div style="font-family:sans-serif;max-width:480px;margin:auto">
-        <h2 style="color:#4f46e5">Verify your email</h2>
-        <p>Hi ${safeName},</p>
-        <p>Click the button below to verify your email address.</p>
-        <a href="${link}" style="display:inline-block;margin:16px 0;padding:12px 24px;background:#4f46e5;color:#fff;border-radius:8px;text-decoration:none;font-weight:600">Verify email</a>
-        <p style="color:#6b7280;font-size:13px">If you didn't sign up for uByte, you can safely ignore this email.</p>
-        <p style="color:#6b7280;font-size:12px">Or copy this link: ${link}</p>
-      </div>
-    `,
-  }, { context: "sendVerificationEmail", idempotencyKey: idempotencyKey("verify-email", token) });
-}
-
 // ─── Onboarding drip ────────────────────────────────────────────────────────
 
-/**
- * Day 0 — sent immediately after successful signup.
- * @param emailVerificationToken When set (email/password signup), the confirm link is included in this same email so a second Resend call cannot fail silently while the welcome still arrives.
- */
+/** Day 0 — sent immediately after a new account is created with Google sign-in. */
 export async function sendWelcomeEmail(
   to: string,
-  name: string,
-  emailVerificationToken?: string
+  name: string
 ): Promise<void> {
   const resend = getResend();
   if (!resend) {
     logMissingResendApiKey("sendWelcomeEmail");
-    if (process.env.NODE_ENV !== "production" && emailVerificationToken) {
-      console.info(`[email] signup verify link for ${to}: ${BASE_URL}/verify-email?token=${emailVerificationToken}`);
-    }
     return;
   }
 
   const firstName = escapeHtml(name.split(" ")[0]);
-  const verifyLink = emailVerificationToken
-    ? `${BASE_URL}/verify-email?token=${emailVerificationToken}`
-    : "";
-  const verifyBlock =
-    emailVerificationToken && verifyLink
-      ? `
-          <div style="background:#eef2ff;border:1px solid #c7d2fe;border-radius:10px;padding:20px;margin-bottom:24px;text-align:center">
-            <p style="margin:0 0 8px;font-weight:700;color:#4338ca;font-size:15px">Confirm your email</p>
-            <p style="margin:0 0 16px;color:#64748b;font-size:14px;line-height:1.5">One tap so we know this inbox is yours. You can start lessons before or after — this just secures your account.</p>
-            <a href="${verifyLink}" style="display:inline-block;padding:12px 24px;background:#4f46e5;color:#fff;border-radius:8px;text-decoration:none;font-weight:600">Verify my email</a>
-            <p style="margin:14px 0 0;color:#94a3b8;font-size:11px;word-break:break-all">Or paste this link:<br>${escapeHtml(verifyLink)}</p>
-          </div>`
-      : "";
-
-  const idempotency =
-    emailVerificationToken != null && emailVerificationToken.length > 0
-      ? idempotencyKey("signup-welcome", emailVerificationToken)
-      : idempotencyKey("welcome", to);
-
   await sendEmail(resend, {
     from: FROM,
     to,
-    subject: emailVerificationToken
-      ? `Welcome to uByte, ${firstName}! — confirm your email 🚀`
-      : `Welcome to uByte, ${firstName}! 🚀 Your first lesson is free`,
+    subject: `Welcome to uByte, ${firstName}! 🚀 Your first lesson is free`,
     html: `
       <div style="font-family:sans-serif;max-width:520px;margin:auto;color:#18181b">
         <div style="background:#4f46e5;padding:32px;border-radius:12px 12px 0 0;text-align:center">
           <span style="color:#fff;font-size:28px;font-weight:800;letter-spacing:-1px">uByte</span>
         </div>
         <div style="background:#f9fafb;padding:32px;border-radius:0 0 12px 12px;border:1px solid #e5e7eb;border-top:none">
-          ${verifyBlock}
           <h2 style="margin:0 0 8px">Hey ${firstName}, welcome aboard! 👋</h2>
           <p style="color:#6b7280">You just joined uByte. Every lesson is free, runs in your browser, and is built to get you writing code fast.</p>
           <table style="width:100%;border-collapse:collapse;margin:20px 0">
@@ -259,7 +196,7 @@ export async function sendWelcomeEmail(
         </div>
       </div>
     `,
-  }, { context: "sendWelcomeEmail", idempotencyKey: idempotency });
+  }, { context: "sendWelcomeEmail", idempotencyKey: idempotencyKey("welcome", to) });
 }
 
 /** Day 1 — 24h check-in: reinforce the value and nudge to complete first lesson. */
@@ -524,73 +461,6 @@ export async function sendDay30WinBackEmail(to: string, name: string): Promise<v
     `,
   }, { context: "sendDay30WinBackEmail" });
 }
-
-/** Password reset — sent when a user requests a password reset. */
-export async function sendPasswordResetEmail(
-  to: string,
-  name: string,
-  resetToken: string
-): Promise<void> {
-  const resend = getResend();
-  if (!resend) {
-    logMissingResendApiKey("sendPasswordResetEmail");
-    if (process.env.NODE_ENV !== "production") {
-      console.info(`[email] password-reset token for ${to}: ${resetToken}`);
-    }
-    return;
-  }
-
-  const resetLink = `${BASE_URL}/reset-password?token=${resetToken}`;
-  await sendEmail(resend, {
-    from: FROM,
-    to,
-    subject: "Reset your password — uByte",
-    html: `
-      <div style="font-family:sans-serif;max-width:480px;margin:auto">
-        <h2 style="color:#4f46e5">Reset your password</h2>
-        <p>Hi ${name},</p>
-        <p>Click the button below to reset your password. This link expires in 1 hour.</p>
-        <a href="${resetLink}" style="display:inline-block;margin:16px 0;padding:12px 24px;background:#4f46e5;color:#fff;border-radius:8px;text-decoration:none;font-weight:600">Reset password</a>
-        <p style="color:#6b7280;font-size:13px">If you didn't request this, you can safely ignore this email.</p>
-        <p style="color:#6b7280;font-size:12px">Or copy this link: ${resetLink}</p>
-      </div>
-    `,
-  }, { context: "sendPasswordResetEmail", idempotencyKey: idempotencyKey("password-reset", resetToken) });
-}
-
-/**
- * Forgot-password was requested but the account only has Google sign-in (no local password yet).
- * Explains why no reset link was sent and how to sign in or add a password.
- */
-export async function sendPasswordResetGoogleOnlyEmail(to: string, name: string): Promise<void> {
-  const resend = getResend();
-  if (!resend) {
-    logMissingResendApiKey("sendPasswordResetGoogleOnlyEmail");
-    return;
-  }
-
-  const safeName = escapeHtml(name);
-  await sendEmail(resend, {
-    from: FROM,
-    to,
-    subject: "Your uByte account uses Google sign-in",
-    html: `
-      <div style="font-family:sans-serif;max-width:480px;margin:auto">
-        <h2 style="color:#4f46e5">Password reset</h2>
-        <p>Hi ${safeName},</p>
-        <p>We received a request to reset the password for <strong>${escapeHtml(to)}</strong>.</p>
-        <p>This account was created with <strong>Google sign-in</strong> and does not have a separate uByte password yet, so there is no reset link to send.</p>
-        <p><strong>To sign in:</strong> use <strong>Continue with Google</strong> on the <a href="${BASE_URL}/login">login page</a>.</p>
-        <p>If you want to use email and password as well, sign in with Google, open <a href="${BASE_URL}/settings">Settings</a>, and add a password under Security.</p>
-        <p style="color:#6b7280;font-size:13px">If you did not request this, you can ignore this email.</p>
-      </div>
-    `,
-  }, {
-    context: "sendPasswordResetGoogleOnlyEmail",
-    idempotencyKey: idempotencyKey("forgot-password-google-only", to),
-  });
-}
-
 
 /** Contact form submission — forwards user message to the support inbox. */
 export async function sendContactEmail(opts: {

@@ -1,52 +1,84 @@
 import { test, expect } from "@playwright/test";
 
-test.describe("Authentication", () => {
-  test("shows login modal when clicking sign in", async ({ page }) => {
+/**
+ * Sign-up and sign-in are Google-only. These tests check the UI and routing
+ * without a real Google account or database (they never complete the OAuth flow).
+ */
+test.describe("Authentication (Google-only)", () => {
+  test("login page shows only Continue with Google", async ({ page }) => {
+    await page.goto("/login");
+    await expect(page).toHaveURL(/\/login/);
+
+    const google = page.getByRole("link", { name: /continue with google/i });
+    await expect(google).toBeVisible();
+    await expect(google).toHaveAttribute("href", /\/api\/auth\/google\?mode=login/);
+
+    await expect(page.locator("input[type='password']")).toHaveCount(0);
+    await expect(page.locator("input[type='email']")).toHaveCount(0);
+    await expect(page.getByText(/forgot (your )?password/i)).toHaveCount(0);
+  });
+
+  test("signup page shows only Continue with Google", async ({ page }) => {
+    await page.goto("/signup");
+    await expect(page).toHaveURL(/\/signup/);
+
+    const google = page.getByRole("link", { name: /continue with google/i });
+    await expect(google).toBeVisible();
+    await expect(google).toHaveAttribute("href", /\/api\/auth\/google\?mode=signup/);
+
+    await expect(page.locator("input[type='password']")).toHaveCount(0);
+    await expect(page.locator("input[type='email']")).toHaveCount(0);
+  });
+
+  test("Google link keeps a safe next path", async ({ page }) => {
+    await page.goto("/login?next=%2Fdashboard");
+    await expect(page.getByRole("link", { name: /continue with google/i })).toHaveAttribute(
+      "href",
+      /next=%2Fdashboard/
+    );
+  });
+
+  test("login and signup pages link to each other", async ({ page }) => {
+    const main = page.locator("main");
+    await page.goto("/login");
+    await main.getByRole("link", { name: /sign up free/i }).click();
+    await expect(page).toHaveURL(/\/signup/);
+
+    await main.getByRole("link", { name: /^sign in$/i }).click();
+    await expect(page).toHaveURL(/\/login/);
+  });
+
+  test("sign-in entry point from the home page offers Google only", async ({ page }) => {
     await page.goto("/");
 
-    // Find and click the sign in / login button
     const loginBtn = page.locator("button, a").filter({ hasText: /sign in|log in|login/i }).first();
     if (await loginBtn.isVisible()) {
       await loginBtn.click();
-      await expect(page.locator('[role="dialog"], [aria-modal="true"]').first()).toBeVisible();
+      // Either the auth modal opens or we land on /login — both must be Google-only.
+      await expect(page.getByRole("link", { name: /continue with google/i }).first()).toBeVisible();
+      await expect(page.locator("input[type='password']")).toHaveCount(0);
     }
   });
 
-  test("login page is accessible", async ({ page }) => {
-    await page.goto("/login");
-    await expect(page).toHaveURL(/login/);
-    // Should show some form
-    await expect(page.locator("input[type='email'], input[name='email']").first()).toBeVisible();
+  test("legacy password-reset and verify-email links redirect to login", async ({ page }) => {
+    await page.goto("/reset-password?token=legacy-token");
+    await expect(page).toHaveURL(/\/login/);
+
+    await page.goto("/verify-email?token=legacy-token");
+    await expect(page).toHaveURL(/\/login/);
   });
 
-  test("signup page is accessible", async ({ page }) => {
-    await page.goto("/signup");
-    await expect(page).toHaveURL(/signup/);
-    await expect(page.locator("input[type='email'], input[name='email']").first()).toBeVisible();
-  });
-
-  test("forgot password page works", async ({ page }) => {
-    await page.goto("/reset-password");
-    // Should show some form or redirect to login
-    await expect(page).toHaveURL(/reset-password|login/);
-  });
-
-  test("login form shows error for invalid credentials", async ({ page }) => {
-    await page.goto("/login");
-
-    const emailInput = page.locator("input[type='email'], input[name='email']").first();
-    const passwordInput = page.locator("input[type='password']").first();
-    const submitBtn = page.locator("button[type='submit']").first();
-
-    if (await emailInput.isVisible()) {
-      await emailInput.fill("notexist@example.com");
-      await passwordInput.fill("wrongpassword123");
-      await submitBtn.click();
-
-      // Should show an error message
-      await expect(
-        page.locator("[role='alert'], .error, [class*='error'], [class*='red']").first()
-      ).toBeVisible({ timeout: 5000 });
+  test("email/password auth API routes are gone", async ({ request }) => {
+    for (const route of [
+      "/api/auth/login",
+      "/api/auth/signup",
+      "/api/auth/forgot-password",
+      "/api/auth/reset-password",
+      "/api/auth/verify-email",
+      "/api/auth/resend-verification",
+    ]) {
+      const res = await request.get(route, { maxRedirects: 0 });
+      expect(res.status(), route).toBe(404);
     }
   });
 

@@ -1,9 +1,6 @@
 import { getSql } from "./client";
 import type { User } from "./types";
-import { hashToken } from "@/lib/token-security";
 import { invalidateCachedUserAuth } from "@/lib/auth-session-cache";
-
-const EMAIL_VERIFY_TOKEN_TTL_MS = 24 * 60 * 60 * 1000;
 
 async function ensureOnboardingGoalColumn(): Promise<void> {
   /* schema via npm run migrate */
@@ -25,27 +22,11 @@ export async function setOnboardingLang(userId: number, lang: string): Promise<v
   await sql`UPDATE users SET onboarding_lang = ${lang} WHERE id = ${userId}`;
 }
 
-async function ensureEmailVerificationExpiryColumn(): Promise<void> {
-  /* schema via npm run migrate */
-}
-
-/** Stored in `password_hash` for Google-only signups until the user sets a local password. */
-export const GOOGLE_PLACEHOLDER_PASSWORD_HASH = "GOOGLE_OAUTH";
-
-/** True if the user can sign in with email + password (has a real bcrypt hash). */
-export function userHasPasswordLogin(passwordHash: string): boolean {
-  return passwordHash !== GOOGLE_PLACEHOLDER_PASSWORD_HASH;
-}
-
-export async function createUser(name: string, email: string, passwordHash: string): Promise<User> {
-  const sql = getSql();
-  const [row] = await sql`
-    INSERT INTO users (name, email, password_hash)
-    VALUES (${name}, ${email}, ${passwordHash})
-    RETURNING *
-  `;
-  return row as User;
-}
+/**
+ * Stored in the NOT NULL `password_hash` column for accounts created via Google.
+ * Sign-in is Google-only; the column is kept for legacy rows and is never checked.
+ */
+const GOOGLE_PLACEHOLDER_PASSWORD_HASH = "GOOGLE_OAUTH";
 
 export async function createUserWithGoogle(name: string, email: string, googleId: string): Promise<User> {
   const sql = getSql();
@@ -66,7 +47,7 @@ export async function getUserByGoogleId(googleId: string): Promise<User | undefi
 export type LinkGoogleIdResult = "linked" | "unchanged" | "conflict";
 
 /**
- * Attach a Google `sub` to a password (or legacy) account after Google proves email ownership.
+ * Attach a Google `sub` to a legacy (email/password-era) account after Google proves email ownership.
  * Refuses to clobber another user's google_id or replace an existing different link on this row.
  */
 export async function linkGoogleId(userId: number, googleId: string): Promise<LinkGoogleIdResult> {
@@ -81,6 +62,19 @@ export async function linkGoogleId(userId: number, googleId: string): Promise<Li
 
   await sql`UPDATE users SET google_id = ${googleId} WHERE id = ${userId}`;
   return "linked";
+}
+
+/**
+ * Google has verified this address (`email_verified` claim), so make sure the account is
+ * treated as verified everywhere (digests, drip emails, admin filters). No-op when already set.
+ */
+export async function markEmailVerified(userId: number): Promise<void> {
+  const sql = getSql();
+  await sql`
+    UPDATE users
+    SET email_verified = 1, email_verification_token = NULL
+    WHERE id = ${userId} AND COALESCE(email_verified, 0) <> 1
+  `;
 }
 
 export async function getUserByEmail(email: string): Promise<User | undefined> {
@@ -109,11 +103,6 @@ export async function updateUserProfile(
     avatar  !== undefined ? sql`UPDATE users SET avatar = ${avatar} WHERE id = ${userId}` : null,
     theme   !== undefined ? sql`UPDATE users SET theme  = ${theme}  WHERE id = ${userId}` : null,
   ].filter(Boolean));
-}
-
-export async function updateUserPassword(userId: number, passwordHash: string): Promise<void> {
-  const sql = getSql();
-  await sql`UPDATE users SET password_hash = ${passwordHash} WHERE id = ${userId}`;
 }
 
 export async function deleteUser(userId: number): Promise<void> {
@@ -180,33 +169,6 @@ export async function addStreakFreeze(userId: number): Promise<void> {
   await sql`UPDATE users SET streak_freezes = LEAST(streak_freezes + 1, 3) WHERE id = ${userId}`;
 }
 
-export async function incrementLoginFailure(
-  userId: number
-): Promise<{ attempts: number; locked: boolean }> {
-  const sql = getSql();
-  const [row] = await sql`UPDATE users SET failed_login_attempts = failed_login_attempts + 1 WHERE id = ${userId} RETURNING failed_login_attempts`;
-  const attempts = (row?.failed_login_attempts as number) ?? 0;
-
-  if (attempts >= 5) {
-    const lockedUntil = new Date(Date.now() + 15 * 60 * 1000).toISOString();
-    await sql`UPDATE users SET locked_until = ${lockedUntil} WHERE id = ${userId}`;
-    return { attempts, locked: true };
-  }
-  return { attempts, locked: false };
-}
-
-export async function resetLoginFailures(userId: number): Promise<void> {
-  const sql = getSql();
-  await sql`UPDATE users SET failed_login_attempts = 0, locked_until = NULL WHERE id = ${userId}`;
-}
-
-export async function isUserLocked(userId: number): Promise<boolean> {
-  const sql = getSql();
-  const [row] = await sql`SELECT locked_until FROM users WHERE id = ${userId}`;
-  if (!row?.locked_until) return false;
-  return new Date(row.locked_until as string) > new Date();
-}
-
 export async function incrementTokenVersion(userId: number): Promise<number> {
   const sql = getSql();
   const [row] = await sql`UPDATE users SET token_version = token_version + 1 WHERE id = ${userId} RETURNING token_version`;
@@ -248,43 +210,6 @@ export async function getUsersAtRiskOfLosingStreak(): Promise<Pick<User, "id" | 
       AND COALESCE(email_marketing, 1) = 1
   `;
   return rows as Pick<User, "id" | "email" | "name" | "streak_days">[];
-}
-
-export async function createEmailVerificationToken(
-  userId: number,
-  token: string
-): Promise<void> {
-  await ensureEmailVerificationExpiryColumn();
-  const sql = getSql();
-  const tokenHash = await hashToken(token);
-  const expiresAt = new Date(Date.now() + EMAIL_VERIFY_TOKEN_TTL_MS).toISOString();
-  await sql`
-    UPDATE users
-    SET email_verification_token = ${tokenHash}, email_verification_expires_at = ${expiresAt}
-    WHERE id = ${userId}
-  `;
-}
-
-export async function verifyEmail(token: string): Promise<User | undefined> {
-  await ensureEmailVerificationExpiryColumn();
-  const sql = getSql();
-  const tokenHash = await hashToken(token);
-  const [user] = await sql`
-    SELECT * FROM users
-    WHERE email_verification_token = ${tokenHash}
-      AND email_verified = 0
-      AND (
-        email_verification_expires_at IS NULL
-        OR email_verification_expires_at::timestamptz > NOW()
-      )
-  `;
-  if (!user) return undefined;
-  await sql`
-    UPDATE users
-    SET email_verified = 1, email_verification_token = NULL, email_verification_expires_at = NULL
-    WHERE id = ${(user as User).id}
-  `;
-  return user as User;
 }
 
 /** Returns the total number of registered users (for public social-proof stats). */

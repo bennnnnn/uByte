@@ -4,7 +4,8 @@
  * email_type values: 'day1' | 'day3' | 'day7'
  *
  * The table is auto-created on first use (CREATE TABLE IF NOT EXISTS).
- * The welcome email (day0) is sent inline from /api/auth/signup and is
+ * The welcome email (day0) is sent inline from the Google sign-in routes
+ * (/api/auth/google/callback, /api/auth/google-id-token) for new users and is
  * not logged here since it fires exactly once.
  */
 import { getSql } from "./client";

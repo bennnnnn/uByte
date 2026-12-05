@@ -55,9 +55,9 @@ const FAQ_ITEMS = [
       "No. uByte has no paid tiers, subscriptions, or billing. Everything on the site is available to every learner for free.",
   },
   {
-    question: "How do I verify my email?",
+    question: "How do I sign up or sign in?",
     answer:
-      "After signing up you'll receive a verification email. Click the link inside it to verify your account. If it doesn't arrive, check spam or resend it from your account.",
+      "uByte uses Google sign-in only — click Continue with Google on the sign-up or sign-in page. There is no separate uByte password and no email to verify. If you created an account with email and password before, continue with a Google account that uses the same email address and your existing progress will be there. If that email isn't a Google account yet, you can create one for it, or contact support.",
   },
   {
     question: "How do I delete my account?",

@@ -2,6 +2,7 @@ export interface User {
   id: number;
   name: string;
   email: string;
+  /** Legacy column (email/password sign-in was removed). Never read by the app. */
   password_hash: string;
   google_id: string | null;
   avatar: string;
@@ -81,15 +82,6 @@ export interface Bookmark {
 export interface Achievement {
   badge_key: string;
   unlocked_at: string;
-}
-
-export interface PasswordResetToken {
-  id: number;
-  user_id: number;
-  token: string;
-  expires_at: string;
-  used: number;
-  created_at: string;
 }
 
 export interface AdminUserRow {

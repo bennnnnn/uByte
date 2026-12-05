@@ -8,7 +8,7 @@ import { LANGUAGES, getAllLanguageSlugs } from "@/lib/languages/registry";
 import { useAuth } from "@/components/AuthProvider";
 
 
-const STANDALONE_PREFIXES = ["/", "/tutorial", "/search", "/privacy", "/terms", "/leaderboard", "/profile", "/dashboard", "/notifications", "/settings", "/reset-password", "/verify-email", "/admin", "/u", "/help", "/blog"];
+const STANDALONE_PREFIXES = ["/", "/tutorial", "/search", "/privacy", "/terms", "/leaderboard", "/profile", "/dashboard", "/notifications", "/settings", "/admin", "/u", "/help", "/blog"];
 
 function isStandalonePath(pathname: string): boolean {
   if (pathname === "/") return true;

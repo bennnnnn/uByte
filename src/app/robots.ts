@@ -19,8 +19,6 @@ export default function robots(): MetadataRoute.Robots {
           "/notifications",
           "/login",
           "/signup",
-          "/reset-password",
-          "/verify-email",
           "/onboarding",
           "/maintenance",
           "/unsubscribed",

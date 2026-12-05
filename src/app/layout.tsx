@@ -7,7 +7,6 @@ import { ToastProvider } from "@/components/Toast";
 import SiteHeader from "@/components/layout/SiteHeader";
 import MobileStandaloneHeader from "@/components/layout/MobileStandaloneHeader";
 import SiteFooter from "@/components/layout/SiteFooter";
-import EmailVerificationBanner from "@/components/EmailVerificationBanner";
 import LazyCookieConsentAndAnalytics from "@/components/LazyCookieConsentAndAnalytics";
 import SiteBanner from "@/components/SiteBanner";
 // "use client" wrapper that lazy-loads non-critical widgets with ssr:false
@@ -105,17 +104,8 @@ export default async function RootLayout({
   const bannerData = await getCachedBanner();
 
   return (
-    <html lang="en" suppressHydrationWarning>
-      <head>
-        {/* beforeInteractive places this in <head>, running before any JS hydration.
-            Prevents FOUC for dark mode and does NOT block <body> rendering the way
-            a raw <script> tag inside <body> does. */}
-        <Script
-          id="theme-init"
-          strategy="beforeInteractive"
-          dangerouslySetInnerHTML={{ __html: `(function(){try{var p=location.pathname,t=localStorage.getItem('theme'),isTut=p.indexOf('/tutorial/')===0;if(isTut&&(t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches))){document.documentElement.classList.add('dark')}else{document.documentElement.classList.add('light')}}catch(e){document.documentElement.classList.add('light')}})()` }}
-        />
-      </head>
+    // Light mode everywhere (dark mode was retired; the code editor has its own dark styling).
+    <html lang="en" className="light" suppressHydrationWarning>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
@@ -132,7 +122,6 @@ export default async function RootLayout({
             <SiteBanner initialData={bannerData} />
             <SiteHeader />
             <MobileStandaloneHeader />
-            <EmailVerificationBanner />
             {/* Home: scrollable content. /tutorial/[lang]: sidebar + content from tutorial layout */}
             <main id="main-content" className="flex min-h-0 flex-1 flex-col overflow-x-clip bg-surface-page">
               <ErrorBoundary>{children}</ErrorBoundary>
