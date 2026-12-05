@@ -19,6 +19,8 @@ export const metadata: Metadata = {
   ],
   alternates: { canonical: absoluteUrl("/blog") },
   openGraph: {
+    siteName: APP_NAME,
+    locale: "en_US",
     type: "website",
     title: "uByte Blog — Programming Tutorials & Guides",
     description:

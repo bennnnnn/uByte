@@ -6,7 +6,9 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: "*",
-        allow: "/",
+        // Share images and the structured-data logo live under /api — crawlers
+        // (Googlebot, Twitterbot) must be able to fetch them.
+        allow: ["/", "/api/og", "/api/pwa-icon"],
         disallow: [
           "/api/",
           "/a/",

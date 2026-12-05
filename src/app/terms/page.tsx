@@ -7,6 +7,8 @@ export const metadata: Metadata = {
   description: "Terms and conditions for using uByte.",
   alternates: { canonical: absoluteUrl("/terms") },
   openGraph: {
+    siteName: APP_NAME,
+    locale: "en_US",
     type: "website",
     url: absoluteUrl("/terms"),
     title: `Terms of Service | ${APP_NAME}`,

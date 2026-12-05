@@ -38,7 +38,7 @@ export const SITE_KEYWORDS = [
 
 /** Short, keyword-rich default description used across metadata + JSON-LD. */
 export const SITE_DESCRIPTION =
-  "Learn to code for free with interactive tutorials in Python, JavaScript, Go, TypeScript, SQL, Java, Rust, C++ and C#. Write and run real code in your browser — no setup, instant feedback, free AI hints.";
+  "Learn to code free with interactive tutorials in Python, JavaScript, Go, SQL, Rust and more. Write and run real code in your browser — no setup, free AI hints.";
 
 /** Logo used in structured data (PNG, square, crawlable). */
 export const SITE_LOGO_PATH = "/api/pwa-icon?size=512";

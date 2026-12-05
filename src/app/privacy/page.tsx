@@ -7,6 +7,8 @@ export const metadata: Metadata = {
   description: "How uByte collects, uses, and protects your personal data.",
   alternates: { canonical: absoluteUrl("/privacy") },
   openGraph: {
+    siteName: APP_NAME,
+    locale: "en_US",
     type: "website",
     url: absoluteUrl("/privacy"),
     title: `Privacy Policy | ${APP_NAME}`,

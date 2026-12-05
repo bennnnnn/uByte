@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { absoluteUrl, buildFaqJsonLd, SITE_KEYWORDS } from "@/lib/seo";
+import { APP_NAME } from "@/lib/constants";
 
 const FAQ_ITEMS = [
   {
@@ -80,6 +81,8 @@ export const metadata: Metadata = {
   ],
   alternates: { canonical: absoluteUrl("/help") },
   openGraph: {
+    siteName: APP_NAME,
+    locale: "en_US",
     type: "website",
     title: "uByte Help Center",
     description: "Support articles and answers for tutorials, accounts, and progress.",

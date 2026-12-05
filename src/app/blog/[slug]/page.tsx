@@ -4,7 +4,7 @@ import Link from "next/link";
 import { compileMDX } from "next-mdx-remote/rsc";
 import rehypePrettyCode from "rehype-pretty-code";
 import { getMdxBlogSlugs, getBlogPost, getAllBlogPosts } from "@/lib/blog";
-import { absoluteUrl, buildBreadcrumbJsonLd } from "@/lib/seo";
+import { absoluteUrl, buildBreadcrumbJsonLd, SITE_LOGO_PATH } from "@/lib/seo";
 import { tutorialLanguagesFromTags } from "@/lib/blog/lang-from-tags";
 import { getLanguageConfig } from "@/lib/languages/registry";
 import { tutorialLangUrl } from "@/lib/urls";
@@ -38,6 +38,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     authors: [{ name: post.fromDb ? (post as { author?: string }).author ?? APP_NAME : APP_NAME, url: BASE_URL }],
     alternates: { canonical: absoluteUrl(`/blog/${slug}`) },
     openGraph: {
+      siteName: APP_NAME,
+      locale: "en_US",
       type: "article",
       title: post.title,
       description: post.description,
@@ -120,7 +122,7 @@ export default async function BlogPostPage({ params, searchParams }: Props) {
       "@type": "Organization",
       name: APP_NAME,
       url: absoluteUrl("/"),
-      logo: { "@type": "ImageObject", url: absoluteUrl("/icon.png") },
+      logo: { "@type": "ImageObject", url: absoluteUrl(SITE_LOGO_PATH) },
     },
     mainEntityOfPage: {
       "@type": "WebPage",

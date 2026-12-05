@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { BASE_URL } from "@/lib/constants";
+import { BASE_URL, APP_NAME } from "@/lib/constants";
 
 export const metadata: Metadata = {
   title: "Contact Us",
@@ -7,6 +7,8 @@ export const metadata: Metadata = {
     "Get in touch with the uByte team. Report bugs, ask questions about tutorials, request features, or reach out for any other reason.",
   alternates: { canonical: `${BASE_URL}/contact` },
   openGraph: {
+    siteName: APP_NAME,
+    locale: "en_US",
     title: "Contact Us — uByte",
     description: "Reach the uByte team for support, feedback, or questions.",
     url: `${BASE_URL}/contact`,

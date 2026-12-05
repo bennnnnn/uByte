@@ -11,6 +11,8 @@ export const metadata: Metadata = {
   keywords: [...SITE_KEYWORDS, "about uByte", "coding education platform", "free coding tutorials"],
   alternates: { canonical: absoluteUrl("/about") },
   openGraph: {
+    siteName: APP_NAME,
+    locale: "en_US",
     type: "website",
     title: "About uByte",
     description: "Learn why we built uByte and what we believe about learning to code.",

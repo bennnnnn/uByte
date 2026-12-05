@@ -15,6 +15,7 @@ import {
 } from "@/lib/seo";
 import { tutorialLangUrl } from "@/lib/urls";
 import { getCurrentUser } from "@/lib/auth";
+import { APP_NAME } from "@/lib/constants";
 import type { SupportedLanguage } from "@/lib/languages/types";
 import HomeHero from "@/components/home/HomeHero";
 import LanguageMarquee from "@/components/home/LanguageMarquee";
@@ -42,6 +43,8 @@ export const metadata: Metadata = {
     title: HOME_TITLE,
     description: HOME_SHARE_DESCRIPTION,
     type: "website",
+    siteName: APP_NAME,
+    locale: "en_US",
     url: absoluteUrl("/"),
     images: [
       {

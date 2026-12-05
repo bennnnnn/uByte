@@ -1,6 +1,8 @@
 export default function HomeLoading() {
   return (
-    <div className="mx-auto max-w-6xl px-4 py-12">
+    // min-h-dvh keeps the footer below the fold while streaming, so swapping in
+    // the real page doesn't shift it (was CLS ≈ 0.33 on desktop).
+    <div className="mx-auto min-h-dvh w-full max-w-6xl px-4 py-12">
       {/* Hero skeleton */}
       <div className="mb-12 flex flex-col items-center text-center">
         <div className="mb-4 h-10 w-80 animate-pulse rounded bg-zinc-200 dark:bg-zinc-800" />

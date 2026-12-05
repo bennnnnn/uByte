@@ -65,14 +65,14 @@ export default function FeatureBento() {
               <span className="h-2.5 w-2.5 rounded-full bg-red-400/80" />
               <span className="h-2.5 w-2.5 rounded-full bg-yellow-400/80" />
               <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/80" />
-              <span className="ml-3 text-[11px] text-zinc-500">loops.py</span>
+              <span className="ml-3 text-[11px] text-zinc-400">loops.py</span>
             </div>
             <div className="space-y-0.5 px-4 py-4 text-zinc-300">
               <p><span className="text-fuchsia-400">for</span> i <span className="text-fuchsia-400">in</span> <span className="text-sky-400">range</span>(<span className="text-amber-300">1</span>, <span className="text-amber-300">4</span>):</p>
               <p className="pl-6"><span className="text-sky-400">print</span>(<span className="text-emerald-400">f&quot;Level {"{"}i{"}"} unlocked 🚀&quot;</span>)</p>
             </div>
             <div className="border-t border-white/5 bg-white/[0.02] px-4 py-3 text-emerald-400">
-              <p className="text-zinc-500">$ python loops.py</p>
+              <p className="text-zinc-400">$ python loops.py</p>
               <p>Level 1 unlocked 🚀</p>
               <p>Level 2 unlocked 🚀</p>
               <p>Level 3 unlocked 🚀</p>
@@ -99,12 +99,12 @@ export default function FeatureBento() {
               <li key={c.t} className="flex items-center gap-2">
                 <span
                   className={`flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold ${
-                    c.ok ? "bg-emerald-100 text-emerald-600" : "bg-rose-100 text-rose-600"
+                    c.ok ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"
                   }`}
                 >
                   {c.ok ? "✓" : "✕"}
                 </span>
-                <span className={c.ok ? "text-zinc-700" : "text-zinc-400 line-through decoration-rose-300"}>{c.t}</span>
+                <span className={c.ok ? "text-zinc-700" : "text-zinc-500 line-through decoration-rose-300"}>{c.t}</span>
               </li>
             ))}
           </ul>

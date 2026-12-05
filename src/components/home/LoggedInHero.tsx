@@ -123,7 +123,7 @@ export default function LoggedInHero({
             <div className="rounded-3xl border border-zinc-200/80 bg-white p-5 shadow-sm">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-widest text-zinc-400">Your level</p>
+                  <p className="text-xs font-bold uppercase tracking-widest text-zinc-500">Your level</p>
                   <p className="mt-0.5 text-lg font-black text-zinc-900">
                     Lv {level} — {label}
                   </p>
@@ -133,7 +133,7 @@ export default function LoggedInHero({
                 </span>
               </div>
               <div className="mt-3">
-                <div className="mb-1 flex items-center justify-between text-xs text-zinc-400">
+                <div className="mb-1 flex items-center justify-between text-xs text-zinc-500">
                   <span>{xp.toLocaleString()} XP</span>
                   <span>{nextXp.toLocaleString()} XP</span>
                 </div>
@@ -149,7 +149,7 @@ export default function LoggedInHero({
             <div className="rounded-3xl border border-zinc-200/80 bg-white p-5 shadow-sm">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-widest text-zinc-400">Streak</p>
+                  <p className="text-xs font-bold uppercase tracking-widest text-zinc-500">Streak</p>
                   <p className="mt-0.5 text-3xl font-black text-zinc-900">
                     {streak}
                     <span className="ml-1 text-base font-semibold text-zinc-500">days</span>
@@ -159,7 +159,7 @@ export default function LoggedInHero({
                   {streak >= 7 ? "🔥" : streak > 0 ? "✨" : "💤"}
                 </span>
               </div>
-              <p className="mt-2 text-xs text-zinc-400">
+              <p className="mt-2 text-xs text-zinc-500">
                 {streak === 0
                   ? "Complete a lesson today to start your streak."
                   : streak < 7
@@ -171,14 +171,14 @@ export default function LoggedInHero({
             <div className="rounded-3xl border border-zinc-200/80 bg-white p-5 shadow-sm">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-widest text-zinc-400">Steps done</p>
+                  <p className="text-xs font-bold uppercase tracking-widest text-zinc-500">Steps done</p>
                   <p className="mt-0.5 text-3xl font-black text-zinc-900">{totalStepsCompleted}</p>
                 </div>
                 <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-500 text-lg shadow-lg shadow-emerald-500/30">
                   📚
                 </span>
               </div>
-              <p className="mt-1 text-xs text-zinc-400">across all languages</p>
+              <p className="mt-1 text-xs text-zinc-500">across all languages</p>
             </div>
           </div>
         </div>
