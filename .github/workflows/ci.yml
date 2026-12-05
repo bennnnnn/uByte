@@ -42,6 +42,35 @@ jobs:
           GOOGLE_CLIENT_ID: 000000000000-ci.apps.googleusercontent.com
           GOOGLE_CLIENT_SECRET: ci-google-secret
 
+  go-steps:
+    name: Verify Go tutorial steps
+    runs-on: ubuntu-24.04
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      # Production runs Go lessons on the Go Playground, which tracks the
+      # latest stable release — match it.
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: false
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Runs every step's reference solution (vet + run/test, like the
+      # playground) and grades it with the app's own checks.
+      - name: Verify Go steps
+        run: npm run verify:go-steps
+
   e2e:
     name: Playwright E2E
     runs-on: ubuntu-24.04
