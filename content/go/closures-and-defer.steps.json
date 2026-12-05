@@ -1,0 +1,106 @@
+[
+  {
+    "title": "Functions are values (quick recap)",
+    "instruction": "In the Functions chapter you saw that a function is a value, just like an int or a string. You can store it in a variable, and you can pass it to another function.\nRun this. `format` holds the `shout` function, and `applyToTitle` takes a function as its second parameter, with the type `func(string) string`.",
+    "starter": "package main\n\nimport \"fmt\"\n\nfunc shout(title string) string {\n\treturn title + \"!\"\n}\n\nfunc applyToTitle(title string, f func(string) string) string {\n\treturn f(title)\n}\n\nfunc main() {\n\tformat := shout\n\tfmt.Println(format(\"Dune\"))\n\tfmt.Println(applyToTitle(\"Emma\", shout))\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc shout(title string) string {\n\treturn title + \"!\"\n}\n\nfunc applyToTitle(title string, f func(string) string) string {\n\treturn f(title)\n}\n\nfunc main() {\n\tformat := shout\n\tfmt.Println(format(\"Dune\"))\n\tfmt.Println(applyToTitle(\"Emma\", shout))\n}",
+    "expectedOutput": ["Dune!", "Emma!"],
+    "successMessage": "`format` and `shout` now name the same function, and `applyToTitle` calls whatever function it is handed. Everything in this chapter builds on this idea."
+  },
+  {
+    "title": "Anonymous functions",
+    "instruction": "A function does not need a name. You can write `func(...) { ... }` right where you need it and store it in a variable, without declaring it at the top level.\nCreate a variable named `label` that holds an anonymous function. It takes a `title string` and returns `\"Book: \"` followed by the title. Then print `label(\"Dune\")` and `label(\"Emma\")`.\nExpected output: `Book: Dune` and `Book: Emma` on separate lines.",
+    "hint": "label := func(title string) string { return \"Book: \" + title }  then  fmt.Println(label(\"Dune\"))",
+    "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfmt.Println(\"Labelling the new arrivals...\")\n\n\t// TODO: create label, an anonymous function that takes a title string\n\t// and returns \"Book: \" followed by the title\n\n\t// TODO: print the result of calling label with \"Dune\", then with \"Emma\"\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfmt.Println(\"Labelling the new arrivals...\")\n\n\tlabel := func(title string) string {\n\t\treturn \"Book: \" + title\n\t}\n\n\tfmt.Println(label(\"Dune\"))\n\tfmt.Println(label(\"Emma\"))\n}",
+    "expectedOutput": ["Book: Dune", "Book: Emma"],
+    "codeChecks": [
+      { "pattern": "^\\s*(var\\s+)?label\\b[^\\n]*=\\s*func\\s*\\(", "message": "Store an anonymous function in a variable named label: label := func(title string) string { ... }" },
+      { "pattern": "^\\s*(?:[^/\\s].*)?\\blabel\\(\\s*\\\"Dune\\\"\\s*\\)", "message": "Call label(\"Dune\") and print the result." },
+      { "pattern": "^\\s*(?:[^/\\s].*)?\\blabel\\(\\s*\\\"Emma\\\"\\s*\\)", "message": "Call label(\"Emma\") and print the result." }
+    ],
+    "successMessage": "A function with no name, stored in a variable. You can even call one the moment you write it: func() { fmt.Println(\"Hi\") }() runs immediately."
+  },
+  {
+    "title": "Closures remember their surroundings",
+    "instruction": "An anonymous function can use the variables of the function it was written in. It does not get a copy: it shares the variable itself. A function that captures outside variables like this is called a **closure**.\nRun this. `addReturns` updates `total`, which belongs to `main`, and `main` sees the new value afterwards.",
+    "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ttotal := 0\n\n\taddReturns := func(n int) {\n\t\ttotal += n\n\t\tfmt.Println(\"Returned\", n, \"books, running total\", total)\n\t}\n\n\taddReturns(3)\n\taddReturns(2)\n\tfmt.Println(\"Books returned today:\", total)\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ttotal := 0\n\n\taddReturns := func(n int) {\n\t\ttotal += n\n\t\tfmt.Println(\"Returned\", n, \"books, running total\", total)\n\t}\n\n\taddReturns(3)\n\taddReturns(2)\n\tfmt.Println(\"Books returned today:\", total)\n}",
+    "expectedOutput": ["Returned 3 books, running total 3", "Returned 2 books, running total 5", "Books returned today: 5"],
+    "successMessage": "The closure and main share one `total`. Changes made inside the closure are visible outside it, and the other way round."
+  },
+  {
+    "title": "A ticket counter factory",
+    "instruction": "A function can also **return** a closure. The captured variables live on after the outer function has returned, and every closure it returns gets its own set of them.\nFinish `newTicketCounter`. Declare `count := 0`, then return an anonymous `func() int` that adds 1 to `count` and returns it. Delete the `return nil` placeholder.\n`main` is already written. When your counter works, the front desk prints `Ticket 1`, `Ticket 2`, `Ticket 3`, the other desk starts at `Other desk: ticket 1`, and the front desk carries on with `Front desk: ticket 4`.",
+    "hint": "count := 0  then  return func() int { count++; return count }",
+    "starter": "package main\n\nimport \"fmt\"\n\n// newTicketCounter returns a function that hands out ticket numbers 1, 2, 3, ...\nfunc newTicketCounter() func() int {\n\t// TODO: declare count := 0, then return an anonymous func() int\n\t// that adds 1 to count and returns it (and delete the return nil below)\n\treturn nil\n}\n\nfunc main() {\n\tnext := newTicketCounter()\n\tfor range 3 {\n\t\tfmt.Println(\"Ticket\", next())\n\t}\n\n\totherDesk := newTicketCounter()\n\tfmt.Println(\"Other desk: ticket\", otherDesk())\n\tfmt.Println(\"Front desk: ticket\", next())\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\n// newTicketCounter returns a function that hands out ticket numbers 1, 2, 3, ...\nfunc newTicketCounter() func() int {\n\tcount := 0\n\treturn func() int {\n\t\tcount++\n\t\treturn count\n\t}\n}\n\nfunc main() {\n\tnext := newTicketCounter()\n\tfor range 3 {\n\t\tfmt.Println(\"Ticket\", next())\n\t}\n\n\totherDesk := newTicketCounter()\n\tfmt.Println(\"Other desk: ticket\", otherDesk())\n\tfmt.Println(\"Front desk: ticket\", next())\n}",
+    "expectedOutput": ["Ticket 1", "Ticket 2", "Ticket 3", "Other desk: ticket 1", "Front desk: ticket 4"],
+    "codeChecks": [
+      { "pattern": "(return|=)\\s*func\\s*\\(\\s*\\)\\s*int\\s*\\{", "message": "Return an anonymous function from newTicketCounter: return func() int { ... }" }
+    ],
+    "successMessage": "Two counters, two separate `count` variables. Each call to newTicketCounter creates a fresh one, and the closure keeps it alive. This is how Go code keeps small bits of private state without a global variable."
+  },
+  {
+    "title": "Each loop iteration gets its own variable",
+    "instruction": "Closures created inside a loop capture the loop variable. Since Go 1.22, every iteration gets a **fresh** copy of that variable, so each closure remembers the value from its own iteration.\nRun this. Three closures are saved in a slice during the first loop and only called later, in the second loop. Each one still prints its own title.",
+    "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ttitles := []string{\"Dune\", \"Emma\", \"Ulysses\"}\n\n\tvar readers []func()\n\tfor _, title := range titles {\n\t\treaders = append(readers, func() {\n\t\t\tfmt.Println(\"Reading\", title)\n\t\t})\n\t}\n\n\tfor _, read := range readers {\n\t\tread()\n\t}\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ttitles := []string{\"Dune\", \"Emma\", \"Ulysses\"}\n\n\tvar readers []func()\n\tfor _, title := range titles {\n\t\treaders = append(readers, func() {\n\t\t\tfmt.Println(\"Reading\", title)\n\t\t})\n\t}\n\n\tfor _, read := range readers {\n\t\tread()\n\t}\n}",
+    "expectedOutput": ["Reading Dune", "Reading Emma", "Reading Ulysses"],
+    "successMessage": "Each closure kept its own `title`. Before Go 1.22 the loop reused a single variable, so all three would have printed Ulysses. In older code you may still see the workaround title := title inside the loop; it is no longer needed."
+  },
+  {
+    "title": "defer: do it on the way out",
+    "instruction": "`defer` schedules a function call to run when the surrounding function returns, no matter where in the function the `defer` line is.\nRun this and read the output in order. The `defer` line is the second line of `openReadingRoom`, but its message is printed after both books, just before the function returns to `main`.",
+    "starter": "package main\n\nimport \"fmt\"\n\nfunc openReadingRoom() {\n\tfmt.Println(\"Opening the reading room\")\n\tdefer fmt.Println(\"Closing the reading room\")\n\n\tfmt.Println(\"Reading Dune\")\n\tfmt.Println(\"Reading Emma\")\n}\n\nfunc main() {\n\topenReadingRoom()\n\tfmt.Println(\"Back at the front desk\")\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc openReadingRoom() {\n\tfmt.Println(\"Opening the reading room\")\n\tdefer fmt.Println(\"Closing the reading room\")\n\n\tfmt.Println(\"Reading Dune\")\n\tfmt.Println(\"Reading Emma\")\n}\n\nfunc main() {\n\topenReadingRoom()\n\tfmt.Println(\"Back at the front desk\")\n}",
+    "expectedOutput": ["Opening the reading room", "Reading Dune", "Reading Emma", "Closing the reading room", "Back at the front desk"],
+    "successMessage": "The deferred call ran last inside openReadingRoom, before main continued. One detail to remember: the arguments of a deferred call are evaluated right away when the defer line runs; only the call itself waits."
+  },
+  {
+    "title": "Stacked defers run in reverse",
+    "instruction": "When a function defers several calls, they run in **last-in, first-out** order, like a stack of books: the last one you put on top is the first one you take off.\nInside the loop in `readingSession`, add a `defer` that prints `Returned` followed by the title, for example `Returned Dune`.\nRun it and look at the order: all three books are returned after `Session over`, starting with `Returned Ulysses` and ending with `Returned Dune`.",
+    "hint": "defer fmt.Println(\"Returned\", title)",
+    "starter": "package main\n\nimport \"fmt\"\n\nfunc readingSession(titles []string) {\n\tfor _, title := range titles {\n\t\tfmt.Println(\"Borrowed\", title)\n\t\t// TODO: defer printing \"Returned\" followed by the title\n\t}\n\tfmt.Println(\"Session over\")\n}\n\nfunc main() {\n\treadingSession([]string{\"Dune\", \"Emma\", \"Ulysses\"})\n\tfmt.Println(\"Desk closed\")\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc readingSession(titles []string) {\n\tfor _, title := range titles {\n\t\tfmt.Println(\"Borrowed\", title)\n\t\tdefer fmt.Println(\"Returned\", title)\n\t}\n\tfmt.Println(\"Session over\")\n}\n\nfunc main() {\n\treadingSession([]string{\"Dune\", \"Emma\", \"Ulysses\"})\n\tfmt.Println(\"Desk closed\")\n}",
+    "expectedOutput": ["Borrowed Dune", "Session over", "Returned Ulysses", "Returned Emma", "Returned Dune", "Desk closed"],
+    "codeChecks": [
+      { "pattern": "^\\s*defer\\s+\\S", "message": "Use defer inside the loop so each Returned message waits until readingSession returns." }
+    ],
+    "successMessage": "Borrowed Dune, Emma, Ulysses; returned Ulysses, Emma, Dune. Deferred calls are a stack. Each defer in the loop captured its own title, thanks to per-iteration loop variables."
+  },
+  {
+    "title": "defer for cleanup",
+    "instruction": "The most common use of `defer` is cleanup: closing a file, releasing a lock, or here, closing the library ledger. Writing the cleanup right after the setup means you cannot forget it, even when the function returns early.\n`lend` opens the ledger but never closes it, and it has two ways to return. Add `defer closeLedger()` right after `openLedger()` so the ledger is closed on **every** path. Do not call `closeLedger()` by hand.\nExpected output includes `Lent Dune`, `Sorry, Dune is out`, and `ledger closed` after each of them.",
+    "hint": "openLedger()  then on the next line  defer closeLedger()",
+    "starter": "package main\n\nimport \"fmt\"\n\nfunc openLedger()  { fmt.Println(\"ledger opened\") }\nfunc closeLedger() { fmt.Println(\"ledger closed\") }\n\nfunc lend(stock map[string]int, title string) {\n\topenLedger()\n\t// TODO: defer closeLedger() here so it runs on every return path\n\n\tif stock[title] == 0 {\n\t\tfmt.Println(\"Sorry,\", title, \"is out\")\n\t\treturn\n\t}\n\tstock[title]--\n\tfmt.Println(\"Lent\", title)\n}\n\nfunc main() {\n\tstock := map[string]int{\"Dune\": 1}\n\tlend(stock, \"Dune\")\n\tlend(stock, \"Dune\")\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc openLedger()  { fmt.Println(\"ledger opened\") }\nfunc closeLedger() { fmt.Println(\"ledger closed\") }\n\nfunc lend(stock map[string]int, title string) {\n\topenLedger()\n\tdefer closeLedger()\n\n\tif stock[title] == 0 {\n\t\tfmt.Println(\"Sorry,\", title, \"is out\")\n\t\treturn\n\t}\n\tstock[title]--\n\tfmt.Println(\"Lent\", title)\n}\n\nfunc main() {\n\tstock := map[string]int{\"Dune\": 1}\n\tlend(stock, \"Dune\")\n\tlend(stock, \"Dune\")\n}",
+    "expectedOutput": ["ledger opened", "Lent Dune", "Sorry, Dune is out", "ledger closed"],
+    "codeChecks": [
+      { "pattern": "^\\s*defer\\s+closeLedger\\(\\s*\\)", "message": "Add defer closeLedger() right after openLedger()." },
+      { "pattern": "^\\s*closeLedger\\(\\s*\\)", "required": false, "message": "Let defer do the closing: remove plain closeLedger() calls." }
+    ],
+    "successMessage": "One defer line covers both the early return and the normal one. Open, then immediately defer the close: you will see this pattern all over real Go code."
+  },
+  {
+    "title": "panic and recover",
+    "instruction": "A **panic** is Go's emergency stop. It happens on serious bugs, like indexing past the end of a slice, or when you call `panic(...)` yourself. The current function stops immediately, its deferred calls still run, and if nothing stops the panic, the whole program crashes.\n`recover()` stops a panic. It only works inside a deferred function: it returns the value that was passed to `panic` (or `nil` when nothing is panicking), and the function then returns normally to its caller.\nRun this. The second call panics, the deferred function recovers, and `main` carries on.",
+    "starter": "package main\n\nimport \"fmt\"\n\nfunc checkCatalog(entries int) {\n\tdefer func() {\n\t\tif r := recover(); r != nil {\n\t\t\tfmt.Println(\"Recovered from:\", r)\n\t\t}\n\t}()\n\n\tif entries < 0 {\n\t\tpanic(\"catalog has a negative number of entries\")\n\t}\n\tfmt.Println(\"Catalog has\", entries, \"entries\")\n}\n\nfunc main() {\n\tcheckCatalog(42)\n\tcheckCatalog(-1)\n\tfmt.Println(\"Library still open\")\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc checkCatalog(entries int) {\n\tdefer func() {\n\t\tif r := recover(); r != nil {\n\t\t\tfmt.Println(\"Recovered from:\", r)\n\t\t}\n\t}()\n\n\tif entries < 0 {\n\t\tpanic(\"catalog has a negative number of entries\")\n\t}\n\tfmt.Println(\"Catalog has\", entries, \"entries\")\n}\n\nfunc main() {\n\tcheckCatalog(42)\n\tcheckCatalog(-1)\n\tfmt.Println(\"Library still open\")\n}",
+    "expectedOutput": ["Catalog has 42 entries", "Recovered from: catalog has a negative number of entries", "Library still open"],
+    "successMessage": "The panic was caught and the program kept running. Use panic only for situations that should never happen. Everyday problems like a missing book or bad input are returned as error values instead; that is the topic of the Error Handling chapter."
+  },
+  {
+    "title": "Recover from a missing shelf slot",
+    "instruction": "`pickBook(shelf, 5)` asks for a slot that does not exist, so `shelf[i]` panics and crashes the program. Run it first if you want to see the crash.\nAt the top of `pickBook`, defer an anonymous function that calls `recover()`. If the result is not `nil`, print `Recovered:` followed by the value, then set `title` to `\"no book\"`.\nThis works because `title` is a named result: a deferred function can still change it after the panic, and that is the value the caller receives.\nExpected output: `Emma`, a line starting with `Recovered:` that mentions `index out of range`, then `no book` and `Library still open`.",
+    "hint": "defer func() { if r := recover(); r != nil { fmt.Println(\"Recovered:\", r); title = \"no book\" } }()",
+    "starter": "package main\n\nimport \"fmt\"\n\nfunc pickBook(shelf []string, i int) (title string) {\n\t// TODO: defer an anonymous function that calls recover().\n\t// If it returns something other than nil, print \"Recovered:\" and that value,\n\t// then set title to \"no book\".\n\treturn shelf[i]\n}\n\nfunc main() {\n\tshelf := []string{\"Dune\", \"Emma\"}\n\tfmt.Println(pickBook(shelf, 1))\n\tfmt.Println(pickBook(shelf, 5))\n\tfmt.Println(\"Library still open\")\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc pickBook(shelf []string, i int) (title string) {\n\tdefer func() {\n\t\tif r := recover(); r != nil {\n\t\t\tfmt.Println(\"Recovered:\", r)\n\t\t\ttitle = \"no book\"\n\t\t}\n\t}()\n\treturn shelf[i]\n}\n\nfunc main() {\n\tshelf := []string{\"Dune\", \"Emma\"}\n\tfmt.Println(pickBook(shelf, 1))\n\tfmt.Println(pickBook(shelf, 5))\n\tfmt.Println(\"Library still open\")\n}",
+    "expectedOutput": ["Emma", "Recovered:", "index out of range", "no book", "Library still open"],
+    "codeChecks": [
+      { "pattern": "^\\s*defer\\s+func\\s*\\(\\s*\\)\\s*\\{", "message": "Defer an anonymous function: defer func() { ... }()" },
+      { "pattern": "^\\s*(?:[^/\\s].*)?\\brecover\\(\\s*\\)", "message": "Call recover() inside the deferred function." }
+    ],
+    "successMessage": "Closures, defer and recover working together: the deferred closure caught the panic and rewrote the named result. You now know every tool in this chapter."
+  }
+]

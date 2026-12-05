@@ -43,10 +43,22 @@ interface Step {
   codeChecks?: CodeCheck[];
 }
 
+let _goVersion: Promise<string> | null = null;
+/** Language version of the local toolchain, e.g. "1.24" (mirrors the playground's default). */
+function goVersion(): Promise<string> {
+  _goVersion ??= run("go", ["env", "GOVERSION"]).then(({ stdout }) => {
+    const m = /^go(\d+\.\d+)/.exec(stdout.trim());
+    if (!m) throw new Error(`unexpected GOVERSION: ${stdout}`);
+    return m[1];
+  });
+  return _goVersion;
+}
+
 async function runGo(code: string): Promise<{ ok: boolean; stdout: string; stderr: string }> {
   const dir = mkdtempSync(join(tmpdir(), "ubyte-go-"));
   try {
-    writeFileSync(join(dir, "go.mod"), "module play\n\ngo 1.22\n");
+    // The playground has no go.mod: the language version is the toolchain's own.
+    writeFileSync(join(dir, "go.mod"), `module play\n\ngo ${await goVersion()}\n`);
     const isTestOnly = !/^func\s+main\s*\(/m.test(code) && /^func\s+Test\w*\s*\(/m.test(code);
     writeFileSync(join(dir, isTestOnly ? "prog_test.go" : "main.go"), code);
     const opts = {

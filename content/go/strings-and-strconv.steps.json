@@ -1,0 +1,115 @@
+[
+  {
+    "title": "The strings package",
+    "instruction": "Go's standard library has a `strings` package full of ready-made helpers for text. You import it next to `fmt` and call its functions as `strings.Something(...)`.\nRun this. `Contains`, `HasPrefix` and `HasSuffix` answer yes/no questions, `ToUpper` and `ToLower` return new strings, and `Count` counts how often a piece of text appears.\nNotice that `Count(title, \"g\")` finds 4: comparisons are case-sensitive, so the capital G in `Go` is not counted.",
+    "starter": "package main\n\nimport (\n\t\"fmt\"\n\t\"strings\"\n)\n\nfunc main() {\n\ttitle := \"The Go Programming Language\"\n\n\tfmt.Println(strings.Contains(title, \"Go\"))\n\tfmt.Println(strings.HasPrefix(title, \"The\"))\n\tfmt.Println(strings.HasSuffix(title, \"Cookbook\"))\n\tfmt.Println(strings.ToUpper(title))\n\tfmt.Println(strings.ToLower(title))\n\tfmt.Println(strings.Count(title, \"g\"))\n}",
+    "solution": "package main\n\nimport (\n\t\"fmt\"\n\t\"strings\"\n)\n\nfunc main() {\n\ttitle := \"The Go Programming Language\"\n\n\tfmt.Println(strings.Contains(title, \"Go\"))\n\tfmt.Println(strings.HasPrefix(title, \"The\"))\n\tfmt.Println(strings.HasSuffix(title, \"Cookbook\"))\n\tfmt.Println(strings.ToUpper(title))\n\tfmt.Println(strings.ToLower(title))\n\tfmt.Println(strings.Count(title, \"g\"))\n}",
+    "expectedOutput": ["true", "false", "THE GO PROGRAMMING LANGUAGE", "the go programming language", "4"],
+    "successMessage": "Strings in Go are immutable: ToUpper and ToLower don't change title, they return new strings. Every strings function works this way."
+  },
+  {
+    "title": "Tidy up messy input",
+    "instruction": "Text typed by people is messy: extra spaces, random capitals. `strings.TrimSpace(s)` removes spaces, tabs and newlines from both ends, and `strings.ToUpper(s)` makes everything uppercase.\nSet `code` to `raw` with the surrounding spaces removed and converted to uppercase, using both functions.\nExpected output: `Shelf code: FIC-042-B`",
+    "hint": "code := strings.ToUpper(strings.TrimSpace(raw))",
+    "starter": "package main\n\nimport (\n\t\"fmt\"\n\t\"strings\"\n)\n\nfunc main() {\n\traw := \"   fic-042-b  \"\n\tfmt.Println(\"Starts with a space:\", strings.HasPrefix(raw, \" \"))\n\n\t// TODO: set code to raw with the surrounding spaces removed, in uppercase\n\tcode := raw\n\n\tfmt.Println(\"Shelf code:\", code)\n}",
+    "solution": "package main\n\nimport (\n\t\"fmt\"\n\t\"strings\"\n)\n\nfunc main() {\n\traw := \"   fic-042-b  \"\n\tfmt.Println(\"Starts with a space:\", strings.HasPrefix(raw, \" \"))\n\n\tcode := strings.ToUpper(strings.TrimSpace(raw))\n\n\tfmt.Println(\"Shelf code:\", code)\n}",
+    "expectedOutput": ["Shelf code: FIC-042-B"],
+    "codeChecks": [
+      { "pattern": "^\\s*(?:[^/\\s].*)?strings\\.TrimSpace\\(", "message": "Remove the surrounding spaces with strings.TrimSpace(raw)." },
+      { "pattern": "^\\s*(?:[^/\\s].*)?strings\\.ToUpper\\(", "message": "Convert the code to uppercase with strings.ToUpper(...)." }
+    ],
+    "successMessage": "Trim first, then normalise the case. Cleaning input like this before comparing or storing it saves a lot of confusing bugs."
+  },
+  {
+    "title": "Replace and Repeat",
+    "instruction": "`strings.ReplaceAll(s, old, new)` swaps every occurrence of `old` for `new`. (`strings.Replace` does the same but takes a count as a fourth argument; `-1` means all.) `strings.Repeat(s, n)` glues `n` copies of `s` together.\nSet `title` to `fileName` with every `_` replaced by a space, and set `underline` to `strings.Repeat(\"=\", 20)`.\nExpected output: `the name of the wind` and a line of 20 `=` characters.",
+    "hint": "title := strings.ReplaceAll(fileName, \"_\", \" \")  and  underline := strings.Repeat(\"=\", 20)",
+    "starter": "package main\n\nimport (\n\t\"fmt\"\n\t\"strings\"\n)\n\nfunc main() {\n\tfileName := \"the_name_of_the_wind\"\n\tfmt.Println(\"Underscores:\", strings.Count(fileName, \"_\"))\n\n\t// TODO: set title to fileName with every \"_\" replaced by a space\n\ttitle := fileName\n\t// TODO: set underline to a line of 20 \"=\" characters\n\tunderline := \"\"\n\n\tfmt.Println(title)\n\tfmt.Println(underline)\n}",
+    "solution": "package main\n\nimport (\n\t\"fmt\"\n\t\"strings\"\n)\n\nfunc main() {\n\tfileName := \"the_name_of_the_wind\"\n\tfmt.Println(\"Underscores:\", strings.Count(fileName, \"_\"))\n\n\ttitle := strings.ReplaceAll(fileName, \"_\", \" \")\n\tunderline := strings.Repeat(\"=\", 20)\n\n\tfmt.Println(title)\n\tfmt.Println(underline)\n}",
+    "expectedOutput": ["the name of the wind", "===================="],
+    "codeChecks": [
+      { "pattern": "^\\s*(?:[^/\\s].*)?strings\\.(ReplaceAll|Replace)\\(", "message": "Replace the underscores with strings.ReplaceAll(fileName, \"_\", \" \")." },
+      { "pattern": "^\\s*(?:[^/\\s].*)?strings\\.Repeat\\(", "message": "Build the underline with strings.Repeat(\"=\", 20)." }
+    ],
+    "successMessage": "Two one-liners instead of two hand-written loops. Before writing a loop over a string, check whether the strings package already does it."
+  },
+  {
+    "title": "Split and Join",
+    "instruction": "`strings.Split(s, sep)` cuts a string into a `[]string` wherever `sep` appears. `strings.Join(parts, sep)` does the opposite: it glues a slice of strings together with `sep` between them.\nSplit `line` on `\",\"` into a slice called `titles`. Print `len(titles)` followed by the word `titles`, then print the titles joined with `\" | \"`.\nExpected output: `4 titles` and `Dune | Emma | Ulysses | Beloved`.",
+    "hint": "titles := strings.Split(line, \",\")  fmt.Println(len(titles), \"titles\")  fmt.Println(strings.Join(titles, \" | \"))",
+    "starter": "package main\n\nimport (\n\t\"fmt\"\n\t\"strings\"\n)\n\nfunc main() {\n\tline := \"Dune,Emma,Ulysses,Beloved\"\n\tfmt.Println(\"Has Emma:\", strings.Contains(line, \"Emma\"))\n\n\t// TODO: split line on \",\" into a slice called titles\n\t// TODO: print how many titles there are, like: 4 titles\n\t// TODO: join titles back together with \" | \" between them and print the result\n}",
+    "solution": "package main\n\nimport (\n\t\"fmt\"\n\t\"strings\"\n)\n\nfunc main() {\n\tline := \"Dune,Emma,Ulysses,Beloved\"\n\tfmt.Println(\"Has Emma:\", strings.Contains(line, \"Emma\"))\n\n\ttitles := strings.Split(line, \",\")\n\tfmt.Println(len(titles), \"titles\")\n\tfmt.Println(strings.Join(titles, \" | \"))\n}",
+    "expectedOutput": ["4 titles", "Dune | Emma | Ulysses | Beloved"],
+    "codeChecks": [
+      { "pattern": "^\\s*(?:[^/\\s].*)?strings\\.Split\\(\\s*line\\s*,", "message": "Split the line with strings.Split(line, \",\")." },
+      { "pattern": "^\\s*(?:[^/\\s].*)?strings\\.Join\\(", "message": "Glue the titles back together with strings.Join(titles, \" | \")." }
+    ],
+    "successMessage": "Split and Join are opposites: Join(Split(s, \",\"), \",\") gives you s back. Together they handle most simple text formats."
+  },
+  {
+    "title": "Fields: split into words",
+    "instruction": "`strings.Split(s, \" \")` splits on every single space, so double spaces and the spaces at the ends produce empty strings. `strings.Fields(s)` splits on runs of whitespace and ignores the ends, which is what you want for words.\nRun the starter first: Split reports far too many words, and the last one is empty. Then set `words` with `strings.Fields(blurb)` instead.\nExpected output: `Words: 7` and `Last word: book`.",
+    "hint": "words := strings.Fields(blurb)",
+    "starter": "package main\n\nimport (\n\t\"fmt\"\n\t\"strings\"\n)\n\nfunc main() {\n\tblurb := \"  the  quick   reader  finished   the   whole   book  \"\n\n\twords := strings.Split(blurb, \" \")\n\t// TODO: use strings.Fields instead of strings.Split so only real words remain\n\n\tfmt.Println(\"Words:\", len(words))\n\tfmt.Println(\"Last word:\", words[len(words)-1])\n}",
+    "solution": "package main\n\nimport (\n\t\"fmt\"\n\t\"strings\"\n)\n\nfunc main() {\n\tblurb := \"  the  quick   reader  finished   the   whole   book  \"\n\n\twords := strings.Fields(blurb)\n\n\tfmt.Println(\"Words:\", len(words))\n\tfmt.Println(\"Last word:\", words[len(words)-1])\n}",
+    "expectedOutput": ["Words: 7", "Last word: book"],
+    "codeChecks": [
+      { "pattern": "^\\s*(?:[^/\\s].*)?strings\\.Fields\\(\\s*blurb\\s*\\)", "message": "Split the blurb into words with strings.Fields(blurb)." }
+    ],
+    "successMessage": "Seven real words, no empty strings. Use Fields for words separated by any amount of whitespace, and Split when the separator is exact, like commas in a list."
+  },
+  {
+    "title": "Build strings with strings.Builder",
+    "instruction": "Because strings are immutable, `s += \"more\"` in a loop creates a brand-new string every time. A `strings.Builder` collects the pieces efficiently and hands you the finished string at the end with `sb.String()`.\nLoop over `titles` and, for each one, write `\"- \"`, the title and `\"\\n\"` into `sb` with `sb.WriteString(...)`. The starter already prints `sb.String()` at the end.\nExpected output: `- Dune`, `- Emma` and `- Ulysses`, each on its own line.",
+    "hint": "for _, t := range titles { sb.WriteString(\"- \" + t + \"\\n\") }",
+    "starter": "package main\n\nimport (\n\t\"fmt\"\n\t\"strings\"\n)\n\nfunc main() {\n\ttitles := []string{\"Dune\", \"Emma\", \"Ulysses\"}\n\tfmt.Println(\"Building a list of\", len(titles), \"books\")\n\n\tvar sb strings.Builder\n\t// TODO: loop over titles and write \"- \", the title and \"\\n\" into sb\n\n\tfmt.Print(sb.String())\n}",
+    "solution": "package main\n\nimport (\n\t\"fmt\"\n\t\"strings\"\n)\n\nfunc main() {\n\ttitles := []string{\"Dune\", \"Emma\", \"Ulysses\"}\n\tfmt.Println(\"Building a list of\", len(titles), \"books\")\n\n\tvar sb strings.Builder\n\tfor _, t := range titles {\n\t\tsb.WriteString(\"- \")\n\t\tsb.WriteString(t)\n\t\tsb.WriteString(\"\\n\")\n\t}\n\n\tfmt.Print(sb.String())\n}",
+    "expectedOutput": ["- Dune", "- Emma", "- Ulysses"],
+    "codeChecks": [
+      { "pattern": "range\\s+titles", "message": "Loop over the titles: for _, t := range titles { ... }" },
+      { "pattern": "^\\s*(?:[^/\\s].*)?\\bsb\\.Write(String|Rune|Byte)\\(", "message": "Write each piece into the builder with sb.WriteString(...)." }
+    ],
+    "successMessage": "One builder, one final string. A strings.Builder is the standard way to assemble text piece by piece, from reports to whole web pages."
+  },
+  {
+    "title": "Bytes vs runes",
+    "instruction": "A Go string is a sequence of **bytes**, stored as UTF-8. Plain English letters take one byte each, but a character like `ë` takes two. A single Unicode character is called a **rune** in Go.\n`len(s)` counts bytes, not characters. `utf8.RuneCountInString(s)` counts runes. `for i, r := range s` decodes one rune per iteration, and `i` is the byte position where that rune starts. Indexing with `s[i]` gives you a single byte.\nRun this. Notice that the loop jumps from byte 4 straight to byte 5 and then stops: `ë` uses bytes 5 and 6.",
+    "starter": "package main\n\nimport (\n\t\"fmt\"\n\t\"unicode/utf8\"\n)\n\nfunc main() {\n\tauthor := \"Brontë\"\n\n\tfmt.Println(\"bytes:\", len(author))\n\tfmt.Println(\"runes:\", utf8.RuneCountInString(author))\n\n\tfor i, r := range author {\n\t\tfmt.Printf(\"byte %d: %c\\n\", i, r)\n\t}\n\n\tfmt.Println(\"author[5] is the byte\", author[5])\n}",
+    "solution": "package main\n\nimport (\n\t\"fmt\"\n\t\"unicode/utf8\"\n)\n\nfunc main() {\n\tauthor := \"Brontë\"\n\n\tfmt.Println(\"bytes:\", len(author))\n\tfmt.Println(\"runes:\", utf8.RuneCountInString(author))\n\n\tfor i, r := range author {\n\t\tfmt.Printf(\"byte %d: %c\\n\", i, r)\n\t}\n\n\tfmt.Println(\"author[5] is the byte\", author[5])\n}",
+    "expectedOutput": ["bytes: 7", "runes: 6", "byte 4: t", "byte 5: ë", "author[5] is the byte 195"],
+    "successMessage": "7 bytes, 6 runes. author[5] is 195, only the first half of ë. When you care about characters, range over the string or convert it to []rune."
+  },
+  {
+    "title": "Reverse a title with runes",
+    "instruction": "To work with characters instead of bytes, convert the string to a slice of runes with `[]rune(s)`, and convert back with `string(runes)`.\nFinish `reverse`: convert `s` to `[]rune`, swap the elements from both ends towards the middle, and return `string(runes)`. Reversing the bytes instead would split the two bytes of `ë` apart and print garbage.\nThe program should print `enuD`, then `Brontë` reversed.",
+    "hint": "runes := []rune(s)  then  for i, j := 0, len(runes)-1; i < j; i, j = i+1, j-1 { runes[i], runes[j] = runes[j], runes[i] }  then  return string(runes)",
+    "starter": "package main\n\nimport \"fmt\"\n\nfunc reverse(s string) string {\n\t// TODO: convert s to a slice of runes, reverse it, and return it as a string\n\treturn s\n}\n\nfunc main() {\n\tfmt.Println(reverse(\"Dune\"))\n\tfmt.Println(reverse(\"Brontë\"))\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc reverse(s string) string {\n\trunes := []rune(s)\n\tfor i, j := 0, len(runes)-1; i < j; i, j = i+1, j-1 {\n\t\trunes[i], runes[j] = runes[j], runes[i]\n\t}\n\treturn string(runes)\n}\n\nfunc main() {\n\tfmt.Println(reverse(\"Dune\"))\n\tfmt.Println(reverse(\"Brontë\"))\n}",
+    "expectedOutput": ["enuD", "ëtnorB"],
+    "codeChecks": [
+      { "pattern": "^\\s*(?:[^/\\s].*)?(\\[\\]rune\\s*\\(|range\\s+s\\b)", "message": "Work with runes: convert with []rune(s) so ë stays in one piece." }
+    ],
+    "successMessage": "Both titles reversed, and ë survived in one piece. Rune slices are the tool whenever you need to count, index or rearrange characters."
+  },
+  {
+    "title": "strconv: numbers and text",
+    "instruction": "You cannot glue a number onto a string with `+`, and `string(12)` does not give you `\"12\"` (it treats 12 as a rune, and `go vet` rejects it). The `strconv` package converts between numbers and text.\n`strconv.Itoa(n)` turns an int into a string. `strconv.Atoi(s)` turns a string into an int and also returns an error. `strconv.ParseFloat(s, 64)` parses a float64. `strconv.FormatInt(n, base)` writes an int64 in any base from 2 to 36.\n`fmt.Sprintf` formats like `Printf` but returns the string instead of printing it. Use it when you mix text and several values; use strconv for a single, direct conversion.\nRun this and match each line of output to the code.",
+    "starter": "package main\n\nimport (\n\t\"fmt\"\n\t\"strconv\"\n)\n\nfunc main() {\n\tcopies := 12\n\tlabel := \"Copies: \" + strconv.Itoa(copies)\n\tfmt.Println(label)\n\n\tn, err := strconv.Atoi(\"42\")\n\tfmt.Println(n+1, err)\n\n\trating, err := strconv.ParseFloat(\"4.5\", 64)\n\tfmt.Println(rating*2, err)\n\n\tfmt.Println(strconv.FormatInt(255, 2))\n\tfmt.Println(strconv.FormatInt(255, 16))\n\n\tsummary := fmt.Sprintf(\"Shelf %d holds %d copies\", 7, copies)\n\tfmt.Println(summary)\n}",
+    "solution": "package main\n\nimport (\n\t\"fmt\"\n\t\"strconv\"\n)\n\nfunc main() {\n\tcopies := 12\n\tlabel := \"Copies: \" + strconv.Itoa(copies)\n\tfmt.Println(label)\n\n\tn, err := strconv.Atoi(\"42\")\n\tfmt.Println(n+1, err)\n\n\trating, err := strconv.ParseFloat(\"4.5\", 64)\n\tfmt.Println(rating*2, err)\n\n\tfmt.Println(strconv.FormatInt(255, 2))\n\tfmt.Println(strconv.FormatInt(255, 16))\n\n\tsummary := fmt.Sprintf(\"Shelf %d holds %d copies\", 7, copies)\n\tfmt.Println(summary)\n}",
+    "expectedOutput": ["Copies: 12", "43 <nil>", "9 <nil>", "11111111", "ff", "Shelf 7 holds 12 copies"],
+    "successMessage": "A nil error means the conversion worked. 255 is 11111111 in binary and ff in hexadecimal. Next you will see what happens when a conversion fails."
+  },
+  {
+    "title": "Convert safely with Atoi",
+    "instruction": "Text from people and files is often not a valid number. When `strconv.Atoi` can't convert a string, it returns `0` and a non-nil error, so always check the error before you trust the number.\nLoop over `counts` and convert each entry with `strconv.Atoi`. If `err != nil`, print `Skipping` followed by the entry (for example `Skipping seven`) and `continue`. Otherwise add the number to `total`.\nExpected output includes `Skipping seven`, `Skipping 3.5` and `Total copies: 64`.",
+    "hint": "for _, c := range counts { n, err := strconv.Atoi(c); if err != nil { fmt.Println(\"Skipping\", c); continue }; total += n }",
+    "starter": "package main\n\nimport (\n\t\"fmt\"\n\t\"strconv\"\n)\n\nfunc main() {\n\tcounts := []string{\"42\", \"7\", \"seven\", \"15\", \"3.5\"}\n\tfmt.Println(\"Entries:\", len(counts))\n\ttotal := 0\n\n\t// TODO: loop over counts and convert each entry with strconv.Atoi.\n\t// If err != nil, print \"Skipping\" and the entry, then continue.\n\t// Otherwise add the number to total.\n\n\tfmt.Println(\"Total copies: \" + strconv.Itoa(total))\n}",
+    "solution": "package main\n\nimport (\n\t\"fmt\"\n\t\"strconv\"\n)\n\nfunc main() {\n\tcounts := []string{\"42\", \"7\", \"seven\", \"15\", \"3.5\"}\n\tfmt.Println(\"Entries:\", len(counts))\n\ttotal := 0\n\n\tfor _, c := range counts {\n\t\tn, err := strconv.Atoi(c)\n\t\tif err != nil {\n\t\t\tfmt.Println(\"Skipping\", c)\n\t\t\tcontinue\n\t\t}\n\t\ttotal += n\n\t}\n\n\tfmt.Println(\"Total copies: \" + strconv.Itoa(total))\n}",
+    "expectedOutput": ["Skipping seven", "Skipping 3.5", "Total copies: 64"],
+    "codeChecks": [
+      { "pattern": "^\\s*(?:[^/\\s].*)?strconv\\.Atoi\\(", "message": "Convert each entry with strconv.Atoi(...)." },
+      { "pattern": "^\\s*(?:[^/\\s].*)?err\\s*!=\\s*nil", "message": "Check the error: if err != nil { ... }" }
+    ],
+    "successMessage": "Bad entries skipped, good ones counted. Note that Atoi rejects 3.5: it only accepts whole numbers, so use ParseFloat when decimals are allowed. The Error Handling chapter goes much deeper into errors like these."
+  }
+]

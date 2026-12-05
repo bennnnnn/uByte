@@ -1,0 +1,18 @@
+---
+title: "Strings and strconv"
+description: "Search, clean, split and join text with the strings package, build strings efficiently, understand bytes vs runes, and convert between text and numbers with strconv."
+order: 13
+difficulty: "beginner"
+estimatedMinutes: 25
+concepts: ["strings package", "TrimSpace, ToUpper and Replace", "Split, Join and Fields", "strings.Builder", "bytes vs runes", "[]rune conversion", "strconv.Itoa and Atoi", "strconv.ParseFloat and FormatInt", "fmt.Sprintf"]
+---
+
+## Working with text
+
+A library runs on text: titles, author names, shelf codes, lists of books typed in by people who press the space bar twice.
+
+Go's `strings` package gives you ready-made tools for searching, cleaning, splitting and joining text, so you rarely have to write those loops yourself. A `strings.Builder` lets you assemble long strings efficiently.
+
+You will also look under the hood. A Go string is a sequence of bytes, and some characters, like the `ë` in Brontë, take more than one. Knowing the difference between bytes and runes saves you from garbled output.
+
+Finally, the `strconv` package converts between numbers and text, and tells you clearly when a piece of text isn't a number at all.
