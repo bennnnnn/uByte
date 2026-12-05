@@ -3,22 +3,21 @@
     "title": "Print vs Println — spot the difference",
     "instruction": "`fmt.Print` stays on the same line, `fmt.Println` jumps to a new line. Run this and watch how they behave differently.",
     "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfmt.Print(\"Welcome \")\n\tfmt.Print(\"to the \")\n\tfmt.Print(\"library\")\n\tfmt.Println()\n\tfmt.Println(\"You have 3 books checked out\")\n}",
-    "expectedOutput": [
-      "Welcome to the library",
-      "You have 3 books checked out"
-    ],
-    "successMessage": "Print stays put, Println moves down. Two tools, same toolbox.",
-    "carryForward": true
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfmt.Print(\"Welcome \")\n\tfmt.Print(\"to the \")\n\tfmt.Print(\"library\")\n\tfmt.Println()\n\tfmt.Println(\"You have 3 books checked out\")\n}",
+    "expectedOutput": ["Welcome to the library", "You have 3 books checked out"],
+    "successMessage": "Print stays put, Println moves down. Two tools, same toolbox."
   },
   {
     "title": "Printf — format verbs",
-    "instruction": "`fmt.Printf` uses format verbs like `%s` (string) and `%d` (int). Change the book title and page count to your own and run it.",
-    "hint": "Change \"The Great Gatsby\" and 180 to your own values. Leave the format string as is.",
+    "instruction": "`fmt.Printf` uses format verbs like `%s` (string) and `%d` (int) as placeholders that get filled with the values after the comma. Change the book title and the page count to your own book and run it. Leave the format string as it is.",
+    "hint": "For example: title := \"Dune\" and pages := 412. Leave the Printf line unchanged.",
     "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ttitle := \"The Great Gatsby\"\n\tpages := 180\n\tfmt.Printf(\"Book: %s has %d pages\\n\", title, pages)\n}",
-    "expectedOutput": [],
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ttitle := \"Dune\"\n\tpages := 412\n\tfmt.Printf(\"Book: %s has %d pages\\n\", title, pages)\n}",
+    "expectedOutput": ["Book: ", " pages"],
     "codeChecks": [
-      { "pattern": "Printf\\(\"Book: %s has %d pages\\\\n\",\\s*title,\\s*pages\\)", "required": true, "message": "Keep the Printf format string as is. Only change the values." },
-      { "pattern": "title\\s*:=\\s*\"The Great Gatsby\"", "required": false, "message": "Change the title from \"The Great Gatsby\" to your own." }
+      { "pattern": "Printf\\(\\\"Book: %s has %d pages\\\\n\\\",\\s*title,\\s*pages\\)", "required": true, "message": "Keep the Printf format string as is. Only change the values." },
+      { "pattern": "^[^/\\n]*\\btitle\\s*:=\\s*\\\"The Great Gatsby\\\"", "required": false, "message": "Change the title from \"The Great Gatsby\" to your own." },
+      { "pattern": "^[^/\\n]*\\bpages\\s*:=\\s*180\\b", "required": false, "message": "Change the page count from 180 to your book's page count." }
     ],
     "successMessage": "One line, multiple values, full control over how they appear."
   },
@@ -26,53 +25,48 @@
     "title": "One number, many faces 🤯",
     "instruction": "Go has a verb for everything: `%v` (value), `%T` (type), `%b` (binary), `%x` (hex). Run this — one number, five different ways.",
     "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tn := 42\n\tfmt.Printf(\"default:  %v\\n\", n)\n\tfmt.Printf(\"type:     %T\\n\", n)\n\tfmt.Printf(\"binary:   %b\\n\", n)\n\tfmt.Printf(\"hex:      %x\\n\", n)\n\tfmt.Printf(\"decimal:  %d\\n\", n)\n}",
-    "expectedOutput": [
-      "default:  42",
-      "type:     int",
-      "binary:   101010",
-      "hex:      2a",
-      "decimal:  42"
-    ],
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tn := 42\n\tfmt.Printf(\"default:  %v\\n\", n)\n\tfmt.Printf(\"type:     %T\\n\", n)\n\tfmt.Printf(\"binary:   %b\\n\", n)\n\tfmt.Printf(\"hex:      %x\\n\", n)\n\tfmt.Printf(\"decimal:  %d\\n\", n)\n}",
+    "expectedOutput": ["default:  42", "type:     int", "binary:   101010", "hex:      2a", "decimal:  42"],
     "successMessage": "42 in binary is 101010. In hex it's 2a. Same number, totally different faces. Computers are wild."
   },
   {
     "title": "Width and alignment",
-    "instruction": "`%10s` right-aligns in 10 spaces, `%-10s` left-aligns, `%05d` zero-pads. Run this to see columns line up.",
-    "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfmt.Printf(\"%10s | %-10s\\n\", \"Fiction\", \"Non-Fic\")\n\tfmt.Printf(\"%10s | %-10s\\n\", \"Sci-Fi\", \"History\")\n\tfmt.Printf(\"%10s | %-10s\\n\", \"Biog:\", \"042\")\n\tfmt.Printf(\"Book #%05d\\n\", 42)\n}",
-    "expectedOutput": [
-      "    Fiction | Non-Fic   ",
-      "     Sci-Fi | History    ",
-      "      Biog: | 042       ",
-      "Book #00042"
+    "instruction": "A number between `%` and the verb sets a width: `%-12s` left-aligns text in 12 spaces, `%6d` right-aligns a number in 6, and `%05d` pads with zeros. Run the starter to see the columns line up.\n\nThen add one more row for `Hyperion` with `482` pages, using the same format string, so the output gains the line `Hyperion    |   482`.",
+    "hint": "Copy the Dune line and change the values: fmt.Printf(\"%-12s|%6d\\n\", \"Hyperion\", 482)",
+    "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfmt.Printf(\"%-12s|%6s\\n\", \"Title\", \"Pages\")\n\tfmt.Printf(\"%-12s|%6d\\n\", \"Dune\", 412)\n\tfmt.Printf(\"%-12s|%6d\\n\", \"1984\", 328)\n\t// TODO: add a row for Hyperion (482 pages) with the same format\n\tfmt.Printf(\"Book #%05d\\n\", 42)\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfmt.Printf(\"%-12s|%6s\\n\", \"Title\", \"Pages\")\n\tfmt.Printf(\"%-12s|%6d\\n\", \"Dune\", 412)\n\tfmt.Printf(\"%-12s|%6d\\n\", \"1984\", 328)\n\tfmt.Printf(\"%-12s|%6d\\n\", \"Hyperion\", 482)\n\tfmt.Printf(\"Book #%05d\\n\", 42)\n}",
+    "expectedOutput": ["Title       | Pages", "Dune        |   412", "1984        |   328", "Hyperion    |   482", "Book #00042"],
+    "codeChecks": [
+      { "pattern": "^[^/\\n]*\\bPrintf\\(\\s*\\\"%-12s\\|%6d", "required": true, "message": "Use the same format string for the new row: \"%-12s|%6d\\n\"" },
+      { "pattern": "TODO", "required": false, "message": "Replace the TODO lines with your code." }
     ],
     "successMessage": "Width and alignment make output readable. Think receipts, tables, logs."
   },
   {
     "title": "Decimal precision",
-    "instruction": "`%.2f` gives exactly 2 decimal places. A book costs $14.99, not $14.990000. Change `%f` to `%.2f` for price and `%.1f` for discount.",
-    "hint": "Use %.2f for price and %.1f for discount.",
+    "instruction": "`%.2f` gives exactly 2 decimal places. A book costs $14.99, not $14.990000. Change `%f` to `%.2f` for the price and `%.1f` for the discount so the output reads `Price: $14.99` and `Discount: 15.3%`.",
+    "hint": "fmt.Printf(\"Price: $%.2f\\n\", price) and fmt.Printf(\"Discount: %.1f%%\\n\", discount) — %% prints a literal percent sign.",
     "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tprice := 14.99\n\tdiscount := 15.333333\n\tfmt.Printf(\"Price: $%f\\n\", price)\n\tfmt.Printf(\"Discount: %f%%\\n\", discount)\n}",
-    "expectedOutput": [
-      "Price: $14.99",
-      "Discount: 15.3%"
-    ],
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tprice := 14.99\n\tdiscount := 15.333333\n\tfmt.Printf(\"Price: $%.2f\\n\", price)\n\tfmt.Printf(\"Discount: %.1f%%\\n\", discount)\n}",
+    "expectedOutput": ["Price: $14.99", "Discount: 15.3%"],
     "codeChecks": [
-      { "pattern": "%.2f", "required": true, "message": "Use %.2f to format the price to 2 decimal places." },
-      { "pattern": "%.1f", "required": true, "message": "Use %.1f to format the discount to 1 decimal place." }
+      { "pattern": "^[^/\\n]*%\\.2f", "required": true, "message": "Use %.2f to format the price to 2 decimal places." },
+      { "pattern": "^[^/\\n]*%\\.1f", "required": true, "message": "Use %.1f to format the discount to 1 decimal place." }
     ],
     "successMessage": "Clean numbers. Nobody wants to see $14.990000 on a price tag."
   },
   {
     "title": "Sprintf — build a string, don't print it",
-    "instruction": "`fmt.Sprintf` works like Printf but returns the result as a string. Build a message that says `\"You returned \\\"1984\\\". It is due in 7 days.\"` and print it.",
-    "hint": "message := fmt.Sprintf(\"You returned \\\"%s\\\". It is due in %d days.\", title, 7) — then fmt.Println(message).",
+    "instruction": "`fmt.Sprintf` works like Printf but returns the result as a string instead of printing it. Use it to build a variable called `message` that holds `You returned \"1984\". It is due in 7 days.` (use `title` for the book name), then print `message`.",
+    "hint": "message := fmt.Sprintf(\"You returned \\\"%s\\\". It is due in %d days.\", title, 7) — then fmt.Println(message). (%q also prints a string with quotes around it.)",
     "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ttitle := \"1984\"\n\t// TODO: build message using Sprintf\n\t// TODO: print message\n}",
-    "expectedOutput": [],
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ttitle := \"1984\"\n\tmessage := fmt.Sprintf(\"You returned %q. It is due in %d days.\", title, 7)\n\tfmt.Println(message)\n}",
+    "expectedOutput": ["You returned \"1984\". It is due in 7 days."],
     "codeChecks": [
-      { "pattern": "Sprintf\\(", "required": true, "message": "Use fmt.Sprintf to build the message string." },
-      { "pattern": "message\\s*:=", "required": true, "message": "Store the result in a variable called message." },
-      { "pattern": "Println\\(message\\)", "required": true, "message": "Print the message using fmt.Println(message)." },
-      { "pattern": "TODO", "required": false, "message": "Replace the TODO lines with actual code." }
+      { "pattern": "^[^/\\n]*(\\bmessage\\s*:=|\\bvar\\s+message(\\s+string)?\\s*=)\\s*fmt\\.Sprintf\\(", "required": true, "message": "Store the result of fmt.Sprintf in a variable called message: message := fmt.Sprintf(...)" },
+      { "pattern": "^[^/\\n]*\\bSprintf\\(.*\\btitle\\b", "required": true, "message": "Pass the title variable to Sprintf instead of typing 1984 into the text." },
+      { "pattern": "^[^/\\n]*\\bPrint\\w*\\(\\s*message\\s*\\)", "required": true, "message": "Print the message using fmt.Println(message)." },
+      { "pattern": "TODO", "required": false, "message": "Replace the TODO lines with your code." }
     ],
     "successMessage": "Sprintf is Printf that hands you the result instead of printing it."
   },
@@ -80,13 +74,8 @@
     "title": "Escape sequences",
     "instruction": "`\\n` is a newline, `\\t` is a tab, `\\\\` is a backslash, `\\\"` is a quote inside a string. Run this to see each one in action.",
     "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfmt.Println(\"Shelf A\\nShelf B\")\n\tfmt.Println(\"Genre:\\tFiction\")\n\tfmt.Println(\"Path: Library\\\\Archives\\\\Fiction\")\n\tfmt.Println(\"She said \\\"overdue\\\"\")\n}",
-    "expectedOutput": [
-      "Shelf A",
-      "Shelf B",
-      "Genre:\tFiction",
-      "Path: Library\\Archives\\Fiction",
-      "She said \"overdue\""
-    ],
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfmt.Println(\"Shelf A\\nShelf B\")\n\tfmt.Println(\"Genre:\\tFiction\")\n\tfmt.Println(\"Path: Library\\\\Archives\\\\Fiction\")\n\tfmt.Println(\"She said \\\"overdue\\\"\")\n}",
+    "expectedOutput": ["Shelf A", "Shelf B", "Genre:\tFiction", "Path: Library\\Archives\\Fiction", "She said \"overdue\""],
     "successMessage": "Escape sequences let you put special characters inside strings. \\n and \\t are the ones you'll use most."
   }
 ]

@@ -4,6 +4,7 @@ import { ALL_LANGUAGE_KEYS, LANGUAGES } from "@/lib/languages/registry";
 import { getLangIcon } from "@/lib/languages/icons";
 import { getTotalLessonCount } from "@/lib/tutorial-steps/index";
 import { getAllTutorials } from "@/lib/tutorials";
+import { FEATURED_LANG_ORDER, LANG_ACCENTS } from "@/components/home/lang-accents";
 import { APP_NAME, BASE_URL } from "@/lib/constants";
 import { absoluteUrl, buildOrganizationJsonLd } from "@/lib/seo";
 import type { SupportedLanguage } from "@/lib/languages/types";
@@ -11,7 +12,7 @@ import type { SupportedLanguage } from "@/lib/languages/types";
 export const metadata: Metadata = {
   title: "Coding Tutorials — Learn Go, Python, JavaScript & More",
   description:
-    "Interactive coding tutorials for Go, Python, TypeScript, JavaScript, Java, Rust, C++, C# and SQL. Step-by-step lessons with real code running in your browser. No installs needed.",
+    "Free interactive coding tutorials for Python, JavaScript, Go, TypeScript, SQL, Java, Rust, C++ and C#. Step-by-step lessons with real code running in your browser — no installs.",
   alternates: { canonical: absoluteUrl("/tutorial") },
   openGraph: {
     siteName: APP_NAME,
@@ -31,38 +32,54 @@ export const metadata: Metadata = {
   },
 };
 
-// Difficulty label and style per language — editable as the platform grows
-const LANG_META: Record<SupportedLanguage, { difficulty: string; diffStyle: string; tagline: string }> = {
-  go:         { difficulty: "Beginner-friendly", diffStyle: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400", tagline: "Concurrency, APIs and systems programming"  },
-  python:     { difficulty: "Beginner-friendly", diffStyle: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400", tagline: "Data, automation and backend development"     },
-  javascript: { difficulty: "Beginner-friendly", diffStyle: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400", tagline: "Web, Node.js and full-stack development"      },
-  typescript: { difficulty: "Intermediate",      diffStyle: "bg-amber-50   text-amber-700   dark:bg-amber-950/40   dark:text-amber-400",   tagline: "Typed JavaScript for large-scale apps"     },
-  java:       { difficulty: "Intermediate",      diffStyle: "bg-amber-50   text-amber-700   dark:bg-amber-950/40   dark:text-amber-400",   tagline: "Enterprise software and Android development" },
-  rust:       { difficulty: "Advanced",          diffStyle: "bg-red-50     text-red-700     dark:bg-red-950/40     dark:text-red-400",     tagline: "Memory safety, performance and systems"     },
-  cpp:        { difficulty: "Advanced",          diffStyle: "bg-red-50     text-red-700     dark:bg-red-950/40     dark:text-red-400",     tagline: "Performance-critical and embedded systems"  },
-  csharp:     { difficulty: "Intermediate",      diffStyle: "bg-amber-50   text-amber-700   dark:bg-amber-950/40   dark:text-amber-400",   tagline: ".NET, game dev and desktop applications"   },
-  sql:        { difficulty: "Beginner-friendly", diffStyle: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400", tagline: "Databases, queries and data analysis"        },
+// Difficulty grouping + one-line pitch per language.
+const LANG_META: Record<SupportedLanguage, { level: "beginner" | "intermediate" | "advanced"; tagline: string }> = {
+  python:     { level: "beginner",     tagline: "Automation, data and backend — the friendliest first language" },
+  javascript: { level: "beginner",     tagline: "The language of the web, in the browser and on the server" },
+  go:         { level: "beginner",     tagline: "Simple, fast and built for backend services and concurrency" },
+  sql:        { level: "beginner",     tagline: "Query, join and summarise data in any database" },
+  typescript: { level: "intermediate", tagline: "JavaScript with types for apps that grow" },
+  java:       { level: "intermediate", tagline: "Classic OOP for enterprise software and Android" },
+  csharp:     { level: "intermediate", tagline: ".NET apps, games with Unity, and desktop software" },
+  rust:       { level: "advanced",     tagline: "Memory safety and raw speed, no garbage collector" },
+  cpp:        { level: "advanced",     tagline: "Performance-critical code, games and embedded systems" },
 };
 
+const GROUPS = [
+  { level: "beginner", title: "Great first languages", subtitle: "No experience needed — start from your very first line of code." },
+  { level: "intermediate", title: "Level up", subtitle: "Comfortable with the basics? Add types, objects and bigger programs." },
+  { level: "advanced", title: "Go deeper", subtitle: "Systems languages that reward a bit of patience." },
+] as const;
+
 export default function TutorialsPage() {
-  const langs = ALL_LANGUAGE_KEYS.map((lang) => {
-    const config    = LANGUAGES[lang];
-    const lessons   = getTotalLessonCount(lang);
+  // Recommended order (beginner-friendliest first), same as the homepage.
+  const ordered = [...ALL_LANGUAGE_KEYS].sort(
+    (a, b) => FEATURED_LANG_ORDER.indexOf(a) - FEATURED_LANG_ORDER.indexOf(b),
+  );
+  const langs = ordered.map((lang) => {
+    const config = LANGUAGES[lang];
     const tutorials = getAllTutorials(lang);
-    const meta      = LANG_META[lang];
-    return { lang, config, lessons, topicCount: tutorials.length, meta };
+    const minutes = tutorials.reduce((sum, t) => sum + t.estimatedMinutes, 0);
+    return {
+      lang,
+      name: config.name,
+      lessons: getTotalLessonCount(lang),
+      topicCount: tutorials.length,
+      hours: Math.max(1, Math.round(minutes / 60)),
+      ...LANG_META[lang],
+    };
   });
 
-  // Group by difficulty for the section headers
-  const beginner     = langs.filter(l => l.meta.difficulty === "Beginner-friendly");
-  const intermediate = langs.filter(l => l.meta.difficulty === "Intermediate");
-  const advanced     = langs.filter(l => l.meta.difficulty === "Advanced");
+  const totals = {
+    topics: langs.reduce((s, l) => s + l.topicCount, 0),
+    lessons: langs.reduce((s, l) => s + l.lessons, 0),
+  };
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
     name: `${APP_NAME} Coding Tutorials`,
-    description:
-      "Interactive coding tutorials across 9 languages with live code, instant feedback, and saved progress.",
+    description: "Free interactive coding tutorials across 9 languages with live code, instant feedback, and saved progress.",
     url: absoluteUrl("/tutorial"),
     isPartOf: { "@type": "WebSite", name: APP_NAME, url: BASE_URL },
     about: buildOrganizationJsonLd(),
@@ -71,85 +88,106 @@ export default function TutorialsPage() {
       itemListElement: langs.map((entry, index) => ({
         "@type": "ListItem",
         position: index + 1,
-        name: `${entry.config.name} Tutorials`,
-        description: entry.meta.tagline,
+        name: `${entry.name} Tutorials`,
+        description: entry.tagline,
         url: absoluteUrl(`/tutorial/${entry.lang}`),
       })),
     },
   };
 
   return (
-    <div className="min-h-screen bg-white dark:bg-zinc-950">
-      <script
-        async
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+    <div className="min-h-screen bg-white">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
-      {/* ── Page header ─────────────────────────────────────────────────── */}
-      <div className="border-b border-zinc-100 dark:border-zinc-800">
-        <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
-          <p className="mb-3 text-xs font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">
-            9 languages · runs in your browser · zero setup
+      {/* ── Header ───────────────────────────────────────────────────────── */}
+      <header className="relative isolate overflow-hidden border-b border-zinc-100">
+        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+          <div className="bg-grid-fade-light absolute inset-0" />
+          <div className="absolute -top-40 left-1/2 h-[480px] w-[900px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(99,102,241,0.14),transparent)]" />
+        </div>
+        <div className="mx-auto max-w-6xl px-4 pb-12 pt-14 sm:px-6 sm:pb-16 sm:pt-20">
+          <p className="inline-flex items-center gap-2 rounded-full border border-indigo-200/80 bg-gradient-to-r from-indigo-50 to-fuchsia-50 px-3.5 py-1 text-xs font-bold uppercase tracking-[0.18em] text-indigo-700">
+            <span className="h-1.5 w-1.5 rounded-full bg-gradient-to-r from-indigo-500 to-fuchsia-500" />
+            All tutorials · 100% free
           </p>
-          <h1 className="text-3xl font-black tracking-tight text-zinc-900 sm:text-4xl dark:text-white">
-            Learn by doing.{" "}
-            <span className="bg-gradient-to-r from-indigo-600 to-violet-500 bg-clip-text text-transparent dark:from-indigo-400 dark:to-violet-400">
-              Stay in the code.
+          <h1 className="mt-5 max-w-3xl text-4xl font-black tracking-tight text-zinc-900 sm:text-5xl">
+            Pick a language.{" "}
+            <span className="bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 bg-clip-text text-transparent">
+              Start coding in seconds.
             </span>
           </h1>
-          <p className="mt-3 max-w-2xl text-base text-zinc-500 dark:text-zinc-400">
-            Write real code in your browser from step one. Move through focused lessons, save your progress,
-            and pick up exactly where you left off.
+          <p className="mt-4 max-w-2xl text-base leading-relaxed text-zinc-600 sm:text-lg">
+            Every track is a path of short, hands-on lessons that run right in your browser. No installs, instant
+            feedback, and your progress is saved when you sign in.
           </p>
-
-          {/* Quick stats */}
-          <div className="mt-8 flex flex-wrap gap-6">
+          <dl className="mt-8 grid max-w-xl grid-cols-3 gap-3">
             {[
-              { value: `${langs.length}`, label: "languages" },
-              { value: `${langs.reduce((s, l) => s + l.topicCount, 0)}`, label: "topics" },
-              { value: `${langs.reduce((s, l) => s + l.lessons, 0)}+`, label: "lessons" },
-            ].map(s => (
-              <div key={s.label} className="flex items-baseline gap-1.5">
-                <span className="text-2xl font-black text-zinc-900 dark:text-zinc-100">{s.value}</span>
-                <span className="text-sm text-zinc-500 dark:text-zinc-400">{s.label}</span>
+              { label: "Languages", value: String(langs.length) },
+              { label: "Topics", value: String(totals.topics) },
+              { label: "Lessons", value: `${totals.lessons}+` },
+            ].map((s) => (
+              <div key={s.label} className="flex flex-col-reverse justify-end rounded-2xl border border-zinc-200/80 bg-white/80 px-4 py-3 shadow-sm backdrop-blur">
+                <dt className="text-xs font-medium text-zinc-500">{s.label}</dt>
+                <dd className="text-2xl font-black tracking-tight text-zinc-900">{s.value}</dd>
               </div>
             ))}
-          </div>
+          </dl>
         </div>
-      </div>
+      </header>
 
-      {/* ── Language grid ────────────────────────────────────────────────── */}
-      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+      {/* ── Language groups ──────────────────────────────────────────────── */}
+      <div className="mx-auto max-w-6xl space-y-14 px-4 py-14 sm:px-6">
+        {GROUPS.map((group) => {
+          const items = langs.filter((l) => l.level === group.level);
+          if (items.length === 0) return null;
+          return (
+            <section key={group.level} aria-labelledby={`group-${group.level}`}>
+              <h2 id={`group-${group.level}`} className="text-2xl font-black tracking-tight text-zinc-900">
+                {group.title}
+              </h2>
+              <p className="mt-1 text-sm text-zinc-600">{group.subtitle}</p>
+              <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {items.map((l) => (
+                  <LanguageCard key={l.lang} {...l} />
+                ))}
+              </div>
+            </section>
+          );
+        })}
 
-        <LanguageGroup title="Start here" langs={beginner} />
-        <LanguageGroup title="Level up" langs={intermediate} />
-        <LanguageGroup title="Master level" langs={advanced} />
-
-        {/* ── Bottom CTA ───────────────────────────────────────────────── */}
-        <div className="mt-4 rounded-2xl border border-indigo-100 bg-indigo-50 px-6 py-8 text-center dark:border-indigo-900/50 dark:bg-indigo-950/30">
-          <p className="text-lg font-bold text-zinc-900 dark:text-zinc-100">
-            Not sure where to start?
+        {/* ── Not sure? ─────────────────────────────────────────────────── */}
+        <section className="relative isolate overflow-hidden rounded-3xl bg-zinc-950 px-6 py-10 text-center text-white sm:px-10">
+          <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+            <div className="absolute -left-1/4 -top-1/2 h-[140%] w-[70%] rounded-full bg-[radial-gradient(closest-side,rgba(99,102,241,0.45),transparent)]" />
+            <div className="absolute -bottom-1/2 -right-1/4 h-[140%] w-[70%] rounded-full bg-[radial-gradient(closest-side,rgba(217,70,239,0.35),transparent)]" />
+            <div className="bg-grid-fade absolute inset-0" />
+          </div>
+          <h2 className="text-2xl font-black tracking-tight sm:text-3xl">Not sure where to start?</h2>
+          <p className="mx-auto mt-2 max-w-xl text-sm text-zinc-300 sm:text-base">
+            Python is the friendliest first language. Pick JavaScript if you want to build for the web, or Go for
+            backend services. You can switch any time — your progress in each track is kept.
           </p>
-          <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
-            Go and Python are the most beginner-friendly picks. You can switch languages any time.
-          </p>
-          <div className="mt-5 flex flex-wrap justify-center gap-3">
-            <Link
-              href="/tutorial/go"
-              className="rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-500"
-            >
-              Start with Go →
-            </Link>
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link
               href="/tutorial/python"
-              className="rounded-lg border border-zinc-300 bg-white px-5 py-2.5 text-sm font-semibold text-zinc-700 shadow-sm transition-colors hover:border-zinc-400 hover:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-zinc-600"
+              className="rounded-2xl bg-white px-6 py-3 text-sm font-bold text-zinc-900 shadow-[0_0_40px_-10px_rgba(255,255,255,0.7)] transition-all hover:-translate-y-0.5"
             >
               Start with Python →
             </Link>
+            <Link
+              href="/tutorial/javascript"
+              className="rounded-2xl border border-white/15 bg-white/5 px-6 py-3 text-sm font-semibold text-white backdrop-blur transition-all hover:-translate-y-0.5 hover:bg-white/10"
+            >
+              JavaScript
+            </Link>
+            <Link
+              href="/tutorial/go"
+              className="rounded-2xl border border-white/15 bg-white/5 px-6 py-3 text-sm font-semibold text-white backdrop-blur transition-all hover:-translate-y-0.5 hover:bg-white/10"
+            >
+              Go
+            </Link>
           </div>
-        </div>
-
+        </section>
       </div>
     </div>
   );
@@ -157,64 +195,48 @@ export default function TutorialsPage() {
 
 // ─────────────────────────────────────────────────────────────────────────────
 
-interface LangRow {
+function LanguageCard({
+  lang,
+  name,
+  tagline,
+  topicCount,
+  lessons,
+  hours,
+}: {
   lang: SupportedLanguage;
-  config: { name: string };
-  lessons: number;
+  name: string;
+  tagline: string;
   topicCount: number;
-  meta: { difficulty: string; diffStyle: string; tagline: string };
-}
-
-function LanguageGroup({ title, langs }: { title: string; langs: LangRow[] }) {
-  if (langs.length === 0) return null;
-
+  lessons: number;
+  hours: number;
+}) {
+  const accent = LANG_ACCENTS[lang];
   return (
-    <div className="mb-12">
-      <h2 className="mb-5 text-xs font-bold uppercase tracking-widest text-zinc-400 dark:text-zinc-500">
-        {title}
-      </h2>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {langs.map(({ lang, config, lessons, topicCount, meta }) => (
-          <Link
-            key={lang}
-            href={`/tutorial/${lang}`}
-            className="group flex flex-col gap-4 rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-indigo-800"
-          >
-            {/* Top row: icon + difficulty */}
-            <div className="flex items-start justify-between">
-              <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-zinc-50 text-2xl shadow-sm dark:bg-zinc-800">
-                {getLangIcon(lang)}
-              </span>
-              <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${meta.diffStyle}`}>
-                {meta.difficulty}
-              </span>
-            </div>
-
-            {/* Name + tagline */}
-            <div>
-              <p className="text-lg font-bold text-zinc-900 group-hover:text-indigo-600 dark:text-zinc-100 dark:group-hover:text-indigo-400">
-                {config.name}
-              </p>
-              <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">
-                {meta.tagline}
-              </p>
-            </div>
-
-            {/* Stats row */}
-            <div className="flex items-center gap-4 text-xs text-zinc-400 dark:text-zinc-500">
-              <span>{topicCount} topics</span>
-              <span className="h-1 w-1 rounded-full bg-zinc-300 dark:bg-zinc-600" />
-              <span>{lessons} lessons</span>
-            </div>
-
-            {/* CTA */}
-            <div className="mt-auto flex items-center gap-1.5 text-sm font-semibold text-indigo-600 transition-[gap] group-hover:gap-2 dark:text-indigo-400">
-              Start learning
-              <span>→</span>
-            </div>
-          </Link>
-        ))}
+    <Link
+      href={`/tutorial/${lang}`}
+      className="group relative flex flex-col overflow-hidden rounded-3xl border border-zinc-200/80 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-zinc-300/50"
+    >
+      <span
+        aria-hidden
+        className="pointer-events-none absolute -right-16 -top-16 h-44 w-44 rounded-full opacity-40 transition-all duration-500 group-hover:scale-125 group-hover:opacity-80"
+        style={{ background: `radial-gradient(circle, ${accent.glow}, transparent 70%)` }}
+      />
+      <span
+        className={`relative flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br ${accent.gradient} text-3xl shadow-lg transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110`}
+      >
+        <span className="drop-shadow-sm">{getLangIcon(lang)}</span>
+      </span>
+      <h3 className="relative mt-5 text-xl font-black tracking-tight text-zinc-900">{name}</h3>
+      <p className="relative mt-1 text-sm leading-relaxed text-zinc-600">{tagline}</p>
+      <div className="relative mt-6 flex items-center justify-between border-t border-zinc-100 pt-4">
+        <span className="text-xs font-semibold text-zinc-600">
+          {topicCount} topics · {lessons} lessons · ~{hours}h
+        </span>
+        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-zinc-100 text-zinc-700 transition-all duration-300 group-hover:bg-zinc-900 group-hover:text-white">
+          <span aria-hidden>→</span>
+          <span className="sr-only">Start {name}</span>
+        </span>
       </div>
-    </div>
+    </Link>
   );
 }

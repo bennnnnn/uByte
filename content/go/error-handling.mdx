@@ -1,10 +1,10 @@
 ---
 title: "Error Handling"
 description: "Go handles errors differently — and better. No exceptions, no surprises. Just values you check and handle."
-order: 14
-difficulty: "beginner"
-estimatedMinutes: 24
-concepts: ["error", "errors.New", "fmt.Errorf", "custom error types", "errors.Is", "errors.As", "wrapping errors", "panic", "recover"]
+order: 17
+difficulty: "intermediate"
+estimatedMinutes: 30
+concepts: ["error values", "if err != nil", "errors.New", "fmt.Errorf", "custom error types", "sentinel errors", "errors.Is", "errors.As", "wrapping with %w", "panic and recover"]
 ---
 
 ## No exceptions. Just values.
@@ -15,4 +15,4 @@ Go takes a different approach. Errors are just values. A function that can fail 
 
 It feels verbose at first. But it makes every failure path explicit — you always know exactly where things can go wrong and exactly what happens when they do.
 
-This is one of Go's most defining features. Thirteen steps.
+This is one of Go's most defining features.

@@ -1,127 +1,138 @@
 [
   {
     "title": "What is a function",
-    "instruction": "Think about a library: you ask the librarian for a book and they bring it. You don't need to know how they find it.\n\nA function is the same idea — you give code a name, then just call that name and everything inside runs.\n\nRun this. The `sayHello` function is defined above main and called three times from inside it.",
+    "instruction": "Think about a library: you ask the librarian for a book and they bring it. You don't need to know how they find it.\nA function is the same idea: you give some code a name, then call that name and everything inside runs.\nRun this. The `sayHello` function is defined above `main` and called three times from inside it.",
     "starter": "package main\n\nimport \"fmt\"\n\nfunc sayHello() {\n\tfmt.Println(\"Hello from a function!\")\n}\n\nfunc main() {\n\tsayHello()\n\tsayHello()\n\tsayHello()\n}",
-    "expectedOutput": ["Hello from a function!", "Hello from a function!", "Hello from a function!"],
-    "successMessage": "Three calls, same output. A function is a reusable recipe.",
-    "carryForward": true
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc sayHello() {\n\tfmt.Println(\"Hello from a function!\")\n}\n\nfunc main() {\n\tsayHello()\n\tsayHello()\n\tsayHello()\n}",
+    "expectedOutput": ["Hello from a function!"],
+    "successMessage": "Three calls, same output. A function is a reusable recipe."
   },
   {
     "title": "Parameters — make it flexible",
-    "instruction": "A function with no parameters always does the same thing. A function with a parameter can adapt.\n\n`greet(name string)` takes a name and prints it. Call it with your own name instead of \"Alex\".",
+    "instruction": "A function with no parameters always does the same thing. A function with a parameter can adapt.\n`greet(name string)` takes a name and prints a welcome for it.\nKeep the call for `\"Alex\"` and add a second call to `greet` with your own name.",
+    "hint": "greet(\"Sam\")",
     "starter": "package main\n\nimport \"fmt\"\n\nfunc greet(name string) {\n\tfmt.Println(\"Hey\", name, \"— welcome to Go!\")\n}\n\nfunc main() {\n\tgreet(\"Alex\")\n}",
-    "expectedOutput": [],
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc greet(name string) {\n\tfmt.Println(\"Hey\", name, \"— welcome to Go!\")\n}\n\nfunc main() {\n\tgreet(\"Alex\")\n\tgreet(\"Sam\")\n}",
+    "expectedOutput": ["Hey Alex", "welcome to Go!"],
     "codeChecks": [
-      { "pattern": "greet\\(\"Alex\"\\)", "required": false, "message": "Change the name from \"Alex\" to your own name." }
+      { "pattern": "^\\s*greet\\(\\s*\"(?!Alex\")[^\"]+\"\\s*\\)", "required": true, "message": "Add a second call with a different name, e.g. greet(\"Sam\")." }
     ],
     "successMessage": "Parameters let you pass information into a function. Same function, different input, different result."
   },
   {
     "title": "Multiple parameters and return values 🤯",
-    "instruction": "Functions can take multiple parameters and return values.\n\n`countBooks(shelves, booksPerShelf int) int` takes two ints and returns one. `findBook(category string, index int) (int, int)` returns two ints — Go's way of giving multiple results at once.\n\nCall both functions and print the results.",
-    "hint": "fmt.Println(countBooks(3, 10))  and  fmt.Println(findBook(\"fiction\", 2))",
-    "starter": "package main\n\nimport \"fmt\"\n\nfunc countBooks(shelves, booksPerShelf int) int {\n\treturn shelves * booksPerShelf\n}\n\nfunc findBook(category string, index int) (int, int) {\n\treturn index + 1, len(category)\n}\n\nfunc main() {\n\t// TODO: Call countBooks with 3 shelves, 10 books each\n\t// TODO: Call findBook with \"fiction\" and 2\n}",
-    "expectedOutput": [],
+    "instruction": "Functions can take several parameters and return values.\n`countBooks(shelves, booksPerShelf int) int` takes two ints and returns one. `splitBooks(total, members int) (int, int)` returns two ints at once: how many books each member gets, and how many are left over.\nPrint `countBooks(3, 10)`. Then call `splitBooks(30, 4)`, receive both results with `each, left := ...`, and print `Each member gets 7 books, 2 left over` using those two variables.",
+    "hint": "fmt.Println(countBooks(3, 10))\neach, left := splitBooks(30, 4)\nfmt.Printf(\"Each member gets %d books, %d left over\\n\", each, left)",
+    "starter": "package main\n\nimport \"fmt\"\n\nfunc countBooks(shelves, booksPerShelf int) int {\n\treturn shelves * booksPerShelf\n}\n\nfunc splitBooks(total, members int) (int, int) {\n\treturn total / members, total % members\n}\n\nfunc main() {\n\t// TODO: Print the result of countBooks for 3 shelves with 10 books each\n\t// TODO: Split 30 books between 4 members and print how many each gets and how many are left\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc countBooks(shelves, booksPerShelf int) int {\n\treturn shelves * booksPerShelf\n}\n\nfunc splitBooks(total, members int) (int, int) {\n\treturn total / members, total % members\n}\n\nfunc main() {\n\tfmt.Println(countBooks(3, 10))\n\teach, left := splitBooks(30, 4)\n\tfmt.Printf(\"Each member gets %d books, %d left over\\n\", each, left)\n}",
+    "expectedOutput": ["30", "Each member gets 7 books, 2 left over"],
     "codeChecks": [
-      { "pattern": "countBooks\\(3, ?10\\)", "required": true, "message": "Call countBooks with 3 shelves and 10 books per shelf." },
-      { "pattern": "findBook\\(\"fiction\", ?2\\)", "required": true, "message": "Call findBook with \"fiction\" and 2." },
+      { "pattern": "countBooks\\(\\s*3\\s*,\\s*10\\s*\\)", "required": true, "message": "Call countBooks(3, 10) and print the result." },
+      { "pattern": "\\w+\\s*,\\s*\\w+\\s*:?=\\s*splitBooks\\(", "required": true, "message": "Receive both results: each, left := splitBooks(30, 4)" },
       { "pattern": "TODO", "required": false, "message": "Replace the TODO comments with your code." }
     ],
-    "successMessage": "Two parameters input, two return values output. Go functions are explicit about what they take and give back."
+    "successMessage": "Two values in, two values out. Returning several results is how Go functions report extra information, and you'll soon see it used for errors too."
   },
   {
     "title": "Named return values",
-    "instruction": "Go lets you name the return values in the function signature. When you do, a bare `return` returns them automatically.\n\nFill in the body of `bookInfo` so it returns the title and year using named returns.",
-    "hint": "Inside bookInfo, just set title and year then write return:\n\ttitle = \"Dune\"\n\tyear = 1965\n\treturn",
+    "instruction": "Go lets you name the return values in the function signature. They start out as zero values, and a bare `return` returns whatever they hold.\nFill in the body of `bookInfo`: set `title` to `\"Dune\"` and `year` to `1965`. The program should print `Dune 1965`.",
+    "hint": "title = \"Dune\"\nyear = 1965",
     "starter": "package main\n\nimport \"fmt\"\n\nfunc bookInfo() (title string, year int) {\n\t// TODO: Set title to \"Dune\"\n\t// TODO: Set year to 1965\n\treturn\n}\n\nfunc main() {\n\tt, y := bookInfo()\n\tfmt.Println(t, y)\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc bookInfo() (title string, year int) {\n\ttitle = \"Dune\"\n\tyear = 1965\n\treturn\n}\n\nfunc main() {\n\tt, y := bookInfo()\n\tfmt.Println(t, y)\n}",
     "expectedOutput": ["Dune 1965"],
     "codeChecks": [
       { "pattern": "title\\s*=\\s*\"Dune\"", "required": true, "message": "Set title = \"Dune\"" },
       { "pattern": "year\\s*=\\s*1965", "required": true, "message": "Set year = 1965" },
       { "pattern": "TODO", "required": false, "message": "Replace the TODO comments with your code." }
     ],
-    "successMessage": "Named returns make the function self-documenting. The return type tells you what you get back."
+    "successMessage": "Named returns document what a function gives back. Use bare returns sparingly in long functions, though: an explicit return title, year is often clearer."
   },
   {
     "title": "Variadic functions (any number of args)",
-    "instruction": "Sometimes you don't know how many arguments you'll get. `...int` means \"zero or more ints.\"\n\n`totalPages(...)` already sums page counts. Uncomment the second call to prove it works with any number of books.",
+    "instruction": "Sometimes you don't know how many arguments you'll get. `pages ...int` means \"zero or more ints\". Inside the function, `pages` is a `[]int` slice.\n`totalPages` already sums page counts. Uncomment the second call (remove the `//`) to prove it works with four books too. You should see `550` and `1225`.",
+    "hint": "Remove the // before the second fmt.Println line.",
     "starter": "package main\n\nimport \"fmt\"\n\nfunc totalPages(pages ...int) int {\n\ttotal := 0\n\tfor _, p := range pages {\n\t\ttotal += p\n\t}\n\treturn total\n}\n\nfunc main() {\n\tfmt.Println(totalPages(200, 350))\n\t// fmt.Println(totalPages(150, 320, 480, 275))\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc totalPages(pages ...int) int {\n\ttotal := 0\n\tfor _, p := range pages {\n\t\ttotal += p\n\t}\n\treturn total\n}\n\nfunc main() {\n\tfmt.Println(totalPages(200, 350))\n\tfmt.Println(totalPages(150, 320, 480, 275))\n}",
     "expectedOutput": ["550", "1225"],
-    "hint": "Remove the // before the second line to uncomment it.",
-    "successMessage": "One function, any number of arguments. Variadic params handle the rest."
+    "successMessage": "One function, any number of arguments. fmt.Println itself is variadic, which is why it accepts as many values as you like."
   },
   {
     "title": "Pass a slice to a variadic function",
-    "instruction": "What if you already have a slice of pages? Use `pages...` to expand the slice into individual arguments.\n\nFinish the code: create a `pageCounts` slice, then pass it to `totalPages` using the spread operator.",
+    "instruction": "What if you already have a slice? You can't pass `[]int` where `...int` is expected directly, but writing `pageCounts...` expands the slice into individual arguments.\nCreate a slice `pageCounts` holding `120, 340, 560, 200, 180`, then print `totalPages(pageCounts...)`. You should see `1400`.",
     "hint": "pageCounts := []int{120, 340, 560, 200, 180}\nfmt.Println(totalPages(pageCounts...))",
-    "starter": "package main\n\nimport \"fmt\"\n\nfunc totalPages(pages ...int) int {\n\ttotal := 0\n\tfor _, p := range pages {\n\t\ttotal += p\n\t}\n\treturn total\n}\n\nfunc main() {\n\t// TODO: Create a slice of page counts (5 books)\n\t// TODO: Print totalPages(slice...)\n}",
-    "expectedOutput": [],
+    "starter": "package main\n\nimport \"fmt\"\n\nfunc totalPages(pages ...int) int {\n\ttotal := 0\n\tfor _, p := range pages {\n\t\ttotal += p\n\t}\n\treturn total\n}\n\nfunc main() {\n\t// TODO: Create a slice called pageCounts with 120, 340, 560, 200, 180\n\t// TODO: Print totalPages called with that slice expanded\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc totalPages(pages ...int) int {\n\ttotal := 0\n\tfor _, p := range pages {\n\t\ttotal += p\n\t}\n\treturn total\n}\n\nfunc main() {\n\tpageCounts := []int{120, 340, 560, 200, 180}\n\tfmt.Println(totalPages(pageCounts...))\n}",
+    "expectedOutput": ["1400"],
     "codeChecks": [
-      { "pattern": "totalPages\\([a-zA-Z]+\\.\\.\\.\\)", "required": true, "message": "Pass the slice to totalPages using slice... syntax." },
+      { "pattern": "totalPages\\(\\s*\\w+\\.\\.\\.\\s*\\)", "required": true, "message": "Pass the slice with ... after it: totalPages(pageCounts...)" },
       { "pattern": "TODO", "required": false, "message": "Replace the TODO comments with your code." }
     ],
-    "successMessage": "The spread operator (...) unpacks a slice into individual arguments. Slice meets variadic."
+    "successMessage": "slice... unpacks a slice into individual arguments. Slice meets variadic."
   },
   {
-    "title": "Func as a value 🤯",
-    "instruction": "In Go, functions are values. You can store a function in a variable and call it later.\n\nAssign a function that takes a title and returns its length to the `getLength` variable, then call it.",
+    "title": "Functions as values 🤯",
+    "instruction": "In Go, functions are values. A variable can hold a function, and its type describes the signature: `func(string) int` means \"takes a string, returns an int\".\nRight now `getLength` holds nothing (`nil`), so calling it would crash. Assign it a function literal that takes a `title string` and returns `len(title)`.\nYou should see `Dune: 4` and `The Hobbit: 10` (the space counts as a character).",
     "hint": "getLength = func(title string) int {\n\treturn len(title)\n}",
-    "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tvar getLength func(string) int\n\t// TODO: Assign a function to getLength that returns len(title)\n\tfmt.Println(getLength(\"Dune\"))\n\tfmt.Println(getLength(\"The Hobbit\"))\n}",
-    "expectedOutput": ["4", "9"],
+    "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tvar getLength func(string) int\n\t// TODO: Assign a function to getLength that returns len(title)\n\tfmt.Println(\"Dune:\", getLength(\"Dune\"))\n\tfmt.Println(\"The Hobbit:\", getLength(\"The Hobbit\"))\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tvar getLength func(string) int\n\tgetLength = func(title string) int {\n\t\treturn len(title)\n\t}\n\tfmt.Println(\"Dune:\", getLength(\"Dune\"))\n\tfmt.Println(\"The Hobbit:\", getLength(\"The Hobbit\"))\n}",
+    "expectedOutput": ["Dune: 4", "The Hobbit: 10"],
     "codeChecks": [
-      { "pattern": "getLength\\s*=\\s*func", "required": true, "message": "Assign a function to getLength using getLength = func..." },
-      { "pattern": "TODO", "required": false, "message": "Replace the TODO comment with your code." }
+      { "pattern": "getLength\\s*=\\s*func", "required": true, "message": "Assign a function to getLength: getLength = func(title string) int { ... }" },
+      { "pattern": "TODO", "required": false, "message": "Replace the TODO comments with your code." }
     ],
-    "successMessage": "Functions as values — assign them, pass them, return them. Go treats functions like any other type."
+    "successMessage": "Functions as values: store them, pass them, return them. Go treats functions like any other type."
   },
   {
-    "title": "Anonymous function (closure)",
-    "instruction": "You can define and use a function inline without naming it. This is called an anonymous function.\n\nCall `fmt.Println` with an anonymous function `func(s string) int { return len(s) }(\"Dune\")`.",
-    "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\t// TODO: Print the result of an anonymous function that takes \"Dune\" and returns its length\n}",
-    "expectedOutput": ["4"],
-    "hint": "fmt.Println(func(s string) int { return len(s) }(\"Dune\"))",
+    "title": "Anonymous functions",
+    "instruction": "A function literal doesn't need a name or a variable. You can define it and call it on the spot by putting the arguments right after the closing brace: `func(s string) int { return len(s) }(\"Dune\")`.\nPrint `\"Letters:\"` followed by the result of calling that anonymous function with `\"Dune\"`. You should see `Letters: 4`.",
+    "hint": "fmt.Println(\"Letters:\", func(s string) int { return len(s) }(\"Dune\"))",
+    "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\t// TODO: Print \"Letters:\" and the result of an anonymous function called with \"Dune\"\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfmt.Println(\"Letters:\", func(s string) int { return len(s) }(\"Dune\"))\n}",
+    "expectedOutput": ["Letters: 4"],
     "codeChecks": [
-      { "pattern": "func\\([a-z]+\\)[^}]*\\}", "required": true, "message": "Use func(s string) int { return len(s) }(\"Dune\")" },
-      { "pattern": "TODO", "required": false, "message": "Replace the TODO comment with your code." }
+      { "pattern": "func\\s*\\(\\s*\\w+\\s+string\\s*\\)\\s*int\\s*\\{[\\s\\S]*\\}\\s*\\(\\s*\"Dune\"\\s*\\)", "required": true, "message": "Define and immediately call the function: func(s string) int { return len(s) }(\"Dune\")" },
+      { "pattern": "TODO", "required": false, "message": "Replace the TODO comments with your code." }
     ],
-    "successMessage": "Anonymous functions: define, use, forget. Perfect for one-off logic."
+    "successMessage": "Anonymous functions: define, use, forget. They're most useful when passed straight into another function, which is next."
   },
   {
     "title": "Pass a function as an argument",
-    "instruction": "You can pass one function into another. `applyToBooks` takes a function that transforms a string.\n\nWrite a function that returns the number of characters in a title, and pass it to `applyToBooks`.",
-    "hint": "countFunc := func(title string) int { return len(title) }\nfmt.Println(applyToBooks(countFunc))",
-    "starter": "package main\n\nimport \"fmt\"\n\nfunc applyToBooks(fn func(string) int) {\n\tbooks := []string{\"Dune\", \"1984\", \"The Hobbit\"}\n\tfor _, b := range books {\n\t\tfmt.Println(fn(b))\n\t}\n}\n\nfunc main() {\n\t// TODO: Create a function that returns len(title) and pass it to applyToBooks\n}",
-    "expectedOutput": ["4", "4", "9"],
+    "instruction": "You can pass one function into another. `applyToBooks` takes a parameter `fn func(string) int` and calls it on every title.\nIn `main`, call `applyToBooks` with a function that returns the number of characters in a title. You can pass a function literal directly, or store it in a variable first.\nYou should see `Dune: 4`, `1984: 4` and `The Hobbit: 10`.",
+    "hint": "applyToBooks(func(title string) int {\n\treturn len(title)\n})",
+    "starter": "package main\n\nimport \"fmt\"\n\nfunc applyToBooks(fn func(string) int) {\n\tbooks := []string{\"Dune\", \"1984\", \"The Hobbit\"}\n\tfor _, b := range books {\n\t\tfmt.Printf(\"%s: %d\\n\", b, fn(b))\n\t}\n}\n\nfunc main() {\n\t// TODO: Pass applyToBooks a function that returns the length of a title\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc applyToBooks(fn func(string) int) {\n\tbooks := []string{\"Dune\", \"1984\", \"The Hobbit\"}\n\tfor _, b := range books {\n\t\tfmt.Printf(\"%s: %d\\n\", b, fn(b))\n\t}\n}\n\nfunc main() {\n\tapplyToBooks(func(title string) int {\n\t\treturn len(title)\n\t})\n}",
+    "expectedOutput": ["Dune: 4", "1984: 4", "The Hobbit: 10"],
     "codeChecks": [
-      { "pattern": "applyToBooks", "required": true, "message": "Pass your function to applyToBooks." },
-      { "pattern": "TODO", "required": false, "message": "Replace the TODO comment with your code." }
+      { "pattern": "^\\s*applyToBooks\\(", "required": true, "message": "Call applyToBooks(...) in main with your function." },
+      { "pattern": "TODO", "required": false, "message": "Replace the TODO comments with your code." }
     ],
-    "successMessage": "Functions accepting functions — the foundation of callbacks, middleware, and functional patterns in Go."
+    "successMessage": "Functions accepting functions: the foundation of callbacks, sorting with custom rules, and HTTP handlers in Go."
   },
   {
     "title": "Recursion — a function that calls itself",
-    "instruction": "Some problems are best solved by a function that calls itself. This is recursion.\n\n`countdown` prints n, then calls itself with n-1. It stops when n reaches 0.\n\nFill in the recursive call: `countdown(n - 1)`.",
+    "instruction": "Some problems are best solved by a function that calls itself. This is recursion.\n`countdown` prints `n`, then should call itself with `n - 1`. The `if n <= 0` check is the base case that stops it.\nAdd the recursive call `countdown(n - 1)`. You should see `3`, `2`, `1` and `Done!`.",
     "hint": "countdown(n - 1)",
-    "starter": "package main\n\nimport \"fmt\"\n\nfunc countdown(n int) {\n\tif n <= 0 {\n\t\tfmt.Println(\"Done!\")\n\t\treturn\n\t}\n\tfmt.Println(n)\n\t// TODO: call countdown with n-1\n}\n\nfunc main() {\n\tcountdown(3)\n}",
+    "starter": "package main\n\nimport \"fmt\"\n\nfunc countdown(n int) {\n\tif n <= 0 {\n\t\tfmt.Println(\"Done!\")\n\t\treturn\n\t}\n\tfmt.Println(n)\n\t// TODO: call countdown again with one less\n}\n\nfunc main() {\n\tcountdown(3)\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc countdown(n int) {\n\tif n <= 0 {\n\t\tfmt.Println(\"Done!\")\n\t\treturn\n\t}\n\tfmt.Println(n)\n\tcountdown(n - 1)\n}\n\nfunc main() {\n\tcountdown(3)\n}",
     "expectedOutput": ["3", "2", "1", "Done!"],
     "codeChecks": [
-      { "pattern": "countdown\\(n ?- ?1\\)", "required": true, "message": "Call countdown(n - 1) to make it recursive." },
-      { "pattern": "TODO", "required": false, "message": "Replace the TODO comment with the recursive call." }
+      { "pattern": "countdown\\(\\s*n\\s*-\\s*1\\s*\\)", "required": true, "message": "Call countdown(n - 1) to make it recursive." },
+      { "pattern": "TODO", "required": false, "message": "Replace the TODO comments with your code." }
     ],
-    "successMessage": "A function calling itself — recursion. Elegant when used right."
+    "successMessage": "A function calling itself, with a base case to stop. Forget the base case and it recurses until the program crashes."
   },
   {
     "title": "Build your own library function",
-    "instruction": "Put it all together. Write a function `catalogBook(title string, pages int) string` that returns a formatted string: \"Title: Dune (200 pages)\".\n\nThen call it with \"Dune\" and 200 and print the result.",
+    "instruction": "Put it all together. Write a function `catalogBook(title string, pages int) string` that uses `fmt.Sprintf` to build and return a string like `Title: Dune (200 pages)`.\nThen call it with `\"Dune\"` and `200` and print the result.",
     "hint": "func catalogBook(title string, pages int) string {\n\treturn fmt.Sprintf(\"Title: %s (%d pages)\", title, pages)\n}",
-    "starter": "package main\n\nimport \"fmt\"\n\n// TODO: define catalogBook function here\n\nfunc main() {\n\t// TODO: call catalogBook and print the result\n}",
+    "starter": "package main\n\nimport \"fmt\"\n\n// TODO: define catalogBook here\n\nfunc main() {\n\t// TODO: call catalogBook with \"Dune\" and 200 and print the result\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc catalogBook(title string, pages int) string {\n\treturn fmt.Sprintf(\"Title: %s (%d pages)\", title, pages)\n}\n\nfunc main() {\n\tfmt.Println(catalogBook(\"Dune\", 200))\n}",
     "expectedOutput": ["Title: Dune (200 pages)"],
     "codeChecks": [
-      { "pattern": "func catalogBook\\(title string, pages int\\) string", "required": true, "message": "Define catalogBook with the right signature." },
-      { "pattern": "Sprintf", "required": true, "message": "Use fmt.Sprintf to format the string." },
+      { "pattern": "func\\s+catalogBook\\s*\\(\\s*title\\s+string\\s*,\\s*pages\\s+int\\s*\\)\\s*string", "required": true, "message": "Define catalogBook(title string, pages int) string." },
+      { "pattern": "Sprintf\\(", "required": true, "message": "Use fmt.Sprintf to build the string." },
       { "pattern": "TODO", "required": false, "message": "Replace the TODO comments with your code." }
     ],
-    "successMessage": "You just built a real library function. Parameters, return value, formatting — all working together."
+    "successMessage": "You just built a real library function. Parameters, a return value and formatting, all working together."
   }
 ]

@@ -1,20 +1,20 @@
 ---
 title: "Concurrency"
-description: "Do multiple things at once. Goroutines and channels are Go's superpower — lightweight, safe, and elegant."
-order: 20
+description: "Do several things at once. Start goroutines, pass results through channels, wait with sync.WaitGroup and protect shared data with sync.Mutex."
+order: 24
 difficulty: "intermediate"
-estimatedMinutes: 28
-concepts: ["goroutines", "channels", "WaitGroup", "mutex", "select", "buffered channels", "done channel", "worker pool", "race conditions"]
+estimatedMinutes: 25
+concepts: ["goroutines", "channels", "buffered channels", "closing and ranging over channels", "deadlocks", "sync.WaitGroup", "sync.Mutex", "data races", "pipelines"]
 ---
 
 ## Go was built for this
 
-Most languages treat concurrency as an add-on. You reach for a library, learn a callback system, or fight with threads and locks.
+Imagine a librarian who shelves returns while the kettle boils, instead of staring at the kettle. That's concurrency: making progress on several jobs at once instead of waiting for each to finish.
 
-Go was designed from day one with concurrency in mind. A goroutine costs less than 2KB of memory. You can run thousands of them. Channels let them communicate safely without shared memory bugs.
+Most languages treat concurrency as an add-on: a library, a callback system, or a fight with threads and locks. Go was designed with it from day one. A goroutine starts with just a few kilobytes of stack, so you can run thousands of them, and channels let them hand values to each other safely.
 
 The famous Go proverb sums it up:
 
-> *Do not communicate by sharing memory. Share memory by communicating.*
+> *Do not communicate by sharing memory; instead, share memory by communicating.*
 
-This chapter is why people fall in love with Go. Fourteen steps.
+You will start goroutines, connect them with channels, wait for them properly, and see what goes wrong when goroutines share data without a lock, and how to fix it.

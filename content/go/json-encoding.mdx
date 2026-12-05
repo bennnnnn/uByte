@@ -1,16 +1,14 @@
 ---
 title: "JSON in Go"
-description: "Speak the language of the web. Marshal structs to JSON, unmarshal JSON to structs, and build API-ready responses."
-order: 18
+description: "Speak the language of the web. Marshal structs to JSON, unmarshal JSON into structs and slices, control keys with struct tags, and build API-ready responses."
+order: 22
 difficulty: "intermediate"
-estimatedMinutes: 22
-concepts: ["json.Marshal", "json.Unmarshal", "struct tags", "omitempty", "nested JSON", "json.MarshalIndent", "json.NewDecoder", "custom marshaling"]
+estimatedMinutes: 28
+concepts: ["json.Marshal", "json.Unmarshal", "struct tags", "omitempty", "json:\"-\"", "nested JSON", "JSON arrays and slices", "maps as JSON objects", "json.MarshalIndent", "unmarshal errors"]
 ---
 
 ## The language every API speaks
 
-JSON is everywhere. Every web API sends and receives it. Every config file uses it. Every mobile app consumes it.
+JSON is everywhere. Web APIs send and receive it, config files use it, mobile apps consume it.
 
-Go's `encoding/json` package handles it all — serialize a struct to JSON, parse JSON back into a struct, stream large JSON files, and customize exactly how your types are represented.
-
-No third-party library needed. Twelve steps.
+Go's `encoding/json` package handles it with no third-party library: turn a struct into JSON, parse JSON back into a struct or a slice, choose the key names with struct tags, hide fields that must never leak, and deal with input that isn't valid.

@@ -1,0 +1,167 @@
+[
+  {
+    "title": "One function, many types",
+    "instruction": "Without generics, adding up a `[]int` and a `[]float64` takes two functions with identical bodies: `sumInts`, `sumFloats`, and so on.\n**Generics** let you write the function once. `Sum[T int | float64]` declares a **type parameter** `T` in square brackets. `T` is a placeholder for a real type, and `int | float64` is its **constraint**: the types `T` is allowed to be. Inside, `var total T` starts at the zero value of whatever `T` turns out to be.\nRun this. The same `Sum` works for pages (ints) and prices (float64s).",
+    "starter": "package main\n\nimport \"fmt\"\n\nfunc sumInts(nums []int) int {\n\ttotal := 0\n\tfor _, n := range nums {\n\t\ttotal += n\n\t}\n\treturn total\n}\n\n// Sum adds up a slice whose elements are int or float64.\nfunc Sum[T int | float64](nums []T) T {\n\tvar total T\n\tfor _, n := range nums {\n\t\ttotal += n\n\t}\n\treturn total\n}\n\nfunc main() {\n\tpages := []int{412, 310, 628}\n\tprices := []float64{12.5, 10.25, 15}\n\n\tfmt.Println(\"Pages (old way):\", sumInts(pages))\n\tfmt.Println(\"Pages:\", Sum(pages))\n\tfmt.Println(\"Prices:\", Sum(prices))\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc sumInts(nums []int) int {\n\ttotal := 0\n\tfor _, n := range nums {\n\t\ttotal += n\n\t}\n\treturn total\n}\n\n// Sum adds up a slice whose elements are int or float64.\nfunc Sum[T int | float64](nums []T) T {\n\tvar total T\n\tfor _, n := range nums {\n\t\ttotal += n\n\t}\n\treturn total\n}\n\nfunc main() {\n\tpages := []int{412, 310, 628}\n\tprices := []float64{12.5, 10.25, 15}\n\n\tfmt.Println(\"Pages (old way):\", sumInts(pages))\n\tfmt.Println(\"Pages:\", Sum(pages))\n\tfmt.Println(\"Prices:\", Sum(prices))\n}",
+    "expectedOutput": [
+      "Pages (old way): 1350",
+      "Pages: 1350",
+      "Prices: 37.75"
+    ],
+    "successMessage": "One Sum, two element types, still fully type-checked: Sum([]string{...}) would not compile, because string is not in the constraint."
+  },
+  {
+    "title": "comparable: types you can compare with ==",
+    "instruction": "Right now `Contains` only accepts strings, so the calls with `years` do not compile. Run it to see the error.\nMake it generic. Add a type parameter `T` constrained by `comparable` and use `T` instead of `string` for both the slice elements and `target`: `func Contains[T comparable](items []T, target T) bool`.\nWhy `comparable` and not `any`? `any` allows every type, including ones that can't be compared with `==` (like slices and maps), so Go would reject `item == target`. `comparable` allows exactly the types that support `==` and `!=`.\nExpected output: `Has Emma: true`, `Has 1922: true` and `Has 1999: false`.",
+    "hint": "func Contains[T comparable](items []T, target T) bool { ... }",
+    "starter": "package main\n\nimport \"fmt\"\n\n// TODO: make Contains generic: add a type parameter T constrained by comparable,\n// and use T for the slice elements and for target.\nfunc Contains(items []string, target string) bool {\n\tfor _, item := range items {\n\t\tif item == target {\n\t\t\treturn true\n\t\t}\n\t}\n\treturn false\n}\n\nfunc main() {\n\ttitles := []string{\"Dune\", \"Emma\", \"Ulysses\"}\n\tyears := []int{1965, 1815, 1922}\n\n\tfmt.Println(\"Has Emma:\", Contains(titles, \"Emma\"))\n\tfmt.Println(\"Has 1922:\", Contains(years, 1922))\n\tfmt.Println(\"Has 1999:\", Contains(years, 1999))\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc Contains[T comparable](items []T, target T) bool {\n\tfor _, item := range items {\n\t\tif item == target {\n\t\t\treturn true\n\t\t}\n\t}\n\treturn false\n}\n\nfunc main() {\n\ttitles := []string{\"Dune\", \"Emma\", \"Ulysses\"}\n\tyears := []int{1965, 1815, 1922}\n\n\tfmt.Println(\"Has Emma:\", Contains(titles, \"Emma\"))\n\tfmt.Println(\"Has 1922:\", Contains(years, 1922))\n\tfmt.Println(\"Has 1999:\", Contains(years, 1999))\n}",
+    "expectedOutput": [
+      "Has Emma: true",
+      "Has 1922: true",
+      "Has 1999: false"
+    ],
+    "codeChecks": [
+      {
+        "pattern": "func\\s+Contains\\s*\\[\\s*\\w+\\s+comparable\\s*\\]",
+        "message": "Give Contains a type parameter constrained by comparable: func Contains[T comparable](...)"
+      }
+    ],
+    "successMessage": "One Contains for strings, ints and any other comparable type. Notice you never wrote Contains[int](...): Go infers T from the arguments."
+  },
+  {
+    "title": "Type inference and several type parameters",
+    "instruction": "A function can have more than one type parameter. `Map[T, U any]` takes a slice of `T` and a function from `T` to `U`, and returns a slice of `U`. `any` means no restriction at all.\nYou can spell out the type arguments, as in `Map[string, string](...)`, but you rarely need to: Go **infers** them from the arguments. In the first call it sees a `[]string` and a `func(string) int`, so `T` is `string` and `U` is `int`.\nRun this.",
+    "starter": "package main\n\nimport \"fmt\"\n\n// Map calls f on every item and collects the results in a new slice.\nfunc Map[T, U any](items []T, f func(T) U) []U {\n\tresult := make([]U, 0, len(items))\n\tfor _, item := range items {\n\t\tresult = append(result, f(item))\n\t}\n\treturn result\n}\n\nfunc main() {\n\ttitles := []string{\"Dune\", \"Emma\", \"Ulysses\"}\n\n\tlengths := Map(titles, func(t string) int { return len(t) })\n\tfmt.Println(lengths)\n\n\tloud := Map[string, string](titles, func(t string) string { return t + \"!\" })\n\tfmt.Println(loud)\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\n// Map calls f on every item and collects the results in a new slice.\nfunc Map[T, U any](items []T, f func(T) U) []U {\n\tresult := make([]U, 0, len(items))\n\tfor _, item := range items {\n\t\tresult = append(result, f(item))\n\t}\n\treturn result\n}\n\nfunc main() {\n\ttitles := []string{\"Dune\", \"Emma\", \"Ulysses\"}\n\n\tlengths := Map(titles, func(t string) int { return len(t) })\n\tfmt.Println(lengths)\n\n\tloud := Map[string, string](titles, func(t string) string { return t + \"!\" })\n\tfmt.Println(loud)\n}",
+    "expectedOutput": [
+      "[4 4 7]",
+      "[Dune! Emma! Ulysses!]"
+    ],
+    "successMessage": "Inference keeps generic code as easy to call as normal code. You only need explicit type arguments when Go has nothing to infer them from, for example a type parameter that is used only in the result."
+  },
+  {
+    "title": "cmp.Ordered: types you can sort",
+    "instruction": "`comparable` gives you `==`, but not `<` or `>`. For those you need `cmp.Ordered` from the standard `cmp` package: it allows every integer and float type, and strings.\n`Largest` currently just returns the first item. Change its constraint from `any` to `cmp.Ordered`, add `\"cmp\"` to the imports, and loop over `items`, replacing `best` whenever you find a bigger item.\nExpected output: `Longest book: 1225 pages`, `Last title alphabetically: Emma` and `Top rating: 4.8`.",
+    "hint": "import \"cmp\"  then  func Largest[T cmp.Ordered](items []T) T { best := items[0]; for _, item := range items { if item > best { best = item } }; return best }",
+    "starter": "package main\n\nimport \"fmt\"\n\n// TODO: change the constraint from any to cmp.Ordered (and import \"cmp\"),\n// then loop over items and keep the largest one in best.\nfunc Largest[T any](items []T) T {\n\tbest := items[0]\n\treturn best\n}\n\nfunc main() {\n\tfmt.Println(\"Longest book:\", Largest([]int{310, 1225, 412}), \"pages\")\n\tfmt.Println(\"Last title alphabetically:\", Largest([]string{\"Dune\", \"Emma\", \"Beloved\"}))\n\tfmt.Println(\"Top rating:\", Largest([]float64{4.1, 4.8, 3.9}))\n}",
+    "solution": "package main\n\nimport (\n\t\"cmp\"\n\t\"fmt\"\n)\n\nfunc Largest[T cmp.Ordered](items []T) T {\n\tbest := items[0]\n\tfor _, item := range items[1:] {\n\t\tif item > best {\n\t\t\tbest = item\n\t\t}\n\t}\n\treturn best\n}\n\nfunc main() {\n\tfmt.Println(\"Longest book:\", Largest([]int{310, 1225, 412}), \"pages\")\n\tfmt.Println(\"Last title alphabetically:\", Largest([]string{\"Dune\", \"Emma\", \"Beloved\"}))\n\tfmt.Println(\"Top rating:\", Largest([]float64{4.1, 4.8, 3.9}))\n}",
+    "expectedOutput": [
+      "Longest book: 1225 pages",
+      "Last title alphabetically: Emma",
+      "Top rating: 4.8"
+    ],
+    "codeChecks": [
+      {
+        "pattern": "func\\s+Largest\\s*\\[\\s*\\w+\\s+cmp\\.Ordered\\s*\\]",
+        "message": "Constrain Largest with cmp.Ordered: func Largest[T cmp.Ordered](items []T) T"
+      }
+    ],
+    "successMessage": "Numbers compare by size and strings alphabetically, all through one function. Try putting `>` back with `T any` after you pass: the compiler refuses, because not every type can be ordered."
+  },
+  {
+    "title": "Your own constraint with ~",
+    "instruction": "A constraint is just an interface. Besides methods, a constraint interface can list the types it allows, separated by `|`.\nA `~` in front of a type means \"this type, or any type whose underlying type is it\". `Pages` is declared as `type Pages int`, so its underlying type is `int`. Plain `int` would not allow `Pages`, but `~int` does.\nAbove `Total`, define `type Number interface { ~int | ~float64 }`.\nExpected output: `Total pages: 60` and `Total price: 24.49`.",
+    "hint": "type Number interface { ~int | ~float64 }",
+    "starter": "package main\n\nimport \"fmt\"\n\ntype Pages int\n\n// TODO: define a constraint interface named Number that allows ~int and ~float64\n\nfunc Total[T Number](values []T) T {\n\tvar sum T\n\tfor _, v := range values {\n\t\tsum += v\n\t}\n\treturn sum\n}\n\nfunc main() {\n\tchapters := []Pages{12, 30, 18}\n\tprices := []float64{9.99, 14.5}\n\n\tfmt.Println(\"Total pages:\", Total(chapters))\n\tfmt.Printf(\"Total price: %.2f\\n\", Total(prices))\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\ntype Pages int\n\ntype Number interface {\n\t~int | ~float64\n}\n\nfunc Total[T Number](values []T) T {\n\tvar sum T\n\tfor _, v := range values {\n\t\tsum += v\n\t}\n\treturn sum\n}\n\nfunc main() {\n\tchapters := []Pages{12, 30, 18}\n\tprices := []float64{9.99, 14.5}\n\n\tfmt.Println(\"Total pages:\", Total(chapters))\n\tfmt.Printf(\"Total price: %.2f\\n\", Total(prices))\n}",
+    "expectedOutput": [
+      "Total pages: 60",
+      "Total price: 24.49"
+    ],
+    "codeChecks": [
+      {
+        "pattern": "type\\s+Number\\s+interface\\s*\\{[^}]*~\\s*int\\b[^}]*\\}",
+        "message": "Allow ~int in the Number constraint (with the ~, so Pages is accepted)."
+      },
+      {
+        "pattern": "type\\s+Number\\s+interface\\s*\\{[^}]*~\\s*float64\\b[^}]*\\}",
+        "message": "Allow ~float64 in the Number constraint."
+      }
+    ],
+    "successMessage": "Total worked for your own Pages type thanks to ~int. After passing, try removing the ~ before int: the compiler will say Pages does not satisfy Number. The cmp.Ordered constraint you used earlier is defined the same way, with ~ on every type."
+  },
+  {
+    "title": "Generic types: a Stack of anything",
+    "instruction": "Types can have type parameters too. `Stack[T]` is a struct holding a `[]T`. When you use it, you choose the element type: `Stack[string]` for book titles, `Stack[int]` for ticket numbers. Its methods use the receiver `(s *Stack[T])` and can use `T` anywhere inside.\nFinish `Pop`. If `s.items` is empty, return `zero` (the zero value of `T`) and `false`. Otherwise save the last item, shrink the slice with `s.items = s.items[:len(s.items)-1]`, and return the item and `true`.\nExpected output: `Reshelving Ulysses`, `Reshelving Emma`, `Reshelving Dune`, `Top ticket: 102` and `Anything left? false`.",
+    "hint": "if len(s.items) == 0 { return zero, false }  top := s.items[len(s.items)-1]  s.items = s.items[:len(s.items)-1]  return top, true",
+    "starter": "package main\n\nimport \"fmt\"\n\ntype Stack[T any] struct {\n\titems []T\n}\n\nfunc (s *Stack[T]) Push(item T) {\n\ts.items = append(s.items, item)\n}\n\n// Pop removes and returns the top item. ok is false when the stack is empty.\nfunc (s *Stack[T]) Pop() (T, bool) {\n\tvar zero T\n\t// TODO: return zero, false when s.items is empty\n\t// TODO: otherwise remove the last item from s.items and return it with true\n\treturn zero, false\n}\n\nfunc main() {\n\tvar returns Stack[string]\n\treturns.Push(\"Dune\")\n\treturns.Push(\"Emma\")\n\treturns.Push(\"Ulysses\")\n\n\tfor {\n\t\tbook, ok := returns.Pop()\n\t\tif !ok {\n\t\t\tbreak\n\t\t}\n\t\tfmt.Println(\"Reshelving\", book)\n\t}\n\n\tvar tickets Stack[int]\n\ttickets.Push(101)\n\ttickets.Push(102)\n\ttop, _ := tickets.Pop()\n\tfmt.Println(\"Top ticket:\", top)\n\n\t_, ok := returns.Pop()\n\tfmt.Println(\"Anything left?\", ok)\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\ntype Stack[T any] struct {\n\titems []T\n}\n\nfunc (s *Stack[T]) Push(item T) {\n\ts.items = append(s.items, item)\n}\n\n// Pop removes and returns the top item. ok is false when the stack is empty.\nfunc (s *Stack[T]) Pop() (T, bool) {\n\tvar zero T\n\tif len(s.items) == 0 {\n\t\treturn zero, false\n\t}\n\ttop := s.items[len(s.items)-1]\n\ts.items = s.items[:len(s.items)-1]\n\treturn top, true\n}\n\nfunc main() {\n\tvar returns Stack[string]\n\treturns.Push(\"Dune\")\n\treturns.Push(\"Emma\")\n\treturns.Push(\"Ulysses\")\n\n\tfor {\n\t\tbook, ok := returns.Pop()\n\t\tif !ok {\n\t\t\tbreak\n\t\t}\n\t\tfmt.Println(\"Reshelving\", book)\n\t}\n\n\tvar tickets Stack[int]\n\ttickets.Push(101)\n\ttickets.Push(102)\n\ttop, _ := tickets.Pop()\n\tfmt.Println(\"Top ticket:\", top)\n\n\t_, ok := returns.Pop()\n\tfmt.Println(\"Anything left?\", ok)\n}",
+    "expectedOutput": [
+      "Reshelving Ulysses",
+      "Reshelving Emma",
+      "Reshelving Dune",
+      "Top ticket: 102",
+      "Anything left? false"
+    ],
+    "successMessage": "One Stack definition, used for strings and ints, each fully type-safe: returns.Push(42) would not compile. Methods can't declare type parameters of their own, so put generic helpers in plain functions instead."
+  },
+  {
+    "title": "The slices package",
+    "instruction": "You don't have to write `Contains` yourself: the standard `slices` package is a collection of generic functions that work on slices of any suitable type. `slices.Contains` is one of them, used in the starter.\nSort `titles` in place with `slices.Sort(titles)` and print the slice. Then use `slices.Index(titles, \"Emma\")` to find where `Emma` ended up and print `Emma is at index` followed by the index.\nExpected output: `[Beloved Dune Emma Ulysses]` and `Emma is at index 2`.",
+    "hint": "slices.Sort(titles)  fmt.Println(titles)  fmt.Println(\"Emma is at index\", slices.Index(titles, \"Emma\"))",
+    "starter": "package main\n\nimport (\n\t\"fmt\"\n\t\"slices\"\n)\n\nfunc main() {\n\ttitles := []string{\"Ulysses\", \"Dune\", \"Emma\", \"Beloved\"}\n\tfmt.Println(\"Has Dune:\", slices.Contains(titles, \"Dune\"))\n\n\t// TODO: sort titles in place, then print titles\n\t// TODO: find the position of \"Emma\" and print: Emma is at index 2\n}",
+    "solution": "package main\n\nimport (\n\t\"fmt\"\n\t\"slices\"\n)\n\nfunc main() {\n\ttitles := []string{\"Ulysses\", \"Dune\", \"Emma\", \"Beloved\"}\n\tfmt.Println(\"Has Dune:\", slices.Contains(titles, \"Dune\"))\n\n\tslices.Sort(titles)\n\tfmt.Println(titles)\n\tfmt.Println(\"Emma is at index\", slices.Index(titles, \"Emma\"))\n}",
+    "expectedOutput": [
+      "Has Dune: true",
+      "[Beloved Dune Emma Ulysses]",
+      "Emma is at index 2"
+    ],
+    "codeChecks": [
+      {
+        "pattern": "^\\s*(?:[^/\\s].*)?slices\\.Sort\\(\\s*titles\\s*\\)",
+        "message": "Sort the titles in place with slices.Sort(titles)."
+      },
+      {
+        "pattern": "^\\s*(?:[^/\\s].*)?slices\\.Index\\(\\s*titles\\s*,\\s*\\\"Emma\\\"\\s*\\)",
+        "message": "Find Emma with slices.Index(titles, \"Emma\")."
+      }
+    ],
+    "successMessage": "slices.Sort needs cmp.Ordered elements and slices.Index needs comparable ones, exactly the constraints you used. slices also has Max, Min, Reverse, BinarySearch and more. slices.Index returns -1 when the item isn't there."
+  },
+  {
+    "title": "Sorted map keys with maps and slices",
+    "instruction": "Map iteration order in Go is deliberately unpredictable, so to print a map in a stable order you sort its keys first.\n`maps.Keys(m)` produces the keys of a map one by one (it returns an iterator). `slices.Collect(...)` gathers them into a slice, and `slices.Sorted(...)` gathers them into a slice and sorts it. Run the starter a few times: the first line's order may change between runs.\nThese functions arrived in Go 1.23.\nLoop over `slices.Sorted(maps.Keys(copies))` and print each title with its count.\nExpected output, in this order: `Beloved: 2`, `Dune: 3`, `Emma: 1`, `Ulysses: 4`.",
+    "hint": "for _, title := range slices.Sorted(maps.Keys(copies)) { fmt.Printf(\"%s: %d\\n\", title, copies[title]) }",
+    "starter": "package main\n\nimport (\n\t\"fmt\"\n\t\"maps\"\n\t\"slices\"\n)\n\nfunc main() {\n\tcopies := map[string]int{\"Ulysses\": 4, \"Dune\": 3, \"Emma\": 1, \"Beloved\": 2}\n\tfmt.Println(\"Keys in map order:\", slices.Collect(maps.Keys(copies)))\n\n\t// TODO: loop over the keys of copies in sorted order\n\t// and print each title and its count, like: Beloved: 2\n}",
+    "solution": "package main\n\nimport (\n\t\"fmt\"\n\t\"maps\"\n\t\"slices\"\n)\n\nfunc main() {\n\tcopies := map[string]int{\"Ulysses\": 4, \"Dune\": 3, \"Emma\": 1, \"Beloved\": 2}\n\tfmt.Println(\"Keys in map order:\", slices.Collect(maps.Keys(copies)))\n\n\tfor _, title := range slices.Sorted(maps.Keys(copies)) {\n\t\tfmt.Printf(\"%s: %d\\n\", title, copies[title])\n\t}\n}",
+    "expectedOutput": [
+      "Beloved: 2",
+      "Dune: 3",
+      "Emma: 1",
+      "Ulysses: 4"
+    ],
+    "codeChecks": [
+      {
+        "pattern": "^\\s*(?:[^/\\s].*)?slices\\.(Sorted|Sort)\\(",
+        "message": "Sort the keys: range over slices.Sorted(maps.Keys(copies))."
+      }
+    ],
+    "successMessage": "Same output on every run. slices.Sorted(maps.Keys(m)) is the modern one-liner for walking a map in key order; maps.Values works the same way for values."
+  },
+  {
+    "title": "Built-in min and max",
+    "instruction": "Go has built-in `min` and `max` functions. They take one or more arguments of any ordered type and need no import: `min(3, 1, 2)` is `1`, `max(\"Dune\", \"Emma\")` is `\"Emma\"`.\nFinish the generic `Clamp`, which keeps `v` inside the range `lo` to `hi`. Use both `max` (to lift `v` up to at least `lo`) and `min` (to cap it at `hi`). Remove the placeholder `return v`.\nExpected output: `Rating: 5`, `Fine: 0`, `Loan days: 14` and `Shelf: M`.",
+    "hint": "return min(max(v, lo), hi)",
+    "starter": "package main\n\nimport (\n\t\"cmp\"\n\t\"fmt\"\n)\n\n// Clamp keeps v between lo and hi.\nfunc Clamp[T cmp.Ordered](v, lo, hi T) T {\n\t// TODO: return v limited to the range lo..hi, using the built-in min and max functions\n\treturn v\n}\n\nfunc main() {\n\tfmt.Println(\"Rating:\", Clamp(7, 1, 5))\n\tfmt.Println(\"Fine:\", Clamp(-2.5, 0, 10))\n\tfmt.Println(\"Loan days:\", Clamp(14, 7, 21))\n\tfmt.Println(\"Shelf:\", Clamp(\"Zola\", \"A\", \"M\"))\n}",
+    "solution": "package main\n\nimport (\n\t\"cmp\"\n\t\"fmt\"\n)\n\n// Clamp keeps v between lo and hi.\nfunc Clamp[T cmp.Ordered](v, lo, hi T) T {\n\treturn min(max(v, lo), hi)\n}\n\nfunc main() {\n\tfmt.Println(\"Rating:\", Clamp(7, 1, 5))\n\tfmt.Println(\"Fine:\", Clamp(-2.5, 0, 10))\n\tfmt.Println(\"Loan days:\", Clamp(14, 7, 21))\n\tfmt.Println(\"Shelf:\", Clamp(\"Zola\", \"A\", \"M\"))\n}",
+    "expectedOutput": [
+      "Rating: 5",
+      "Fine: 0",
+      "Loan days: 14",
+      "Shelf: M"
+    ],
+    "codeChecks": [
+      {
+        "pattern": "^\\s*(?:[^/\\s].*)?\\bmax\\(",
+        "message": "Use the built-in max to lift v up to at least lo."
+      },
+      {
+        "pattern": "^\\s*(?:[^/\\s].*)?\\bmin\\(",
+        "message": "Use the built-in min to cap v at hi."
+      }
+    ],
+    "successMessage": "A tiny generic helper built from built-in generic functions. You now know type parameters, constraints, generic types and the slices and maps packages: the core of generic Go."
+  }
+]

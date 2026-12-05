@@ -1,127 +1,127 @@
 [
   {
     "title": "What is an error in Go",
-    "instruction": "Most languages throw exceptions — like fire alarms that scream until someone handles them. Go is different: functions return errors as regular values.\\nRun this. The second call returns an error because \"hello\" is not a number.",
+    "instruction": "Many languages throw exceptions, like fire alarms that ring until someone handles them. Go is different: a function that can fail returns an `error` as an ordinary value, usually as its last result.\nRun this. `strconv.Atoi` turns text into an int. The second call returns an error because `\"hello\"` is not a number.",
     "starter": "package main\n\nimport (\n\t\"fmt\"\n\t\"strconv\"\n)\n\nfunc main() {\n\tn, err := strconv.Atoi(\"42\")\n\tfmt.Println(n, err)\n\n\tm, err := strconv.Atoi(\"hello\")\n\tfmt.Println(m, err)\n}",
+    "solution": "package main\n\nimport (\n\t\"fmt\"\n\t\"strconv\"\n)\n\nfunc main() {\n\tn, err := strconv.Atoi(\"42\")\n\tfmt.Println(n, err)\n\n\tm, err := strconv.Atoi(\"hello\")\n\tfmt.Println(m, err)\n}",
     "expectedOutput": ["42 <nil>", "0 strconv.Atoi: parsing \"hello\": invalid syntax"],
-    "successMessage": "nil means \"nothing went wrong.\" A non-nil error means \"here's the problem.\" Two return values, always. That's Go's error philosophy.",
-    "carryForward": true
+    "successMessage": "nil means \"nothing went wrong\". A non-nil error means \"here's the problem\". That's Go's whole error philosophy."
   },
   {
     "title": "Checking an error — if err != nil",
-    "instruction": "The most common pattern in all of Go: `if err != nil { ... }`.\\nAdd a check: if `strconv.Atoi` returns an error, print `\"Invalid member ID:\"` and the error. Otherwise print `\"Member #:\"` and the number. Test with both `\"42\"` and `\"abc\"`.",
-    "hint": "if err != nil { fmt.Println(\"Invalid member ID:\", err); return }  fmt.Println(\"Member #:\", n)",
-    "starter": "package main\n\nimport (\n\t\"fmt\"\n\t\"strconv\"\n)\n\nfunc lookupMember(s string) {\n\tn, err := strconv.Atoi(s)\n\t// TODO: If err != nil, print \"Invalid member ID:\" and err, then return\n\t// TODO: Otherwise print \"Member #:\" and n\n}\n\nfunc main() {\n\tlookupMember(\"42\")\n\tlookupMember(\"abc\")\n}",
+    "instruction": "The most common pattern in all of Go is `if err != nil { ... }`.\nIn `lookupMember`, check the error from `strconv.Atoi`. If it isn't `nil`, print `fmt.Println(\"Invalid member ID:\", err)` and `return`. Otherwise print `fmt.Println(\"Member #:\", n)`.\n`main` calls it with `\"42\"` and `\"abc\"`, so you should see `Member #: 42` and an `Invalid member ID:` line.",
+    "hint": "if err != nil {\n\tfmt.Println(\"Invalid member ID:\", err)\n\treturn\n}\nfmt.Println(\"Member #:\", n)",
+    "starter": "package main\n\nimport (\n\t\"fmt\"\n\t\"strconv\"\n)\n\nfunc lookupMember(s string) {\n\tn, err := strconv.Atoi(s)\n\t// TODO: If there was an error, print \"Invalid member ID:\" and the error, then return\n\t// TODO: Otherwise print \"Member #:\" and n\n}\n\nfunc main() {\n\tlookupMember(\"42\")\n\tlookupMember(\"abc\")\n}",
+    "solution": "package main\n\nimport (\n\t\"fmt\"\n\t\"strconv\"\n)\n\nfunc lookupMember(s string) {\n\tn, err := strconv.Atoi(s)\n\tif err != nil {\n\t\tfmt.Println(\"Invalid member ID:\", err)\n\t\treturn\n\t}\n\tfmt.Println(\"Member #:\", n)\n}\n\nfunc main() {\n\tlookupMember(\"42\")\n\tlookupMember(\"abc\")\n}",
     "expectedOutput": ["Member #: 42", "Invalid member ID: strconv.Atoi: parsing \"abc\": invalid syntax"],
     "codeChecks": [
-      { "pattern": "err\\s*!=\\s*nil", "required": true, "message": "Check the error: if err != nil { ... }" },
-      { "pattern": "Invalid member ID", "required": true, "message": "Print \"Invalid member ID:\" when err != nil." },
-      { "pattern": "Member #", "required": true, "message": "Print \"Member #:\" and n when there is no error." },
+      { "pattern": "^\\s*if\\s+err\\s*!=\\s*nil", "required": true, "message": "Check the error: if err != nil { ... }" },
       { "pattern": "TODO", "required": false, "message": "Replace the TODO comments with your code." }
     ],
-    "successMessage": "if err != nil — you will type this hundreds of times in your Go career. It becomes muscle memory."
+    "successMessage": "if err != nil: you will type this hundreds of times in your Go career. Handling the error first and returning early keeps the happy path unindented."
   },
   {
-    "title": "ahha — errors.New() creates your own errors",
-    "instruction": "You can create your own error values using `errors.New()`.\\n`return 0, errors.New(\"book not found\")`\\nAdd an error case to `findBook`: if `id < 1`, return `\"\"` and a new error `\"book not found\"`. Otherwise return the book title and `nil`.",
-    "hint": "import \"errors\"  then: if id < 1 { return \"\", errors.New(\"book not found\") }  return \"The Go Programming Language\", nil",
-    "starter": "package main\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n)\n\nfunc findBook(id int) (string, error) {\n\t// TODO: If id < 1, return \"\" and errors.New(\"book not found\")\n\t// TODO: Otherwise return \"The Go Programming Language\" and nil\n}\n\nfunc main() {\n\ttitle, err := findBook(42)\n\tif err != nil {\n\t\tfmt.Println(\"Error:\", err)\n\t} else {\n\t\tfmt.Println(title)\n\t}\n\n\t_, err = findBook(0)\n\tif err != nil {\n\t\tfmt.Println(\"Error:\", err)\n\t}\n}",
+    "title": "errors.New() creates your own errors",
+    "instruction": "You can create your own error values with `errors.New(\"message\")`.\nFill in `findBook`: if `id < 1`, return an empty string and `errors.New(\"book not found\")`. Otherwise return `\"The Go Programming Language\"` and `nil`.\nWhen a function fails, return the zero value for the other results (here `\"\"`) along with the error.",
+    "hint": "if id < 1 {\n\treturn \"\", errors.New(\"book not found\")\n}\nreturn \"The Go Programming Language\", nil",
+    "starter": "package main\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n)\n\nfunc findBook(id int) (string, error) {\n\t// TODO: If id < 1, return an empty title and a new \"book not found\" error\n\t// TODO: Otherwise return \"The Go Programming Language\" and no error\n}\n\nfunc main() {\n\ttitle, err := findBook(42)\n\tif err != nil {\n\t\tfmt.Println(\"Error:\", err)\n\t} else {\n\t\tfmt.Println(title)\n\t}\n\n\t_, err = findBook(0)\n\tif err != nil {\n\t\tfmt.Println(\"Error:\", err)\n\t}\n}",
+    "solution": "package main\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n)\n\nfunc findBook(id int) (string, error) {\n\tif id < 1 {\n\t\treturn \"\", errors.New(\"book not found\")\n\t}\n\treturn \"The Go Programming Language\", nil\n}\n\nfunc main() {\n\ttitle, err := findBook(42)\n\tif err != nil {\n\t\tfmt.Println(\"Error:\", err)\n\t} else {\n\t\tfmt.Println(title)\n\t}\n\n\t_, err = findBook(0)\n\tif err != nil {\n\t\tfmt.Println(\"Error:\", err)\n\t}\n}",
     "expectedOutput": ["The Go Programming Language", "Error: book not found"],
     "codeChecks": [
-      { "pattern": "errors\\.New\\(", "required": true, "message": "Use errors.New() to create the error." },
-      { "pattern": "book not found", "required": true, "message": "The error message should be \"book not found\"." },
-      { "pattern": "return.*nil", "required": true, "message": "Return the book title and nil when the id is valid." },
+      { "pattern": "^\\s*[^/\\s].*errors\\.New\\(", "required": true, "message": "Use errors.New(...) to create the error." },
       { "pattern": "TODO", "required": false, "message": "Replace the TODO comments with your code." }
     ],
     "successMessage": "Your own error, your own message. errors.New is the simplest way to create an error."
   },
   {
     "title": "fmt.Errorf() — errors with context",
-    "instruction": "`fmt.Errorf` creates an error with a formatted message — like `fmt.Sprintf` but returns an `error`.\\n`return fmt.Errorf(\"book %q is not in our catalog\", title)`\\nAdd the error case: if `year < 1900` or `year > 2026`, return a formatted error. Otherwise return `nil`.",
-    "hint": "if year < 1900 || year > 2026 { return fmt.Errorf(\"invalid year %d: must be between 1900 and 2026\", year) }  return nil",
-    "starter": "package main\n\nimport \"fmt\"\n\nfunc validateYear(year int) error {\n\t// TODO: If year < 1900 or year > 2026, return fmt.Errorf with the year in the message\n\t// TODO: Otherwise return nil\n}\n\nfunc main() {\n\tif err := validateYear(2020); err != nil {\n\t\tfmt.Println(err)\n\t} else {\n\t\tfmt.Println(\"Valid publication year\")\n\t}\n\n\tif err := validateYear(1800); err != nil {\n\t\tfmt.Println(err)\n\t}\n}",
+    "instruction": "`fmt.Errorf` works like `fmt.Sprintf` but returns an `error`, so you can put the bad value right into the message.\nFill in `validateYear`: if `year < 1900 || year > 2026`, return `fmt.Errorf(\"invalid year %d: must be between 1900 and 2026\", year)`. Otherwise return `nil`.\nYou should see `Valid publication year` and `invalid year 1800: must be between 1900 and 2026`.",
+    "hint": "if year < 1900 || year > 2026 {\n\treturn fmt.Errorf(\"invalid year %d: must be between 1900 and 2026\", year)\n}\nreturn nil",
+    "starter": "package main\n\nimport \"fmt\"\n\nfunc validateYear(year int) error {\n\t// TODO: If year < 1900 or year > 2026, return an error made with fmt.Errorf that includes the year\n\t// TODO: Otherwise return nil\n}\n\nfunc main() {\n\tif err := validateYear(2020); err != nil {\n\t\tfmt.Println(err)\n\t} else {\n\t\tfmt.Println(\"Valid publication year\")\n\t}\n\n\tif err := validateYear(1800); err != nil {\n\t\tfmt.Println(err)\n\t}\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc validateYear(year int) error {\n\tif year < 1900 || year > 2026 {\n\t\treturn fmt.Errorf(\"invalid year %d: must be between 1900 and 2026\", year)\n\t}\n\treturn nil\n}\n\nfunc main() {\n\tif err := validateYear(2020); err != nil {\n\t\tfmt.Println(err)\n\t} else {\n\t\tfmt.Println(\"Valid publication year\")\n\t}\n\n\tif err := validateYear(1800); err != nil {\n\t\tfmt.Println(err)\n\t}\n}",
     "expectedOutput": ["Valid publication year", "invalid year 1800: must be between 1900 and 2026"],
     "codeChecks": [
-      { "pattern": "fmt\\.Errorf\\(", "required": true, "message": "Use fmt.Errorf() to create the error with the year value." },
-      { "pattern": "%d", "required": true, "message": "Include the year value in the error message using %d." },
-      { "pattern": "return nil", "required": true, "message": "Return nil when the year is valid." },
+      { "pattern": "fmt\\.Errorf\\(", "required": true, "message": "Use fmt.Errorf(...) to create the error with the year in it." },
       { "pattern": "TODO", "required": false, "message": "Replace the TODO comments with your code." }
     ],
-    "successMessage": "\"invalid year 1800\" — the bad value is right there in the error. This is how professional Go code reports errors."
+    "successMessage": "\"invalid year 1800\": the bad value is right there in the error. Error messages in Go are conventionally lowercase with no trailing punctuation, because they often get wrapped into longer messages."
   },
   {
     "title": "Custom error types",
-    "instruction": "Sometimes you need more than a message — a structured error you can inspect programmatically.\\nDefine a struct with an `Error() string` method:\\n`type LibraryError struct { Code, Message string }`\\nRun this. Then add a second return that returns a `LibraryError` for the `\"OVERDUE\"` code.",
-    "hint": "return LibraryError{Code: \"OVERDUE\", Message: \"book is overdue by 5 days\"}",
-    "starter": "package main\n\nimport \"fmt\"\n\ntype LibraryError struct {\n\tCode    string\n\tMessage string\n}\n\nfunc (e LibraryError) Error() string {\n\treturn fmt.Sprintf(\"[%s] %s\", e.Code, e.Message)\n}\n\nfunc processBook(id int) error {\n\tif id == 0 {\n\t\treturn LibraryError{Code: \"NOT_FOUND\", Message: \"book does not exist\"}\n\t}\n\t// TODO: Return a LibraryError with Code \"OVERDUE\" when id < 0\n\treturn nil\n}\n\nfunc main() {\n\tfmt.Println(processBook(0))\n\tfmt.Println(processBook(-1))\n\tfmt.Println(processBook(42))\n}",
+    "instruction": "`error` is an interface with one method: `Error() string`. Any type with that method is an error, so you can make structured errors with fields you can inspect later.\n`LibraryError` already has an `Error()` method. In `processBook`, add a check: when `id < 0`, return a `LibraryError` with `Code` `\"OVERDUE\"` and `Message` `\"book is overdue by 5 days\"`.\nYou should see `[OVERDUE] book is overdue by 5 days`.",
+    "hint": "if id < 0 {\n\treturn LibraryError{Code: \"OVERDUE\", Message: \"book is overdue by 5 days\"}\n}",
+    "starter": "package main\n\nimport \"fmt\"\n\ntype LibraryError struct {\n\tCode    string\n\tMessage string\n}\n\nfunc (e LibraryError) Error() string {\n\treturn fmt.Sprintf(\"[%s] %s\", e.Code, e.Message)\n}\n\nfunc processBook(id int) error {\n\tif id == 0 {\n\t\treturn LibraryError{Code: \"NOT_FOUND\", Message: \"book does not exist\"}\n\t}\n\t// TODO: when id < 0, return a LibraryError with the code OVERDUE\n\treturn nil\n}\n\nfunc main() {\n\tfmt.Println(processBook(0))\n\tfmt.Println(processBook(-1))\n\tfmt.Println(processBook(42))\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\ntype LibraryError struct {\n\tCode    string\n\tMessage string\n}\n\nfunc (e LibraryError) Error() string {\n\treturn fmt.Sprintf(\"[%s] %s\", e.Code, e.Message)\n}\n\nfunc processBook(id int) error {\n\tif id == 0 {\n\t\treturn LibraryError{Code: \"NOT_FOUND\", Message: \"book does not exist\"}\n\t}\n\tif id < 0 {\n\t\treturn LibraryError{Code: \"OVERDUE\", Message: \"book is overdue by 5 days\"}\n\t}\n\treturn nil\n}\n\nfunc main() {\n\tfmt.Println(processBook(0))\n\tfmt.Println(processBook(-1))\n\tfmt.Println(processBook(42))\n}",
     "expectedOutput": ["[NOT_FOUND] book does not exist", "[OVERDUE] book is overdue by 5 days", "<nil>"],
     "codeChecks": [
-      { "pattern": "LibraryError\\{Code:\\s*\"OVERDUE\"", "required": true, "message": "Return a LibraryError with Code: \"OVERDUE\"." },
-      { "pattern": "TODO", "required": false, "message": "Replace the TODO comment with your code." }
+      { "pattern": "LibraryError\\{[^}]*\"OVERDUE\"", "required": true, "message": "Return a LibraryError with Code: \"OVERDUE\"." },
+      { "pattern": "TODO", "required": false, "message": "Replace the TODO comments with your code." }
     ],
-    "successMessage": "Structured errors with fields you can read programmatically. Not just a message — a type."
+    "successMessage": "Structured errors with fields you can read programmatically. Not just a message: a type."
   },
   {
     "title": "errors.Is() — identify a specific error",
-    "instruction": "`errors.Is(err, ErrBookNotFound)` checks if `err` matches a specific sentinel error.\\nA sentinel error is a package-level variable: `var ErrBookNotFound = errors.New(\"book not found\")`\\nRun this. Then add a check for `ErrBookOverdue` and print a different message for it.",
-    "hint": "} else if errors.Is(err, ErrBookOverdue) { fmt.Println(\"This book is overdue — please return it\") }",
-    "starter": "package main\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n)\n\nvar ErrBookNotFound = errors.New(\"book not found\")\nvar ErrBookOverdue = errors.New(\"book is overdue\")\n\nfunc checkBook(id int) (string, error) {\n\tif id == 0 {\n\t\treturn \"\", ErrBookNotFound\n\t}\n\tif id < 0 {\n\t\treturn \"\", ErrBookOverdue\n\t}\n\treturn \"The Go Programming Language\", nil\n}\n\nfunc main() {\n\tids := []int{1, 0, -1}\n\tfor _, id := range ids {\n\t\ttitle, err := checkBook(id)\n\t\tif err == nil {\n\t\t\tfmt.Println(\"Found:\", title)\n\t\t} else if errors.Is(err, ErrBookNotFound) {\n\t\t\tfmt.Println(\"Book not in catalog\")\n\t\t\t// TODO: Add a separate check for ErrBookOverdue here\n\t\t} else {\n\t\t\tfmt.Println(\"Unknown error:\", err)\n\t\t}\n\t}\n}",
-    "expectedOutput": ["Found: The Go Programming Language", "Book not in catalog", "This book is overdue — please return it"],
+    "instruction": "A sentinel error is a package-level error variable, like `var ErrBookNotFound = errors.New(\"book not found\")`. `errors.Is(err, ErrBookNotFound)` reports whether `err` is (or wraps) that exact error.\nRun it first: the overdue book falls through to `Unknown error`. Then add an `else if errors.Is(err, ErrBookOverdue)` branch before the final `else` that prints `Overdue: please return this book`.",
+    "hint": "} else if errors.Is(err, ErrBookOverdue) {\n\tfmt.Println(\"Overdue: please return this book\")\n} else {",
+    "starter": "package main\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n)\n\nvar ErrBookNotFound = errors.New(\"book not found\")\nvar ErrBookOverdue = errors.New(\"book is overdue\")\n\nfunc checkBook(id int) (string, error) {\n\tif id == 0 {\n\t\treturn \"\", ErrBookNotFound\n\t}\n\tif id < 0 {\n\t\treturn \"\", ErrBookOverdue\n\t}\n\treturn \"The Go Programming Language\", nil\n}\n\nfunc main() {\n\tids := []int{1, 0, -1}\n\tfor _, id := range ids {\n\t\ttitle, err := checkBook(id)\n\t\t// TODO: add an else-if branch for the overdue error before the final else\n\t\tif err == nil {\n\t\t\tfmt.Println(\"Found:\", title)\n\t\t} else if errors.Is(err, ErrBookNotFound) {\n\t\t\tfmt.Println(\"Book not in catalog\")\n\t\t} else {\n\t\t\tfmt.Println(\"Unknown error:\", err)\n\t\t}\n\t}\n}",
+    "solution": "package main\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n)\n\nvar ErrBookNotFound = errors.New(\"book not found\")\nvar ErrBookOverdue = errors.New(\"book is overdue\")\n\nfunc checkBook(id int) (string, error) {\n\tif id == 0 {\n\t\treturn \"\", ErrBookNotFound\n\t}\n\tif id < 0 {\n\t\treturn \"\", ErrBookOverdue\n\t}\n\treturn \"The Go Programming Language\", nil\n}\n\nfunc main() {\n\tids := []int{1, 0, -1}\n\tfor _, id := range ids {\n\t\ttitle, err := checkBook(id)\n\t\tif err == nil {\n\t\t\tfmt.Println(\"Found:\", title)\n\t\t} else if errors.Is(err, ErrBookNotFound) {\n\t\t\tfmt.Println(\"Book not in catalog\")\n\t\t} else if errors.Is(err, ErrBookOverdue) {\n\t\t\tfmt.Println(\"Overdue: please return this book\")\n\t\t} else {\n\t\t\tfmt.Println(\"Unknown error:\", err)\n\t\t}\n\t}\n}",
+    "expectedOutput": ["Found: The Go Programming Language", "Book not in catalog", "Overdue: please return this book"],
     "codeChecks": [
-      { "pattern": "errors\\.Is\\(err,\\s*ErrBookOverdue\\)", "required": true, "message": "Use errors.Is(err, ErrBookOverdue) to check for the overdue error." },
-      { "pattern": "This book is overdue", "required": true, "message": "Print \"This book is overdue — please return it\" for the overdue case." },
-      { "pattern": "TODO", "required": false, "message": "Replace the TODO comment with your check." }
+      { "pattern": "errors\\.Is\\(\\s*err\\s*,\\s*ErrBookOverdue\\s*\\)", "required": true, "message": "Use errors.Is(err, ErrBookOverdue) to check for the overdue error." },
+      { "pattern": "TODO", "required": false, "message": "Replace the TODO comments with your code." }
     ],
-    "successMessage": "Three IDs, three outcomes, zero crashes. errors.Is lets you handle each failure case differently without string comparison."
+    "successMessage": "Three IDs, three outcomes, zero crashes. errors.Is lets you handle each failure differently without comparing message strings."
   },
   {
     "title": "errors.As() — extract the error type",
-    "instruction": "`errors.As` checks if an error is a specific type and extracts it so you can read its fields.\\n`var le LibraryError; if errors.As(err, &le) { fmt.Println(\"Code:\", le.Code) }`\\nRun this. The error message alone tells you something went wrong. `errors.As` tells you exactly which code and message.",
+    "instruction": "`errors.As` checks whether an error is a specific type and, if so, copies it into your variable so you can read its fields.\n`var le LibraryError` declares the target, and `errors.As(err, &le)` fills it in (that's why it takes a pointer).\nRun this. The message alone tells you something went wrong. `errors.As` gives you the exact code and details.",
     "starter": "package main\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n)\n\ntype LibraryError struct {\n\tCode    string\n\tMessage string\n}\n\nfunc (e LibraryError) Error() string {\n\treturn fmt.Sprintf(\"[%s] %s\", e.Code, e.Message)\n}\n\nfunc checkShelf(shelfID int) error {\n\tif shelfID < 0 || shelfID > 99 {\n\t\treturn LibraryError{Code: \"INVALID_SHELF\", Message: fmt.Sprintf(\"shelf %d is out of range\", shelfID)}\n\t}\n\treturn nil\n}\n\nfunc main() {\n\terr := checkShelf(200)\n\tif err != nil {\n\t\tfmt.Println(\"Error:\", err)\n\n\t\tvar le LibraryError\n\t\tif errors.As(err, &le) {\n\t\t\tfmt.Println(\"Code:\", le.Code)\n\t\t\tfmt.Println(\"Details:\", le.Message)\n\t\t}\n\t}\n}",
+    "solution": "package main\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n)\n\ntype LibraryError struct {\n\tCode    string\n\tMessage string\n}\n\nfunc (e LibraryError) Error() string {\n\treturn fmt.Sprintf(\"[%s] %s\", e.Code, e.Message)\n}\n\nfunc checkShelf(shelfID int) error {\n\tif shelfID < 0 || shelfID > 99 {\n\t\treturn LibraryError{Code: \"INVALID_SHELF\", Message: fmt.Sprintf(\"shelf %d is out of range\", shelfID)}\n\t}\n\treturn nil\n}\n\nfunc main() {\n\terr := checkShelf(200)\n\tif err != nil {\n\t\tfmt.Println(\"Error:\", err)\n\n\t\tvar le LibraryError\n\t\tif errors.As(err, &le) {\n\t\t\tfmt.Println(\"Code:\", le.Code)\n\t\t\tfmt.Println(\"Details:\", le.Message)\n\t\t}\n\t}\n}",
     "expectedOutput": ["Error: [INVALID_SHELF] shelf 200 is out of range", "Code: INVALID_SHELF", "Details: shelf 200 is out of range"],
-    "successMessage": "errors.As extracted the full LibraryError — error code, message, everything. This is how you build rich error handling."
+    "successMessage": "errors.As pulled out the full LibraryError: code, message, everything. Use errors.Is for \"which error?\" and errors.As for \"which type, and what's inside?\"."
   },
   {
     "title": "Wrapping errors with %w",
-    "instruction": "When your function calls another function that fails, wrap the error to add context:\\n`return fmt.Errorf(\"processBook: %w\", err)`\\nThe `%w` verb wraps the original error. `errors.Is` and `errors.As` still work through the wrap.\\nRun this and see how the error grows as it travels up the call stack.",
-    "starter": "package main\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n)\n\nvar ErrDatabase = errors.New(\"catalog database unavailable\")\n\nfunc queryCatalog() error {\n\treturn ErrDatabase\n}\n\nfunc findBookByID(id int) error {\n\tif err := queryCatalog(); err != nil {\n\t\treturn fmt.Errorf(\"findBookByID(%d): %w\", id, err)\n\t}\n\treturn nil\n}\n\nfunc handleRequest() error {\n\tif err := findBookByID(42); err != nil {\n\t\treturn fmt.Errorf(\"handleBorrowRequest: %w\", err)\n\t}\n\treturn nil\n}\n\nfunc main() {\n\terr := handleRequest()\n\tfmt.Println(err)\n\tfmt.Println(\"Is ErrDatabase?\", errors.Is(err, ErrDatabase))\n}",
+    "instruction": "When a function gets an error from something it called, it usually adds context and passes it up: `return fmt.Errorf(\"findBookByID(%d): %w\", id, err)`.\nThe `%w` verb wraps the original error inside the new one, so `errors.Is` and `errors.As` can still find it.\nRun this and see how the message grows as the error travels up the call stack.",
+    "starter": "package main\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n)\n\nvar ErrDatabase = errors.New(\"catalog database unavailable\")\n\nfunc queryCatalog() error {\n\treturn ErrDatabase\n}\n\nfunc findBookByID(id int) error {\n\tif err := queryCatalog(); err != nil {\n\t\treturn fmt.Errorf(\"findBookByID(%d): %w\", id, err)\n\t}\n\treturn nil\n}\n\nfunc handleBorrowRequest() error {\n\tif err := findBookByID(42); err != nil {\n\t\treturn fmt.Errorf(\"handleBorrowRequest: %w\", err)\n\t}\n\treturn nil\n}\n\nfunc main() {\n\terr := handleBorrowRequest()\n\tfmt.Println(err)\n\tfmt.Println(\"Is ErrDatabase?\", errors.Is(err, ErrDatabase))\n}",
+    "solution": "package main\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n)\n\nvar ErrDatabase = errors.New(\"catalog database unavailable\")\n\nfunc queryCatalog() error {\n\treturn ErrDatabase\n}\n\nfunc findBookByID(id int) error {\n\tif err := queryCatalog(); err != nil {\n\t\treturn fmt.Errorf(\"findBookByID(%d): %w\", id, err)\n\t}\n\treturn nil\n}\n\nfunc handleBorrowRequest() error {\n\tif err := findBookByID(42); err != nil {\n\t\treturn fmt.Errorf(\"handleBorrowRequest: %w\", err)\n\t}\n\treturn nil\n}\n\nfunc main() {\n\terr := handleBorrowRequest()\n\tfmt.Println(err)\n\tfmt.Println(\"Is ErrDatabase?\", errors.Is(err, ErrDatabase))\n}",
     "expectedOutput": ["handleBorrowRequest: findBookByID(42): catalog database unavailable", "Is ErrDatabase? true"],
-    "successMessage": "The error shows the full journey: handleBorrowRequest → findBookByID(42) → catalog database unavailable. errors.Is still finds ErrDatabase through all the wrapping."
+    "successMessage": "The error shows the full journey, from handleBorrowRequest down to the database, and errors.Is still finds ErrDatabase through every layer. With %v instead of %w you'd get the same text, but errors.Is would say false."
   },
   {
     "title": "panic and recover",
-    "instruction": "`panic` stops normal execution immediately. Use it only for truly unrecoverable situations.\\n`recover` catches a panic inside a deferred function.\\nRun this. The `safeReturn` function uses `defer` + `recover` to catch the panic and return a fallback value instead of crashing.",
-    "starter": "package main\n\nimport \"fmt\"\n\nfunc safeReturn(bookID int) (result string) {\n\tdefer func() {\n\t\tif r := recover(); r != nil {\n\t\t\tfmt.Println(\"Recovered from panic:\", r)\n\t\t\tresult = \"[unavailable]\"\n\t\t}\n\t}()\n\tif bookID < 1 {\n\t\tpanic(\"invalid book ID passed to system\")\n\t}\n\treturn fmt.Sprintf(\"Book #%d\", bookID)\n}\n\nfunc main() {\n\tfmt.Println(safeReturn(101))\n\tfmt.Println(safeReturn(0))\n\tfmt.Println(safeReturn(202))\n}",
+    "instruction": "`panic` stops normal execution immediately. Reserve it for truly unexpected situations (bugs), not for ordinary failures, which should be returned as errors.\n`recover()`, called inside a deferred function, stops a panic in progress and returns the value passed to `panic`.\nRun this. `safeLookup` uses `defer` and `recover` to catch the panic and set a fallback result through its named return value.",
+    "starter": "package main\n\nimport \"fmt\"\n\nfunc safeLookup(bookID int) (result string) {\n\tdefer func() {\n\t\tif r := recover(); r != nil {\n\t\t\tfmt.Println(\"Recovered from panic:\", r)\n\t\t\tresult = \"[unavailable]\"\n\t\t}\n\t}()\n\tif bookID < 1 {\n\t\tpanic(\"invalid book ID passed to system\")\n\t}\n\treturn fmt.Sprintf(\"Book #%d\", bookID)\n}\n\nfunc main() {\n\tfmt.Println(safeLookup(101))\n\tfmt.Println(safeLookup(0))\n\tfmt.Println(safeLookup(202))\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc safeLookup(bookID int) (result string) {\n\tdefer func() {\n\t\tif r := recover(); r != nil {\n\t\t\tfmt.Println(\"Recovered from panic:\", r)\n\t\t\tresult = \"[unavailable]\"\n\t\t}\n\t}()\n\tif bookID < 1 {\n\t\tpanic(\"invalid book ID passed to system\")\n\t}\n\treturn fmt.Sprintf(\"Book #%d\", bookID)\n}\n\nfunc main() {\n\tfmt.Println(safeLookup(101))\n\tfmt.Println(safeLookup(0))\n\tfmt.Println(safeLookup(202))\n}",
     "expectedOutput": ["Book #101", "Recovered from panic: invalid book ID passed to system", "[unavailable]", "Book #202"],
-    "successMessage": "The program did not crash. recover caught the panic, printed the message, and returned a fallback value. Use panic+recover sparingly."
+    "successMessage": "The program did not crash: recover caught the panic and a fallback value was returned. In everyday Go you'll return errors far more often than you panic."
   },
   {
     "title": "Fix the broken error check",
-    "instruction": "This program ignores the error — so when the ID is invalid it silently shows an empty string.\\nFix it: check the error from `findBook`. If there is an error, print `\"Lookup failed:\"` and the error. Otherwise print `\"Title:\"` and the result.",
-    "hint": "Change title, _ := findBook(id) to title, err := findBook(id) then add if err != nil { ... }",
+    "instruction": "This program ignores the error with `_`, so for an invalid ID it silently prints an empty title.\nFix `displayBook`: capture the error with `title, err := findBook(id)`. If `err != nil`, print `fmt.Println(\"Lookup failed:\", err)` and return. Otherwise print the title as before.\nYou should see `Title: The Art of Go (Vol. 1)` and `Lookup failed: book not in catalog`.",
+    "hint": "title, err := findBook(id)\nif err != nil {\n\tfmt.Println(\"Lookup failed:\", err)\n\treturn\n}\nfmt.Println(\"Title:\", title)",
     "starter": "package main\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n)\n\nfunc findBook(id int) (string, error) {\n\tif id < 1 {\n\t\treturn \"\", errors.New(\"book not in catalog\")\n\t}\n\treturn fmt.Sprintf(\"The Art of Go (Vol. %d)\", id), nil\n}\n\nfunc displayBook(id int) {\n\t// BUG: error is ignored\n\ttitle, _ := findBook(id)\n\tfmt.Println(\"Title:\", title)\n}\n\nfunc main() {\n\tdisplayBook(1)\n\tdisplayBook(0)\n}",
+    "solution": "package main\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n)\n\nfunc findBook(id int) (string, error) {\n\tif id < 1 {\n\t\treturn \"\", errors.New(\"book not in catalog\")\n\t}\n\treturn fmt.Sprintf(\"The Art of Go (Vol. %d)\", id), nil\n}\n\nfunc displayBook(id int) {\n\ttitle, err := findBook(id)\n\tif err != nil {\n\t\tfmt.Println(\"Lookup failed:\", err)\n\t\treturn\n\t}\n\tfmt.Println(\"Title:\", title)\n}\n\nfunc main() {\n\tdisplayBook(1)\n\tdisplayBook(0)\n}",
     "expectedOutput": ["Title: The Art of Go (Vol. 1)", "Lookup failed: book not in catalog"],
     "codeChecks": [
-      { "pattern": "title,\\s*err\\s*:=\\s*findBook", "required": true, "message": "Capture the error: title, err := findBook(id)" },
-      { "pattern": "err\\s*!=\\s*nil", "required": true, "message": "Check the error: if err != nil { ... }" },
-      { "pattern": "Lookup failed", "required": true, "message": "Print \"Lookup failed:\" when the error is not nil." }
+      { "pattern": "title\\s*,\\s*err\\s*:=\\s*findBook", "required": true, "message": "Capture the error: title, err := findBook(id)" },
+      { "pattern": "err\\s*!=\\s*nil", "required": true, "message": "Check the error: if err != nil { ... }" }
     ],
-    "successMessage": "A proper title for valid input, a clear error message for invalid. No silent failures."
+    "successMessage": "A proper title for valid input, a clear message for invalid input. No silent failures."
   },
   {
     "title": "Build a library validator",
-    "instruction": "No starter code. Build a library item validator with a custom error type:\\n1. Define `CatalogError` with `Field` and `Message` string fields and `Error() string`\\n2. Write `validateItem(title, isbn string, copies int) error` checking:\\n   - title not empty → `CatalogError{Field: \"title\", Message: \"cannot be empty\"}`\\n   - len(isbn) != 13 → `CatalogError{Field: \"isbn\", Message: \"must be 13 characters\"}`\\n   - copies between 1 and 10 → `CatalogError{Field: \"copies\", Message: \"must be between 1 and 10\"}`\\n3. Test with four items — one valid, three each broken in a different field",
-    "hint": "Use len(isbn) != 13 to check the ISBN length.",
-    "starter": "package main\n\nimport (\n\t\"fmt\"\n)\n\n// Build your validator here\n\nfunc main() {\n}",
-    "expectedOutput": ["title: cannot be empty", "isbn: must be 13 characters", "copies: must be between 1 and 10", "Go Programming is valid"],
+    "instruction": "Build a catalog validator with a custom error type, from scratch.\nDefine `CatalogError` with `Field` and `Message` string fields, and an `Error() string` method that returns them as `field: message`.\nWrite `validateItem(title, isbn string, copies int) error` that returns the first problem it finds, or `nil`:\nan empty title gives `CatalogError{Field: \"title\", Message: \"cannot be empty\"}`.\nan ISBN whose length isn't 13 gives `CatalogError{Field: \"isbn\", Message: \"must be 13 characters\"}`.\ncopies outside 1 to 10 gives `CatalogError{Field: \"copies\", Message: \"must be between 1 and 10\"}`.\nTest four items: `(\"Go Programming\", \"9780134190440\", 5)`, `(\"\", \"9780134190440\", 2)`, `(\"Dune\", \"12345\", 3)` and `(\"Emma\", \"9780141439587\", 0)`. Print the error if there is one, otherwise print the title followed by `is valid`, e.g. `Go Programming is valid`.",
+    "hint": "func (e CatalogError) Error() string {\n\treturn e.Field + \": \" + e.Message\n}\n\nif err := validateItem(title, isbn, copies); err != nil {\n\tfmt.Println(err)\n} else {\n\tfmt.Println(title, \"is valid\")\n}",
+    "starter": "package main\n\nimport \"fmt\"\n\n// Build your validator here\n\nfunc main() {\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\ntype CatalogError struct {\n\tField   string\n\tMessage string\n}\n\nfunc (e CatalogError) Error() string {\n\treturn e.Field + \": \" + e.Message\n}\n\nfunc validateItem(title, isbn string, copies int) error {\n\tif title == \"\" {\n\t\treturn CatalogError{Field: \"title\", Message: \"cannot be empty\"}\n\t}\n\tif len(isbn) != 13 {\n\t\treturn CatalogError{Field: \"isbn\", Message: \"must be 13 characters\"}\n\t}\n\tif copies < 1 || copies > 10 {\n\t\treturn CatalogError{Field: \"copies\", Message: \"must be between 1 and 10\"}\n\t}\n\treturn nil\n}\n\nfunc check(title, isbn string, copies int) {\n\tif err := validateItem(title, isbn, copies); err != nil {\n\t\tfmt.Println(err)\n\t\treturn\n\t}\n\tfmt.Println(title, \"is valid\")\n}\n\nfunc main() {\n\tcheck(\"Go Programming\", \"9780134190440\", 5)\n\tcheck(\"\", \"9780134190440\", 2)\n\tcheck(\"Dune\", \"12345\", 3)\n\tcheck(\"Emma\", \"9780141439587\", 0)\n}",
+    "expectedOutput": ["Go Programming is valid", "title: cannot be empty", "isbn: must be 13 characters", "copies: must be between 1 and 10"],
     "codeChecks": [
       { "pattern": "type\\s+CatalogError\\s+struct", "required": true, "message": "Define a CatalogError struct." },
-      { "pattern": "func\\s*\\(\\s*\\w+\\s+CatalogError\\s*\\)\\s*Error\\s*\\(\\s*\\)\\s*string", "required": true, "message": "Add Error() string method to CatalogError." },
+      { "pattern": "func\\s*\\(\\s*\\w+\\s+\\*?CatalogError\\s*\\)\\s*Error\\s*\\(\\s*\\)\\s*string", "required": true, "message": "Add an Error() string method to CatalogError." },
       { "pattern": "func\\s+validateItem\\s*\\(", "required": true, "message": "Define the validateItem function." },
-      { "pattern": "title\\s*==\\s*\"\"", "required": true, "message": "Check that title is not empty." },
-      { "pattern": "len\\(isbn\\)\\s*!=\\s*13", "required": true, "message": "Check that ISBN is exactly 13 characters." },
-      { "pattern": "copies\\s*<\\s*1|copies\\s*>\\s*10", "required": true, "message": "Check that copies is between 1 and 10." }
+      { "pattern": "len\\(\\s*isbn\\s*\\)\\s*!=\\s*13", "required": true, "message": "Check that the ISBN is exactly 13 characters: len(isbn) != 13" }
     ],
-    "successMessage": "A real library catalog validator with structured errors. Custom type, method, three checks, four tests."
+    "successMessage": "A real catalog validator with structured errors: a custom type, a method, three checks and four test cases."
   }
 ]

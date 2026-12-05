@@ -1,0 +1,16 @@
+---
+title: "Generics"
+description: "Write functions and types once and use them with many types: type parameters, constraints like comparable and cmp.Ordered, custom constraints, generic types, and the slices and maps packages."
+order: 19
+difficulty: "intermediate"
+estimatedMinutes: 30
+concepts: ["type parameters", "type inference", "any and comparable", "cmp.Ordered", "custom constraints with ~", "generic types", "slices package", "maps.Keys and slices.Sorted", "min and max builtins"]
+---
+
+## Write it once, for every type
+
+Some code doesn't care what it is working with. Checking whether a list contains an item works the same for book titles and for publication years. A stack of returned books works the same as a stack of ticket numbers.
+
+Before generics, Go made you either copy the code for each type or give up type safety. Generics let you write it once with a **type parameter**, a placeholder for a type, and let the compiler fill in the real type at each call.
+
+You will write generic functions, restrict them with **constraints** so they can compare and sort, define your own constraint, and build a generic `Stack` type. Then you will meet the standard library's generic toolbox: the `slices` and `maps` packages and the built-in `min` and `max`.

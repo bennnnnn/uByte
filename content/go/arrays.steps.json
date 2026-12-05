@@ -3,97 +3,105 @@
     "title": "What is an array",
     "instruction": "An array is a shelf with a fixed number of slots, all the same type. Run this to see five slots all starting at zero.",
     "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tvar shelf [5]int\n\tfmt.Println(shelf)\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tvar shelf [5]int\n\tfmt.Println(shelf)\n}",
     "expectedOutput": ["[0 0 0 0 0]"],
-    "successMessage": "Five slots, all zero. Go fills every slot with the zero value of the type.",
-    "carryForward": true
+    "successMessage": "Five slots, all zero. Go fills every slot with the zero value of the type."
   },
   {
     "title": "Declare with values",
-    "instruction": "Fill a shelf right when you create it: `books := [3]string{\"Dune\", \"Neuromancer\", \"Snow Crash\"}`. Change the titles to your own favorites.",
+    "instruction": "Fill a shelf right when you create it: `books := [3]string{\"Dune\", \"Neuromancer\", \"Snow Crash\"}`. Replace the three titles with your own favorites (no Dune this time) and keep the size `[3]`.",
     "hint": "Replace the three book titles inside the curly braces with your own. Keep the size [3].",
     "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tbooks := [3]string{\"Dune\", \"Neuromancer\", \"Snow Crash\"}\n\tfmt.Println(books)\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tbooks := [3]string{\"Hyperion\", \"Foundation\", \"Kindred\"}\n\tfmt.Println(books)\n}",
     "expectedOutput": [],
     "codeChecks": [
-      { "pattern": "\\[3\\]string\\{", "required": true, "message": "Keep the [3]string format and provide three string values." },
-      { "pattern": "\"Dune\"", "required": false, "message": "Change the book titles to your own choices." }
+      { "pattern": "^[^/\\n]*\\[3\\]string\\{", "required": true, "message": "Keep the [3]string format and provide three string values." },
+      { "pattern": "^[^/\\n]*\\\"Dune\\\"", "required": false, "message": "Change the book titles to your own choices." }
     ],
     "successMessage": "Size in brackets. Type after. Values inside curly braces."
   },
   {
     "title": "Access by index",
-    "instruction": "Shelf slots start at 0, not 1. `books[0]` is the first, `books[2]` is the third. Print each title on its own line using its index.",
+    "instruction": "Shelf slots start at 0, not 1. `books[0]` is the first, `books[2]` is the third. Print each title on its own line using its index: `books[0]`, `books[1]` and `books[2]`.",
     "hint": "fmt.Println(books[0]), fmt.Println(books[1]), fmt.Println(books[2])",
     "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tbooks := [3]string{\"Dune\", \"Neuromancer\", \"Snow Crash\"}\n\t// TODO: print each book using its index\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tbooks := [3]string{\"Dune\", \"Neuromancer\", \"Snow Crash\"}\n\tfmt.Println(books[0])\n\tfmt.Println(books[1])\n\tfmt.Println(books[2])\n}",
     "expectedOutput": ["Dune", "Neuromancer", "Snow Crash"],
     "codeChecks": [
-      { "pattern": "books\\[0\\]", "required": true, "message": "Access the first book with books[0]" },
-      { "pattern": "books\\[1\\]", "required": true, "message": "Access the second book with books[1]" },
-      { "pattern": "books\\[2\\]", "required": true, "message": "Access the third book with books[2]" },
+      { "pattern": "^[^/\\n]*\\bbooks\\[0\\]", "required": true, "message": "Access the first book with books[0]" },
+      { "pattern": "^[^/\\n]*\\bbooks\\[1\\]", "required": true, "message": "Access the second book with books[1]" },
+      { "pattern": "^[^/\\n]*\\bbooks\\[2\\]", "required": true, "message": "Access the third book with books[2]" },
       { "pattern": "TODO", "required": false, "message": "Replace the TODO comment with your code." }
     ],
-    "successMessage": "Indexes start at 0. Always. In every programming language."
+    "successMessage": "Indexes start at 0 — in Go and in most programming languages."
   },
   {
     "title": "Update a value",
-    "instruction": "Change any slot with `shelf[index] = value`. Change slot [1] from 65 to 88 and run it to see the before and after.",
+    "instruction": "Change any slot with `shelf[index] = value`. Set slot `[1]` from 65 to `88` between the two Println calls, so you see the before and after.",
     "hint": "shelf[1] = 88 — add this line between the two Println calls.",
     "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tshelf := [4]int{70, 65, 80, 90}\n\tfmt.Println(shelf)\n\t// TODO: change shelf[1] to 88\n\tfmt.Println(shelf)\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tshelf := [4]int{70, 65, 80, 90}\n\tfmt.Println(shelf)\n\tshelf[1] = 88\n\tfmt.Println(shelf)\n}",
     "expectedOutput": ["[70 65 80 90]", "[70 88 80 90]"],
     "codeChecks": [
-      { "pattern": "shelf\\[1\\]\\s*=\\s*88", "required": true, "message": "Update slot 1: shelf[1] = 88" },
+      { "pattern": "^[^/\\n]*\\bshelf\\[1\\]\\s*=\\s*88\\b", "required": true, "message": "Update slot 1: shelf[1] = 88" },
       { "pattern": "TODO", "required": false, "message": "Replace the TODO comment with your assignment." }
     ],
     "successMessage": "Read with brackets. Write with brackets and equals. The slot changes, everything else stays."
   },
   {
     "title": "Loop through an array",
-    "instruction": "Use a `for` loop with `len()` to print every element automatically. Add the loop to print all five shelf values.",
-    "hint": "for i := 0; i < len(shelf); i++ { fmt.Println(shelf[i]) }",
+    "instruction": "`len(shelf)` tells you how many slots an array has. Write a `for` loop that counts from 0 up to (but not including) `len(shelf)` and prints `shelf[i]` each time.",
+    "hint": "for i := 0; i < len(shelf); i++ { fmt.Println(shelf[i]) }  — or, using what you learned in Loops: for i := range len(shelf) { ... }",
     "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tshelf := [5]int{82, 91, 74, 88, 95}\n\t// TODO: loop through shelf and print each one\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tshelf := [5]int{82, 91, 74, 88, 95}\n\tfor i := 0; i < len(shelf); i++ {\n\t\tfmt.Println(shelf[i])\n\t}\n}",
     "expectedOutput": ["82", "91", "74", "88", "95"],
     "codeChecks": [
-      { "pattern": "for\\s+i\\s*:=\\s*0", "required": true, "message": "Start your loop at i := 0 since arrays are zero-indexed." },
-      { "pattern": "len\\(shelf\\)", "required": true, "message": "Use len(shelf) as the loop condition." },
-      { "pattern": "shelf\\[i\\]", "required": true, "message": "Access each element using shelf[i] inside the loop." },
+      { "pattern": "^\\s*for\\b.*\\blen\\(shelf\\)", "required": true, "message": "Use len(shelf) in your for loop so it works for any size." },
+      { "pattern": "^[^/\\n]*\\bshelf\\[i\\]", "required": true, "message": "Access each element using shelf[i] inside the loop." },
       { "pattern": "TODO", "required": false, "message": "Replace the TODO comment with your loop." }
     ],
     "successMessage": "One loop, any size. This pattern — loop from 0 to len — is one of the most common things in Go."
   },
   {
     "title": "range — the cleaner loop",
-    "instruction": "`for i, v := range shelf` gives you index and value. No manual counter, no `len()`. Change this loop to use `range`.",
+    "instruction": "`for i, v := range books` gives you the index and the value on each turn. No manual counter, no `len()`. Replace the counting loop with a `range` loop that prints the same lines (`0 Dune`, `1 Neuromancer`, ...).",
     "hint": "for i, v := range books { fmt.Println(i, v) } — replace the entire for loop.",
     "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tbooks := [4]string{\"Dune\", \"Neuromancer\", \"Snow Crash\", \"Hyperion\"}\n\tfor i := 0; i < len(books); i++ {\n\t\tfmt.Println(i, books[i])\n\t}\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tbooks := [4]string{\"Dune\", \"Neuromancer\", \"Snow Crash\", \"Hyperion\"}\n\tfor i, v := range books {\n\t\tfmt.Println(i, v)\n\t}\n}",
     "expectedOutput": ["0 Dune", "1 Neuromancer", "2 Snow Crash", "3 Hyperion"],
     "codeChecks": [
-      { "pattern": "range\\s+books", "required": true, "message": "Use range to loop: for i, v := range books" },
-      { "pattern": "for\\s+i\\s*:=\\s*0", "required": false, "message": "Replace the old loop with a range loop." }
+      { "pattern": "^\\s*for\\b.*\\brange\\s+books\\b", "required": true, "message": "Use range to loop: for i, v := range books" },
+      { "pattern": "^\\s*for\\s+i\\s*:=\\s*0\\s*;", "required": false, "message": "Replace the old counting loop with a range loop." }
     ],
     "successMessage": "range gives you the index and value in one shot. Cleaner, more Go-like."
   },
   {
     "title": "Arrays are fixed size 🤯",
-    "instruction": "This program tries to put 5 books in a 3-slot shelf. Run it, read the error, then fix it by changing `[3]` to `[5]`.",
-    "hint": "Change [3]string to [5]string to fit all five book titles.",
+    "instruction": "This program tries to put 5 books in a 3-slot shelf. Run it and read the error — it won't even compile. Then fix it by changing `[3]` to `[5]`.",
+    "hint": "Change [3]string to [5]string to fit all five book titles. ([...]string also works — Go counts the values for you.)",
     "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tbooks := [3]string{\"Dune\", \"Neuromancer\", \"Snow Crash\", \"Hyperion\", \"Altered Carbon\"}\n\tfmt.Println(books)\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tbooks := [5]string{\"Dune\", \"Neuromancer\", \"Snow Crash\", \"Hyperion\", \"Altered Carbon\"}\n\tfmt.Println(books)\n}",
     "expectedOutput": ["[Dune Neuromancer Snow Crash Hyperion Altered Carbon]"],
     "codeChecks": [
-      { "pattern": "\\[5\\]string", "required": true, "message": "Change [3]string to [5]string to fit all five values." }
+      { "pattern": "^[^/\\n]*\\[(5|\\.\\.\\.)\\]string\\{", "required": true, "message": "Change [3]string to [5]string to fit all five values." }
     ],
-    "successMessage": "You cannot stretch an array. That rigidness is a feature — it guarantees the size is always known. For flexible lists, that's what slices are for."
+    "successMessage": "You cannot stretch an array. The size is part of its type — [3]string and [5]string are different types. For flexible lists, that's what slices are for."
   },
   {
     "title": "Find the thickest book",
-    "instruction": "Loop through page counts and track the largest. Start with `pages[0]` as the thickest, then update if you find a bigger one.",
-    "hint": "Start with thickest := pages[0]. Loop from index 1. If pages[i] > thickest, update it. Print thickest after the loop.",
+    "instruction": "Loop through the page counts and track the largest. Start with `thickest := pages[0]` as your best guess, then loop over the array and update `thickest` whenever you find a bigger number. After the loop, print `thickest` — it should be `750`.",
+    "hint": "thickest := pages[0]\nfor _, p := range pages {\n\tif p > thickest {\n\t\tthickest = p\n\t}\n}\nfmt.Println(thickest)",
     "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tpages := [6]int{320, 480, 750, 210, 398, 512}\n\t// TODO: find and print the highest page count\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tpages := [6]int{320, 480, 750, 210, 398, 512}\n\tthickest := pages[0]\n\tfor _, p := range pages {\n\t\tif p > thickest {\n\t\t\tthickest = p\n\t\t}\n\t}\n\tfmt.Println(thickest)\n}",
     "expectedOutput": ["750"],
     "codeChecks": [
-      { "pattern": "thickest\\s*:=\\s*pages\\[0\\]", "required": true, "message": "Start with thickest := pages[0] as your initial best guess." },
-      { "pattern": "pages\\[i\\]\\s*>\\s*thickest|thickest\\s*<\\s*pages\\[i\\]", "required": true, "message": "Compare each element: if pages[i] > thickest, update it." },
-      { "pattern": "Println\\(thickest\\)", "required": true, "message": "Print thickest after the loop ends." },
+      { "pattern": "^[^/\\n]*\\bthickest\\s*(:=|=)\\s*pages\\[0\\]", "required": true, "message": "Start with thickest := pages[0] as your initial best guess." },
+      { "pattern": "^\\s*for\\b", "required": true, "message": "Use a for loop to check every page count." },
+      { "pattern": "^[^/\\n]*(>=?\\s*thickest\\b|\\bthickest\\s*<)", "required": true, "message": "Compare each element with thickest, e.g. if p > thickest { thickest = p }" },
+      { "pattern": "^[^/\\n]*\\bPrint\\w*\\(.*\\bthickest\\b", "required": true, "message": "Print thickest after the loop ends." },
+      { "pattern": "^[^/\\n]*\\bPrint\\w*\\([^)]*\\b750\\b", "required": false, "message": "Don't type 750 — print the thickest variable your loop found." },
       { "pattern": "TODO", "required": false, "message": "Replace the TODO comment with your loop." }
     ],
-    "successMessage": "Scanning for a max value powers search engines, leaderboards, and analytics."
+    "successMessage": "Scanning for a max value powers search engines, leaderboards, and analytics. (Go also has a built-in max for a few values — but a loop works for any size.)"
   }
 ]

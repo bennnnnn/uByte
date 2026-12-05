@@ -1,18 +1,24 @@
 ---
 title: "HTTP in Go"
-description: "Build web servers and make HTTP requests. Go's net/http package is all you need — no framework required."
-order: 19
+description: "Build HTTP handlers and a small JSON REST API with net/http: routing by method and path, path wildcards, status codes, request bodies and middleware."
+order: 23
 difficulty: "intermediate"
-estimatedMinutes: 26
-concepts: ["net/http", "http.HandleFunc", "http.ListenAndServe", "ResponseWriter", "Request", "http.Get", "http.Post", "json over HTTP", "middleware", "routing"]
+estimatedMinutes: 30
+concepts: ["net/http", "http.Handler", "ResponseWriter and Request", "httptest", "ServeMux method patterns", "r.PathValue", "status codes", "JSON responses", "decoding request bodies", "middleware"]
 ---
 
 ## The web is built on HTTP
 
-Every web app, every REST API, every webhook — it all runs over HTTP. In most languages you need a framework just to get started. In Go, the standard library handles it all.
+Every web app, every REST API, every webhook runs over HTTP. In many languages you reach for a framework just to get started. In Go, the standard library's `net/http` is enough for real services: since Go 1.22 its router understands methods and path wildcards like `"GET /books/{id}"`.
 
-`net/http` gives you a full HTTP server and client in one package. No Express, no Django, no Spring — just Go.
+You will write handlers, route them with a `ServeMux`, read query parameters, path values and JSON bodies, respond with proper status codes and JSON, and wrap everything in logging middleware.
 
-You will build a server, handle routes, decode request bodies, respond with JSON, write middleware, and make HTTP requests to external APIs.
+### Servers without a network
 
-Thirteen steps.
+The playground that runs your code has no network access, so these programs never open a port. Instead they use `net/http/httptest` to build fake requests and record the responses, which is exactly how Go developers test their handlers. On your own machine, turning any of these into a real server is one line:
+
+```go
+http.ListenAndServe(":8080", mux)
+```
+
+Making outgoing requests (`http.Get` and friends) needs a network too, so it isn't covered here.

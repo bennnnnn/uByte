@@ -3,102 +3,124 @@
     "title": "What is a data type",
     "instruction": "Every variable has a type that determines what kind of data it holds — like different library shelves for different kinds of books. Run this and see three different types in action.",
     "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ttitle := \"The Great Gatsby\"\n\tcopies := 12\n\tavailable := true\n\tfmt.Println(title)\n\tfmt.Println(copies)\n\tfmt.Println(available)\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ttitle := \"The Great Gatsby\"\n\tcopies := 12\n\tavailable := true\n\tfmt.Println(title)\n\tfmt.Println(copies)\n\tfmt.Println(available)\n}",
     "expectedOutput": ["The Great Gatsby", "12", "true"],
-    "successMessage": "Three variables, three types. Each one holds a different kind of data — just like different shelves hold different kinds of books.",
-    "carryForward": true
+    "successMessage": "Three variables, three types. Each one holds a different kind of data — just like different shelves hold different kinds of books."
   },
   {
     "title": "string — text in quotes",
     "instruction": "A `string` holds text — book titles, author names, ISBNs. Always wrapped in double quotes. Create a variable called `bookTitle` with any book title and print it.",
-    "hint": "bookTitle := \"The Hobbit\"  — text always goes inside double quotes.",
+    "hint": "bookTitle := \"The Hobbit\"  — text always goes inside double quotes. Then fmt.Println(bookTitle).",
     "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\t// TODO: create a string variable called bookTitle\n\t// TODO: print it\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tbookTitle := \"The Hobbit\"\n\tfmt.Println(bookTitle)\n}",
     "expectedOutput": [],
     "codeChecks": [
-      { "pattern": "bookTitle\\s*:=\\s*\"[^\"]+\"", "required": true, "message": "Create a string variable: bookTitle := \"The Hobbit\"" },
-      { "pattern": "Println\\(bookTitle\\)", "required": true, "message": "Print it: fmt.Println(bookTitle)" },
-      { "pattern": "TODO", "required": false, "message": "Replace the TODO lines with actual code." }
+      { "pattern": "^[^/\\n]*(\\bbookTitle\\s*:=|\\bvar\\s+bookTitle(\\s+string)?\\s*=)\\s*\\\"[^\\\"]+\\\"", "required": true, "message": "Create a string variable: bookTitle := \"The Hobbit\"" },
+      { "pattern": "^[^/\\n]*\\bPrint\\w*\\(.*\\bbookTitle\\b", "required": true, "message": "Print it: fmt.Println(bookTitle)" },
+      { "pattern": "TODO", "required": false, "message": "Replace the TODO lines with your code." }
     ],
     "successMessage": "Strings are the most common type you will use. Any text — always in double quotes."
   },
   {
     "title": "int and float64 — numbers",
-    "instruction": "`int` holds whole numbers (no decimal). `float64` holds numbers with decimals. Create `totalCopies` as int (42) and `bookPrice` as float64 (14.99). Print both.",
-    "hint": "totalCopies := 42  and  bookPrice := 14.99  — no quotes around numbers.",
+    "instruction": "`int` holds whole numbers (no decimal). `float64` holds numbers with decimals. Create `totalCopies` as an int with the value `42` and `bookPrice` as a float64 with the value `14.99`. Print both.",
+    "hint": "totalCopies := 42  and  bookPrice := 14.99  — no quotes around numbers. Then fmt.Println(totalCopies) and fmt.Println(bookPrice).",
     "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\t// TODO: create totalCopies as int (42)\n\t// TODO: create bookPrice as float64 (14.99)\n\t// TODO: print both\n}",
-    "expectedOutput": [],
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ttotalCopies := 42\n\tbookPrice := 14.99\n\tfmt.Println(totalCopies)\n\tfmt.Println(bookPrice)\n}",
+    "expectedOutput": ["42", "14.99"],
     "codeChecks": [
-      { "pattern": "totalCopies\\s*:=\\s*\\d+", "required": true, "message": "Create an int: totalCopies := 42" },
-      { "pattern": "bookPrice\\s*:=\\s*\\d+\\.\\d+", "required": true, "message": "Create a float64: bookPrice := 14.99" },
-      { "pattern": "Println\\(totalCopies\\)", "required": true, "message": "Print totalCopies." },
-      { "pattern": "Println\\(bookPrice\\)", "required": true, "message": "Print bookPrice." },
-      { "pattern": "TODO", "required": false, "message": "Replace the TODO lines with actual code." }
+      { "pattern": "^[^/\\n]*(\\btotalCopies\\s*:=|\\bvar\\s+totalCopies(\\s+int)?\\s*=)\\s*42\\b", "required": true, "message": "Create an int: totalCopies := 42" },
+      { "pattern": "^[^/\\n]*(\\bbookPrice\\s*:=|\\bvar\\s+bookPrice(\\s+float64)?\\s*=)\\s*14\\.99\\b", "required": true, "message": "Create a float64: bookPrice := 14.99" },
+      { "pattern": "^[^/\\n]*\\bPrint\\w*\\(.*\\btotalCopies\\b", "required": true, "message": "Print totalCopies." },
+      { "pattern": "^[^/\\n]*\\bPrint\\w*\\(.*\\bbookPrice\\b", "required": true, "message": "Print bookPrice." },
+      { "pattern": "TODO", "required": false, "message": "Replace the TODO lines with your code." }
     ],
-    "successMessage": "int for whole numbers, float64 for decimals. Go picks the right type automatically based on the value."
+    "successMessage": "int for whole numbers, float64 for decimals. With := Go picks the type from the value: 42 becomes an int, 14.99 a float64."
   },
   {
     "title": "bool — true or false",
-    "instruction": "A `bool` holds exactly one of two values: `true` or `false`. No quotes. Create `isCheckedOut := true` and `isReferenceOnly := false`. Print both.",
+    "instruction": "A `bool` holds exactly one of two values: `true` or `false`. No quotes. Create `isCheckedOut` set to `true` and `isReferenceOnly` set to `false`. Print both.",
     "hint": "isCheckedOut := true  and  isReferenceOnly := false  — no quotes around true or false.",
     "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\t// TODO: create isCheckedOut (true) and isReferenceOnly (false)\n\t// TODO: print both\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tisCheckedOut := true\n\tisReferenceOnly := false\n\tfmt.Println(isCheckedOut)\n\tfmt.Println(isReferenceOnly)\n}",
     "expectedOutput": ["true", "false"],
     "codeChecks": [
-      { "pattern": "isCheckedOut\\s*:=\\s*true", "required": true, "message": "Create isCheckedOut: isCheckedOut := true  (no quotes)" },
-      { "pattern": "isReferenceOnly\\s*:=\\s*false", "required": true, "message": "Create isReferenceOnly: isReferenceOnly := false  (no quotes)" },
-      { "pattern": "Println\\(isCheckedOut\\)", "required": true, "message": "Print isCheckedOut." },
-      { "pattern": "Println\\(isReferenceOnly\\)", "required": true, "message": "Print isReferenceOnly." },
-      { "pattern": "TODO", "required": false, "message": "Replace the TODO lines with actual code." }
+      { "pattern": "^[^/\\n]*(\\bisCheckedOut\\s*:=|\\bvar\\s+isCheckedOut(\\s+bool)?\\s*=)\\s*true\\b", "required": true, "message": "Create isCheckedOut: isCheckedOut := true  (no quotes)" },
+      { "pattern": "^[^/\\n]*(\\bisReferenceOnly\\s*:=|\\bvar\\s+isReferenceOnly(\\s+bool)?\\s*=)\\s*false\\b", "required": true, "message": "Create isReferenceOnly: isReferenceOnly := false  (no quotes)" },
+      { "pattern": "^[^/\\n]*\\bPrint\\w*\\(.*\\bisCheckedOut\\b", "required": true, "message": "Print isCheckedOut." },
+      { "pattern": "^[^/\\n]*\\bPrint\\w*\\(.*\\bisReferenceOnly\\b", "required": true, "message": "Print isReferenceOnly." },
+      { "pattern": "TODO", "required": false, "message": "Replace the TODO lines with your code." }
     ],
     "successMessage": "Bools power every decision in your program. Every if, every condition — it all comes down to true or false."
   },
   {
     "title": "Type inference — Go figures it out",
     "instruction": "You have been using `:=` without writing the type name. Go reads the value and picks the type automatically. Run this and see the types Go assigned using `%T` in `fmt.Printf`.",
-    "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ttitle     := \"The Great Gatsby\"\n\tcopies    := 12\n\tprice     := 14.99\n\tavailable := true\n\tfmt.Printf(\"%T\\n\", title)\n\tfmt.Printf(\"%T\\n\", copies)\n\tfmt.Printf(\"%T\\n\", price)\n\tfmt.Printf(\"%T\\n\", available)\n}",
+    "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ttitle := \"The Great Gatsby\"\n\tcopies := 12\n\tprice := 14.99\n\tavailable := true\n\tfmt.Printf(\"%T\\n\", title)\n\tfmt.Printf(\"%T\\n\", copies)\n\tfmt.Printf(\"%T\\n\", price)\n\tfmt.Printf(\"%T\\n\", available)\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ttitle := \"The Great Gatsby\"\n\tcopies := 12\n\tprice := 14.99\n\tavailable := true\n\tfmt.Printf(\"%T\\n\", title)\n\tfmt.Printf(\"%T\\n\", copies)\n\tfmt.Printf(\"%T\\n\", price)\n\tfmt.Printf(\"%T\\n\", available)\n}",
     "expectedOutput": ["string", "int", "float64", "bool"],
-    "successMessage": "Go reads your value and picks the right type automatically. You only need to be explicit when you want a specific sized type."
+    "successMessage": "Go reads your value and picks the right type automatically. You only need to write the type when you want something other than the default — like int64 or byte."
+  },
+  {
+    "title": "byte and rune — single characters",
+    "instruction": "Single quotes make a character, not a string. Go stores a character as a number: a `byte` holds one plain ASCII character, and a `rune` holds any Unicode character (rune is just another name for `int32`). `Println` shows the number; the `%c` verb in `Printf` shows the character. Run the starter to see both.\n\nThen finish the TODO: create `section := 'F'` (single quotes, so it's a rune) and print it with `fmt.Printf(\"Section: %c\\n\", section)` so the output shows `Section: F`.",
+    "hint": "section := 'F' then fmt.Printf(\"Section: %c\\n\", section)",
+    "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tvar code byte = 'G'\n\tfmt.Println(code)        // the number behind the letter\n\tfmt.Printf(\"%c\\n\", code) // the letter itself\n\n\theart := '♥' // a rune can hold any Unicode character\n\tfmt.Printf(\"%c is number %d and has type %T\\n\", heart, heart, heart)\n\n\t// TODO: create section := 'F' and print it as \"Section: F\" using %c\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tvar code byte = 'G'\n\tfmt.Println(code)\n\tfmt.Printf(\"%c\\n\", code)\n\n\theart := '♥'\n\tfmt.Printf(\"%c is number %d and has type %T\\n\", heart, heart, heart)\n\n\tsection := 'F'\n\tfmt.Printf(\"Section: %c\\n\", section)\n}",
+    "expectedOutput": ["71", "is number 9829 and has type int32", "Section: F"],
+    "codeChecks": [
+      { "pattern": "^[^/\\n]*(\\bsection\\s*:=|\\bvar\\s+section(\\s+(rune|int32))?\\s*=)\\s*'F'", "required": true, "message": "Create the rune with single quotes: section := 'F'" },
+      { "pattern": "^[^/\\n]*\\bPrintf\\(\\s*\\\"[^\\\"]*%c[^\\\"]*\\\"\\s*,\\s*section\\b", "required": true, "message": "Print it with %c: fmt.Printf(\"Section: %c\\n\", section)" },
+      { "pattern": "TODO", "required": false, "message": "Replace the TODO lines with your code." }
+    ],
+    "successMessage": "'G' is really 71 and '♥' is really 9829 — characters are numbers underneath. byte for plain ASCII, rune for anything Unicode. You'll meet runes again when you loop over strings."
   },
   {
     "title": "\"42\" is not 42 — quotes matter",
-    "instruction": "`42` is a number you can do math with. `\"42\"` is a string — the characters 4 and 2. The code below tracks checked-out books but has a bug. Fix `b` so both numbers add up correctly.",
+    "instruction": "`42` is a number you can do math with. `\"42\"` is a string — the characters 4 and 2. The code below tracks checked-out books but has a bug, so it won't even compile. Fix `b` so the program prints `52`.",
     "hint": "Remove the quotes around 42 on the second line. A number should never have quotes around it.",
     "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ta := 10\n\tb := \"42\"\n\tfmt.Println(a + b)\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ta := 10\n\tb := 42\n\tfmt.Println(a + b)\n}",
     "expectedOutput": ["52"],
     "codeChecks": [
-      { "pattern": "b\\s*:=\\s*\"42\"", "required": false, "message": "Remove the quotes from 42. It should be a number: b := 42" }
+      { "pattern": "^[^/\\n]*\\bb\\s*(:=|=)\\s*\\\"42\\\"", "required": false, "message": "Remove the quotes from 42. It should be a number: b := 42" },
+      { "pattern": "^[^/\\n]*\\bPrint\\w*\\(\\s*a\\s*\\+\\s*b\\s*\\)", "required": true, "message": "Keep printing a + b — fix the value of b instead." }
     ],
     "successMessage": "Quotes mean text. No quotes means number. Never mix them — your library's checkout counts depend on getting this right."
   },
   {
     "title": "Type conversion — change types explicitly",
-    "instruction": "Go will not automatically mix types. Convert with `float64(myInt)` or `int(myFloat)`. Fix the code by converting `booksOut` to `float64` before adding it to `lateFee`.",
+    "instruction": "Go will not automatically mix types — an int plus a float64 doesn't compile. Convert with `float64(myInt)` or `int(myFloat)`. Fix the code by converting `booksOut` to `float64` before adding it to `lateFee`, so it prints `4.5`.",
     "hint": "Change the Println line to: fmt.Println(float64(booksOut) + lateFee)",
-    "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tbooksOut := 3\n\tlateFee  := 1.50\n\tfmt.Println(booksOut + lateFee)\n}",
+    "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tbooksOut := 3\n\tlateFee := 1.50\n\tfmt.Println(booksOut + lateFee)\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tbooksOut := 3\n\tlateFee := 1.50\n\tfmt.Println(float64(booksOut) + lateFee)\n}",
     "expectedOutput": ["4.5"],
     "codeChecks": [
-      { "pattern": "float64\\(booksOut\\)", "required": true, "message": "Convert booksOut to float64 before adding: float64(booksOut) + lateFee" }
+      { "pattern": "^[^/\\n]*\\bfloat64\\(\\s*booksOut\\s*\\)", "required": true, "message": "Convert booksOut to float64 before adding: float64(booksOut) + lateFee" }
     ],
     "successMessage": "Go never converts types silently. You are always in control of when and how a conversion happens."
   },
   {
     "title": "Use six types in one program",
-    "instruction": "Create six variables using six different types: `sectionName` (string), `totalShelves` (int), `members` (int64), `lateFeeRate` (float64), `isOpen` (bool), `sectionCode` (byte = 'F'). Print all six.",
-    "hint": "sectionName := \"Fiction\", totalShelves := 15, var members int64 = 2500, lateFeeRate := 0.50, isOpen := true, var sectionCode byte = 'F'",
+    "instruction": "Create six variables using six different types: `sectionName` (string), `totalShelves` (int), `members` (int64), `lateFeeRate` (float64, with a decimal point), `isOpen` (bool) and `sectionCode` (byte set to `'F'`). `:=` can't infer int64 or byte, so write those two with `var` and the type name. Print all six.",
+    "hint": "sectionName := \"Fiction\", totalShelves := 15, var members int64 = 2500, lateFeeRate := 0.50, isOpen := true, var sectionCode byte = 'F' — then a fmt.Println for each.",
     "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\t// Build your variables here\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tsectionName := \"Fiction\"\n\ttotalShelves := 15\n\tvar members int64 = 2500\n\tlateFeeRate := 0.50\n\tisOpen := true\n\tvar sectionCode byte = 'F'\n\tfmt.Println(sectionName)\n\tfmt.Println(totalShelves)\n\tfmt.Println(members)\n\tfmt.Println(lateFeeRate)\n\tfmt.Println(isOpen)\n\tfmt.Println(sectionCode)\n}",
     "expectedOutput": [],
     "codeChecks": [
-      { "pattern": "sectionName\\s*:=\\s*\"[^\"]+\"", "required": true, "message": "Create sectionName as a string" },
-      { "pattern": "totalShelves\\s*:=\\s*\\d+", "required": true, "message": "Create totalShelves as an int" },
-      { "pattern": "int64", "required": true, "message": "Create members as int64 using the var keyword" },
-      { "pattern": "lateFeeRate\\s*:=\\s*\\d+\\.\\d+", "required": true, "message": "Create lateFeeRate as a float64 with a decimal value" },
-      { "pattern": "isOpen\\s*:=\\s*(true|false)", "required": true, "message": "Create isOpen as a bool" },
-      { "pattern": "byte\\s*=\\s*'[A-Z]'", "required": true, "message": "Create sectionCode as a byte set to a letter like 'F'" },
-      { "pattern": "Println\\(sectionName\\)", "required": true, "message": "Print sectionName" },
-      { "pattern": "Println\\(totalShelves\\)", "required": true, "message": "Print totalShelves" },
-      { "pattern": "Println\\(members\\)", "required": true, "message": "Print members" },
-      { "pattern": "Println\\(lateFeeRate\\)", "required": true, "message": "Print lateFeeRate" },
-      { "pattern": "Println\\(isOpen\\)", "required": true, "message": "Print isOpen" },
-      { "pattern": "Println\\(sectionCode\\)", "required": true, "message": "Print sectionCode" }
+      { "pattern": "^[^/\\n]*(\\bsectionName\\s*:=|\\bvar\\s+sectionName(\\s+string)?\\s*=)\\s*\\\"", "required": true, "message": "Create sectionName as a string, e.g. sectionName := \"Fiction\"" },
+      { "pattern": "^[^/\\n]*(\\btotalShelves\\s*:=|\\bvar\\s+totalShelves(\\s+int)?\\s*=)\\s*\\d+\\b(?!\\.)", "required": true, "message": "Create totalShelves as an int, e.g. totalShelves := 15" },
+      { "pattern": "^[^/\\n]*(\\bvar\\s+members\\s+int64\\b|\\bmembers\\s*:=\\s*int64\\()", "required": true, "message": "Create members as an int64: var members int64 = 2500" },
+      { "pattern": "^[^/\\n]*(\\blateFeeRate\\s*:=|\\bvar\\s+lateFeeRate(\\s+float64)?\\s*=)\\s*\\d*\\.\\d+", "required": true, "message": "Create lateFeeRate as a float64 with a decimal value, e.g. lateFeeRate := 0.50" },
+      { "pattern": "^[^/\\n]*(\\bisOpen\\s*:=|\\bvar\\s+isOpen(\\s+bool)?\\s*=)\\s*(true|false)\\b", "required": true, "message": "Create isOpen as a bool, e.g. isOpen := true" },
+      { "pattern": "^[^/\\n]*(\\bvar\\s+sectionCode\\s+byte\\s*=\\s*'F'|\\bsectionCode\\s*:=\\s*byte\\(\\s*'F'\\s*\\))", "required": true, "message": "Create sectionCode as a byte set to 'F': var sectionCode byte = 'F'" },
+      { "pattern": "^[^/\\n]*\\bPrint\\w*\\(.*\\bsectionName\\b", "required": true, "message": "Print sectionName" },
+      { "pattern": "^[^/\\n]*\\bPrint\\w*\\(.*\\btotalShelves\\b", "required": true, "message": "Print totalShelves" },
+      { "pattern": "^[^/\\n]*\\bPrint\\w*\\(.*\\bmembers\\b", "required": true, "message": "Print members" },
+      { "pattern": "^[^/\\n]*\\bPrint\\w*\\(.*\\blateFeeRate\\b", "required": true, "message": "Print lateFeeRate" },
+      { "pattern": "^[^/\\n]*\\bPrint\\w*\\(.*\\bisOpen\\b", "required": true, "message": "Print isOpen" },
+      { "pattern": "^[^/\\n]*\\bPrint\\w*\\(.*\\bsectionCode\\b", "required": true, "message": "Print sectionCode" }
     ],
-    "successMessage": "Six types, one program. You now know every basic data type in Go — and how to track a whole library with them."
+    "successMessage": "Six types, one program. Notice sectionCode printed as 70 — a byte is a number underneath. These are the core types you'll use to track a whole library."
   }
 ]

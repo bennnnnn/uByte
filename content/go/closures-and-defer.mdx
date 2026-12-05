@@ -1,0 +1,18 @@
+---
+title: "Closures and Defer"
+description: "Anonymous functions, closures that remember state, defer for reliable cleanup, and a first look at panic and recover."
+order: 12
+difficulty: "intermediate"
+estimatedMinutes: 26
+concepts: ["functions as values", "anonymous functions", "closures", "per-iteration loop variables", "defer", "LIFO defer order", "panic", "recover"]
+---
+
+## Functions that remember
+
+In the Functions chapter you learned to name a piece of code and call it. Now you will see that functions are even more flexible than that.
+
+A function can be written on the spot, without a name. It can reach out and use the variables around it, and keep using them long after the code that created it has finished. That is a **closure**, and it is how Go code keeps small pieces of private state, like a ticket counter at the library desk.
+
+Then comes `defer`: a way to say "do this when the function is done", no matter how it finishes. It is the standard way to make sure cleanup always happens, like closing the ledger at the end of the day.
+
+Finally, you will take a first look at `panic` and `recover`, Go's emergency stop and the way to catch it.

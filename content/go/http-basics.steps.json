@@ -1,253 +1,141 @@
 [
   {
     "title": "Your first library endpoint",
-    "instruction": "An HTTP handler is just a function that takes a request and writes a response. Run this — it creates a handler that responds with \"Welcome to the Library API!\".",
-    "starter": "package main\n\nimport (\n\t\"fmt\"\n\t\"net/http\"\n\t\"net/http/httptest\"\n)\n\nfunc welcomeHandler(w http.ResponseWriter, r *http.Request) {\n\tfmt.Fprintln(w, \"Welcome to the Library API!\")\n}\n\nfunc main() {\n\treq := httptest.NewRequest(\"GET\", \"/\", nil)\n\tw := httptest.NewRecorder()\n\twelcomeHandler(w, req)\n\tfmt.Print(w.Body.String())\n}",
+    "instruction": "An HTTP handler is a function with the signature `func(w http.ResponseWriter, r *http.Request)`: it reads the request `r` and writes the response to `w`.\nThe playground has no network, so instead of starting a server we call the handler directly with `net/http/httptest`: `NewRequest` builds a fake request and `NewRecorder` captures the response. Run it.",
+    "starter": "package main\n\nimport (\n\t\"fmt\"\n\t\"net/http\"\n\t\"net/http/httptest\"\n)\n\nfunc welcomeHandler(w http.ResponseWriter, r *http.Request) {\n\tfmt.Fprintln(w, \"Welcome to the Library API!\")\n}\n\nfunc main() {\n\treq := httptest.NewRequest(\"GET\", \"/\", nil) // a fake incoming request\n\trec := httptest.NewRecorder()               // records what the handler writes\n\twelcomeHandler(rec, req)\n\tfmt.Println(\"Status:\", rec.Code)\n\tfmt.Print(\"Body: \", rec.Body.String())\n}",
+    "solution": "package main\n\nimport (\n\t\"fmt\"\n\t\"net/http\"\n\t\"net/http/httptest\"\n)\n\nfunc welcomeHandler(w http.ResponseWriter, r *http.Request) {\n\tfmt.Fprintln(w, \"Welcome to the Library API!\")\n}\n\nfunc main() {\n\treq := httptest.NewRequest(\"GET\", \"/\", nil) // a fake incoming request\n\trec := httptest.NewRecorder()               // records what the handler writes\n\twelcomeHandler(rec, req)\n\tfmt.Println(\"Status:\", rec.Code)\n\tfmt.Print(\"Body: \", rec.Body.String())\n}",
     "expectedOutput": [
-      "Welcome to the Library API!"
+      "Status: 200",
+      "Body: Welcome to the Library API!"
     ],
-    "successMessage": "That's a working HTTP handler for your library. In production you'd register it with http.HandleFunc and serve it with http.ListenAndServe.",
-    "carryForward": true
+    "successMessage": "A working handler. A status of 200 (OK) is sent automatically when you write a body without choosing a status. On a real server, the very same function would be registered on a mux and served with http.ListenAndServe."
   },
   {
-    "title": "Writing a search response",
-    "instruction": "Add a `searchHandler` that sets `Content-Type` to `text/plain` and responds with \"Searching for: [query]\" where the query comes from the URL parameter `q`. Call it with q=\"Go programming\".",
-    "hint": "query := r.URL.Query().Get(\"q\")  fmt.Fprintf(w, \"Searching for: %s\", query)",
-    "starter": "package main\n\nimport (\n\t\"fmt\"\n\t\"net/http\"\n\t\"net/http/httptest\"\n)\n\nfunc searchHandler(w http.ResponseWriter, r *http.Request) {\n\tw.Header().Set(\"Content-Type\", \"text/plain\")\n\t// TODO: get \"q\" from query params and respond with \"Searching for: [query]\"\n}\n\nfunc main() {\n\treq := httptest.NewRequest(\"GET\", \"/search?q=Go+programming\", nil)\n\tw := httptest.NewRecorder()\n\tsearchHandler(w, req)\n\tfmt.Print(w.Body.String())\n}",
+    "title": "Read a query parameter",
+    "instruction": "Query parameters come after `?` in a URL, like `/search?q=Go+programming`. Read one with `r.URL.Query().Get(\"q\")` (the `+` is decoded to a space for you).\nComplete `searchHandler` so it writes `Searching for:` followed by the query to `w`, e.g. with `fmt.Fprintln(w, \"Searching for:\", query)`.",
+    "hint": "query := r.URL.Query().Get(\"q\") then fmt.Fprintln(w, \"Searching for:\", query)",
+    "starter": "package main\n\nimport (\n\t\"fmt\"\n\t\"net/http\"\n\t\"net/http/httptest\"\n)\n\nfunc searchHandler(w http.ResponseWriter, r *http.Request) {\n\t// TODO: read the \"q\" query parameter and respond with \"Searching for: \" followed by it\n}\n\nfunc main() {\n\treq := httptest.NewRequest(\"GET\", \"/search?q=Go+programming\", nil)\n\trec := httptest.NewRecorder()\n\tsearchHandler(rec, req)\n\tfmt.Print(rec.Body.String())\n}",
+    "solution": "package main\n\nimport (\n\t\"fmt\"\n\t\"net/http\"\n\t\"net/http/httptest\"\n)\n\nfunc searchHandler(w http.ResponseWriter, r *http.Request) {\n\tquery := r.URL.Query().Get(\"q\")\n\tfmt.Fprintln(w, \"Searching for:\", query)\n}\n\nfunc main() {\n\treq := httptest.NewRequest(\"GET\", \"/search?q=Go+programming\", nil)\n\trec := httptest.NewRecorder()\n\tsearchHandler(rec, req)\n\tfmt.Print(rec.Body.String())\n}",
     "expectedOutput": [
       "Searching for: Go programming"
     ],
     "codeChecks": [
-      {
-        "pattern": "r\\.URL\\.Query\\(\\)\\.Get\\(\"q\"\\)",
-        "required": true,
-        "message": "Get the query parameter: r.URL.Query().Get(\"q\")"
-      },
-      {
-        "pattern": "fmt\\.Fprintf\\(w|fmt\\.Fprintln\\(w",
-        "required": true,
-        "message": "Write the response to w using fmt.Fprintf or fmt.Fprintln."
-      },
-      {
-        "pattern": "TODO",
-        "required": false,
-        "message": "Replace the TODO comment with your code."
-      }
+      { "pattern": "^(?!\\s*//).*r\\.URL\\.Query\\(\\)\\.Get\\(\\s*\\\"q\\\"\\s*\\)", "required": true, "message": "Read the parameter with r.URL.Query().Get(\"q\")." }
     ],
-    "successMessage": "Query parameters are read with r.URL.Query().Get(\"q\"). This is how your library search endpoint works."
+    "successMessage": "`fmt.Fprintln(w, ...)` works like Println, but writes into the response instead of the terminal."
   },
   {
-    "title": "Status codes — book availability",
-    "instruction": "Use `w.WriteHeader(http.StatusNotFound)` for a 404 when a book is not found. The starter handles ISBN \"978-0141036144\" — add the 404 case for any other ISBN.",
-    "hint": "w.WriteHeader(http.StatusNotFound)  fmt.Fprintln(w, \"book not found\")",
-    "starter": "package main\n\nimport (\n\t\"fmt\"\n\t\"net/http\"\n\t\"net/http/httptest\"\n)\n\nfunc bookHandler(w http.ResponseWriter, r *http.Request) {\n\tisbn := r.URL.Query().Get(\"isbn\")\n\tif isbn == \"978-0141036144\" {\n\t\tw.WriteHeader(http.StatusOK)\n\t\tfmt.Fprintln(w, \"Found book: 1984 by George Orwell\")\n\t} else {\n\t\t// TODO: write 404 status and \"book not found\"\n\t}\n}\n\nfunc main() {\n\tfor _, isbn := range []string{\"978-0141036144\", \"978-0061120084\"} {\n\t\treq := httptest.NewRequest(\"GET\", \"/?isbn=\"+isbn, nil)\n\t\tw := httptest.NewRecorder()\n\t\tbookHandler(w, req)\n\t\tfmt.Printf(\"Status: %d | Body: %s\", w.Code, w.Body.String())\n\t}\n}",
+    "title": "Status codes: book not found",
+    "instruction": "Every response has a status code: 200 OK, 404 Not Found, 201 Created and so on. Set one with `w.WriteHeader(http.StatusNotFound)` **before** writing the body.\nReplace the TODO so an unknown ISBN gets status 404 and the body `book not found`.",
+    "hint": "w.WriteHeader(http.StatusNotFound) then fmt.Fprintln(w, \"book not found\")",
+    "starter": "package main\n\nimport (\n\t\"fmt\"\n\t\"net/http\"\n\t\"net/http/httptest\"\n)\n\nfunc bookHandler(w http.ResponseWriter, r *http.Request) {\n\tisbn := r.URL.Query().Get(\"isbn\")\n\tif isbn == \"978-0451524935\" {\n\t\tfmt.Fprintln(w, \"Found book: 1984 by George Orwell\")\n\t\treturn\n\t}\n\t// TODO: respond with status 404 and the body \"book not found\"\n}\n\nfunc main() {\n\tfor _, isbn := range []string{\"978-0451524935\", \"978-0061120084\"} {\n\t\treq := httptest.NewRequest(\"GET\", \"/book?isbn=\"+isbn, nil)\n\t\trec := httptest.NewRecorder()\n\t\tbookHandler(rec, req)\n\t\tfmt.Printf(\"Status: %d | Body: %s\", rec.Code, rec.Body.String())\n\t}\n}",
+    "solution": "package main\n\nimport (\n\t\"fmt\"\n\t\"net/http\"\n\t\"net/http/httptest\"\n)\n\nfunc bookHandler(w http.ResponseWriter, r *http.Request) {\n\tisbn := r.URL.Query().Get(\"isbn\")\n\tif isbn == \"978-0451524935\" {\n\t\tfmt.Fprintln(w, \"Found book: 1984 by George Orwell\")\n\t\treturn\n\t}\n\tw.WriteHeader(http.StatusNotFound)\n\tfmt.Fprintln(w, \"book not found\")\n}\n\nfunc main() {\n\tfor _, isbn := range []string{\"978-0451524935\", \"978-0061120084\"} {\n\t\treq := httptest.NewRequest(\"GET\", \"/book?isbn=\"+isbn, nil)\n\t\trec := httptest.NewRecorder()\n\t\tbookHandler(rec, req)\n\t\tfmt.Printf(\"Status: %d | Body: %s\", rec.Code, rec.Body.String())\n\t}\n}",
     "expectedOutput": [
       "Status: 200 | Body: Found book: 1984 by George Orwell",
       "Status: 404 | Body: book not found"
     ],
-    "codeChecks": [
-      {
-        "pattern": "w\\.WriteHeader\\(http\\.StatusNotFound\\)",
-        "required": true,
-        "message": "Write the 404 status: w.WriteHeader(http.StatusNotFound)"
-      },
-      {
-        "pattern": "book not found",
-        "required": true,
-        "message": "Write \"book not found\" in the body."
-      },
-      {
-        "pattern": "TODO",
-        "required": false,
-        "message": "Replace the TODO comment with your code."
-      }
-    ],
-    "successMessage": "200 for available books, 404 for missing ones. Always use http.StatusXxx constants — they are self-documenting."
+    "successMessage": "Use the named constants like `http.StatusNotFound`; they read better than bare numbers. The shortcut `http.Error(w, \"book not found\", http.StatusNotFound)` does both lines in one call."
   },
   {
-    "title": "Responding with JSON — book catalog",
-    "instruction": "Add a second book to the catalog map (ISBN \"978-0061120084\"), then handle it in `bookHandler` and return JSON with `json.NewEncoder(w).Encode(book)`.",
-    "hint": "\"978-0061120084\": Book{ISBN: \"978-0061120084\", Title: \"To Kill a Mockingbird\", Author: \"Harper Lee\", Available: true}",
-    "starter": "package main\n\nimport (\n\t\"encoding/json\"\n\t\"fmt\"\n\t\"net/http\"\n\t\"net/http/httptest\"\n)\n\ntype Book struct {\n\tISBN      string `json:\"isbn\"`\n\tTitle     string `json:\"title\"`\n\tAuthor    string `json:\"author\"`\n\tAvailable bool   `json:\"available\"`\n}\n\nvar catalog = map[string]Book{\n\t\"978-0141036144\": {ISBN: \"978-0141036144\", Title: \"1984\", Author: \"George Orwell\", Available: true},\n\t// TODO: add book with isbn \"978-0061120084\"\n}\n\nfunc bookHandler(w http.ResponseWriter, r *http.Request) {\n\tisbn := r.URL.Query().Get(\"isbn\")\n\tbook, ok := catalog[isbn]\n\tif !ok {\n\t\tw.WriteHeader(http.StatusNotFound)\n\t\tfmt.Fprintln(w, `{\"error\":\"book not found\"}`)\n\t\treturn\n\t}\n\tw.Header().Set(\"Content-Type\", \"application/json\")\n\tjson.NewEncoder(w).Encode(book)\n}\n\nfunc main() {\n\tfor _, isbn := range []string{\"978-0141036144\", \"978-0061120084\", \"978-9999999999\"} {\n\t\treq := httptest.NewRequest(\"GET\", \"/?isbn=\"+isbn, nil)\n\t\tw := httptest.NewRecorder()\n\t\tbookHandler(w, req)\n\t\tfmt.Printf(\"[%d] %s\", w.Code, w.Body.String())\n\t}\n}",
+    "title": "Route by method with ServeMux",
+    "instruction": "A `ServeMux` routes requests to handlers. Since Go 1.22 a pattern can include the HTTP method: `\"GET /books\"` only matches GET requests to `/books`.\nRegister `\"POST /books\"` with a handler that sets status `http.StatusCreated` (201) and writes `Adding a new book...`. The small `send` helper fakes a request and prints `METHOD PATH -> STATUS BODY`.",
+    "hint": "mux.HandleFunc(\"POST /books\", func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(http.StatusCreated); fmt.Fprintln(w, \"Adding a new book...\") })",
+    "starter": "package main\n\nimport (\n\t\"fmt\"\n\t\"net/http\"\n\t\"net/http/httptest\"\n\t\"strings\"\n)\n\n// send fakes one request to h and prints the response on one line.\nfunc send(h http.Handler, method, target, body string) {\n\treq := httptest.NewRequest(method, target, strings.NewReader(body))\n\trec := httptest.NewRecorder()\n\th.ServeHTTP(rec, req)\n\tfmt.Printf(\"%s %s -> %d %s\\n\", method, target, rec.Code, strings.TrimSpace(rec.Body.String()))\n}\n\nfunc main() {\n\tmux := http.NewServeMux()\n\tmux.HandleFunc(\"GET /books\", func(w http.ResponseWriter, r *http.Request) {\n\t\tfmt.Fprintln(w, \"Listing all books...\")\n\t})\n\t// TODO: register \"POST /books\": respond with status 201 (http.StatusCreated)\n\t// and the body \"Adding a new book...\"\n\n\tsend(mux, \"GET\", \"/books\", \"\")\n\tsend(mux, \"POST\", \"/books\", \"\")\n\tsend(mux, \"DELETE\", \"/books\", \"\")\n}",
+    "solution": "package main\n\nimport (\n\t\"fmt\"\n\t\"net/http\"\n\t\"net/http/httptest\"\n\t\"strings\"\n)\n\n// send fakes one request to h and prints the response on one line.\nfunc send(h http.Handler, method, target, body string) {\n\treq := httptest.NewRequest(method, target, strings.NewReader(body))\n\trec := httptest.NewRecorder()\n\th.ServeHTTP(rec, req)\n\tfmt.Printf(\"%s %s -> %d %s\\n\", method, target, rec.Code, strings.TrimSpace(rec.Body.String()))\n}\n\nfunc main() {\n\tmux := http.NewServeMux()\n\tmux.HandleFunc(\"GET /books\", func(w http.ResponseWriter, r *http.Request) {\n\t\tfmt.Fprintln(w, \"Listing all books...\")\n\t})\n\tmux.HandleFunc(\"POST /books\", func(w http.ResponseWriter, r *http.Request) {\n\t\tw.WriteHeader(http.StatusCreated)\n\t\tfmt.Fprintln(w, \"Adding a new book...\")\n\t})\n\n\tsend(mux, \"GET\", \"/books\", \"\")\n\tsend(mux, \"POST\", \"/books\", \"\")\n\tsend(mux, \"DELETE\", \"/books\", \"\")\n}",
     "expectedOutput": [
-      "[200] {\"isbn\":\"978-0141036144\",\"title\":\"1984\",\"author\":\"George Orwell\",\"available\":true}",
-      "[200] {\"isbn\":\"978-0061120084\",",
-      "[404] {\"error\":\"book not found\"}"
+      "GET /books -> 200 Listing all books...",
+      "POST /books -> 201 Adding a new book...",
+      "DELETE /books -> 405"
     ],
     "codeChecks": [
-      {
-        "pattern": "\"978-0061120084\":\\s*Book\\{",
-        "required": true,
-        "message": "Add a second book with key \"978-0061120084\" to the catalog map."
-      },
-      {
-        "pattern": "TODO",
-        "required": false,
-        "message": "Replace the TODO comment with your book entry."
-      }
+      { "pattern": "^(?!\\s*//).*HandleFunc\\(\\s*\\\"POST\\s+/books\\\"", "required": true, "message": "Register the route with mux.HandleFunc(\"POST /books\", ...)." }
     ],
-    "successMessage": "JSON responses and 404 handling — this is a real library API pattern. json.NewEncoder(w).Encode writes directly to the response."
+    "successMessage": "No `switch r.Method` needed: the mux picks the handler by method and path, and answers 405 Method Not Allowed on its own for DELETE."
   },
   {
-    "title": "Multiple routes — library endpoints",
-    "instruction": "Register multiple routes with `http.HandleFunc` or a `http.ServeMux`. Add a `/members` route that responds with \"List of library members\".",
-    "hint": "mux.HandleFunc(\"/members\", func(w http.ResponseWriter, r *http.Request) { fmt.Fprintln(w, \"List of library members\") })",
-    "starter": "package main\n\nimport (\n\t\"fmt\"\n\t\"net/http\"\n\t\"net/http/httptest\"\n)\n\nfunc main() {\n\tmux := http.NewServeMux()\n\tmux.HandleFunc(\"/\", func(w http.ResponseWriter, r *http.Request) {\n\t\tfmt.Fprintln(w, \"Welcome to the Library API\")\n\t})\n\tmux.HandleFunc(\"/health\", func(w http.ResponseWriter, r *http.Request) {\n\t\tfmt.Fprintln(w, `{\"status\":\"ok\"}`)\n\t})\n\t// TODO: add /members route that responds with \"List of library members\"\n\n\tfor _, path := range []string{\"/\", \"/health\", \"/members\"} {\n\t\treq := httptest.NewRequest(\"GET\", path, nil)\n\t\tw := httptest.NewRecorder()\n\t\tmux.ServeHTTP(w, req)\n\t\tfmt.Printf(\"%s → %s\", path, w.Body.String())\n\t}\n}",
+    "title": "Path wildcards: /books/{id}",
+    "instruction": "Patterns can capture parts of the path: `\"GET /books/{id}\"` matches `/books/1`, `/books/2` and so on, and `r.PathValue(\"id\")` returns the matched part.\nComplete `getBook`: read the id with `r.PathValue(\"id\")` and look it up in `titles`. If it is missing, call `http.Error(w, \"book not found\", http.StatusNotFound)`; otherwise write `Book <id>: <title>`, e.g. `Book 2: Dune`.",
+    "hint": "id := r.PathValue(\"id\"); title, ok := titles[id]; if !ok { http.Error(w, \"book not found\", http.StatusNotFound); return }; fmt.Fprintf(w, \"Book %s: %s\\n\", id, title)",
+    "starter": "package main\n\nimport (\n\t\"fmt\"\n\t\"net/http\"\n\t\"net/http/httptest\"\n\t\"strings\"\n)\n\n// send fakes one request to h and prints the response on one line.\nfunc send(h http.Handler, method, target, body string) {\n\treq := httptest.NewRequest(method, target, strings.NewReader(body))\n\trec := httptest.NewRecorder()\n\th.ServeHTTP(rec, req)\n\tfmt.Printf(\"%s %s -> %d %s\\n\", method, target, rec.Code, strings.TrimSpace(rec.Body.String()))\n}\n\nvar titles = map[string]string{\n\t\"1\": \"1984\",\n\t\"2\": \"Dune\",\n}\n\nfunc getBook(w http.ResponseWriter, r *http.Request) {\n\t// TODO: read the {id} wildcard with r.PathValue(\"id\") and look it up in titles.\n\t// Missing: http.Error(w, \"book not found\", http.StatusNotFound)\n\t// Found:   respond with \"Book <id>: <title>\"\n}\n\nfunc main() {\n\tmux := http.NewServeMux()\n\tmux.HandleFunc(\"GET /books/{id}\", getBook)\n\n\tsend(mux, \"GET\", \"/books/1\", \"\")\n\tsend(mux, \"GET\", \"/books/2\", \"\")\n\tsend(mux, \"GET\", \"/books/99\", \"\")\n}",
+    "solution": "package main\n\nimport (\n\t\"fmt\"\n\t\"net/http\"\n\t\"net/http/httptest\"\n\t\"strings\"\n)\n\n// send fakes one request to h and prints the response on one line.\nfunc send(h http.Handler, method, target, body string) {\n\treq := httptest.NewRequest(method, target, strings.NewReader(body))\n\trec := httptest.NewRecorder()\n\th.ServeHTTP(rec, req)\n\tfmt.Printf(\"%s %s -> %d %s\\n\", method, target, rec.Code, strings.TrimSpace(rec.Body.String()))\n}\n\nvar titles = map[string]string{\n\t\"1\": \"1984\",\n\t\"2\": \"Dune\",\n}\n\nfunc getBook(w http.ResponseWriter, r *http.Request) {\n\tid := r.PathValue(\"id\")\n\ttitle, ok := titles[id]\n\tif !ok {\n\t\thttp.Error(w, \"book not found\", http.StatusNotFound)\n\t\treturn\n\t}\n\tfmt.Fprintf(w, \"Book %s: %s\\n\", id, title)\n}\n\nfunc main() {\n\tmux := http.NewServeMux()\n\tmux.HandleFunc(\"GET /books/{id}\", getBook)\n\n\tsend(mux, \"GET\", \"/books/1\", \"\")\n\tsend(mux, \"GET\", \"/books/2\", \"\")\n\tsend(mux, \"GET\", \"/books/99\", \"\")\n}",
     "expectedOutput": [
-      "/ → Welcome to the Library API",
-      "/health → {\"status\":\"ok\"}",
-      "/members → List of library members"
+      "GET /books/1 -> 200 Book 1: 1984",
+      "GET /books/2 -> 200 Book 2: Dune",
+      "GET /books/99 -> 404 book not found"
     ],
     "codeChecks": [
-      {
-        "pattern": "mux\\.HandleFunc\\(\"/members\"",
-        "required": true,
-        "message": "Register a /members route: mux.HandleFunc(\"/members\", ...)"
-      },
-      {
-        "pattern": "List of library members",
-        "required": true,
-        "message": "The /members handler should respond with \"List of library members\"."
-      },
-      {
-        "pattern": "TODO",
-        "required": false,
-        "message": "Replace the TODO comment with your route."
-      }
+      { "pattern": "^(?!\\s*//).*r\\.PathValue\\(\\s*\\\"id\\\"\\s*\\)", "required": true, "message": "Read the wildcard with r.PathValue(\"id\")." }
     ],
-    "successMessage": "Three routes, three handlers. http.NewServeMux() is Go's built-in router — for simple library APIs it is all you need."
+    "successMessage": "One pattern, every book. Before Go 1.22 you needed a third-party router (or manual string slicing) for this."
   },
   {
-    "title": "Method checking — GET vs POST for books",
-    "instruction": "REST APIs use different HTTP methods. Check `r.Method` with a switch — add `case http.MethodPost` that responds with \"Adding a new book...\" and status 201.",
-    "hint": "case http.MethodPost:  w.WriteHeader(http.StatusCreated)  fmt.Fprintln(w, \"Adding a new book...\")",
-    "starter": "package main\n\nimport (\n\t\"fmt\"\n\t\"net/http\"\n\t\"net/http/httptest\"\n)\n\nfunc booksHandler(w http.ResponseWriter, r *http.Request) {\n\tswitch r.Method {\n\tcase http.MethodGet:\n\t\tfmt.Fprintln(w, \"Listing all books...\")\n\t// TODO: add case http.MethodPost → 201 + \"Adding a new book...\"\n\tdefault:\n\t\tw.WriteHeader(http.StatusMethodNotAllowed)\n\t\tfmt.Fprintln(w, \"Method not allowed\")\n\t}\n}\n\nfunc main() {\n\tfor _, method := range []string{\"GET\", \"POST\", \"DELETE\"} {\n\t\treq := httptest.NewRequest(method, \"/books\", nil)\n\t\tw := httptest.NewRecorder()\n\t\tbooksHandler(w, req)\n\t\tfmt.Printf(\"%s [%d]: %s\", method, w.Code, w.Body.String())\n\t}\n}",
+    "title": "Respond with JSON",
+    "instruction": "APIs answer in JSON. Tell the client with the header `Content-Type: application/json`, then encode straight into the response: `json.NewEncoder(w).Encode(book)`.\nReplace the TODO and the `fmt.Fprintln(w, book.Title)` line so a found book is sent as JSON. `send` now also prints the Content-Type in brackets.",
+    "hint": "w.Header().Set(\"Content-Type\", \"application/json\") then json.NewEncoder(w).Encode(book)",
+    "starter": "package main\n\nimport (\n\t\"encoding/json\"\n\t\"fmt\"\n\t\"net/http\"\n\t\"net/http/httptest\"\n\t\"strings\"\n)\n\n// send fakes one request to h and prints the status, Content-Type and body on one line.\nfunc send(h http.Handler, method, target, body string) {\n\treq := httptest.NewRequest(method, target, strings.NewReader(body))\n\trec := httptest.NewRecorder()\n\th.ServeHTTP(rec, req)\n\tfmt.Printf(\"%s %s -> %d [%s] %s\\n\", method, target, rec.Code,\n\t\trec.Header().Get(\"Content-Type\"), strings.TrimSpace(rec.Body.String()))\n}\n\ntype Book struct {\n\tID     string `json:\"id\"`\n\tTitle  string `json:\"title\"`\n\tAuthor string `json:\"author\"`\n}\n\nvar catalog = map[string]Book{\n\t\"1\": {ID: \"1\", Title: \"1984\", Author: \"George Orwell\"},\n\t\"2\": {ID: \"2\", Title: \"Dune\", Author: \"Frank Herbert\"},\n}\n\nfunc getBook(w http.ResponseWriter, r *http.Request) {\n\tbook, ok := catalog[r.PathValue(\"id\")]\n\tif !ok {\n\t\tw.Header().Set(\"Content-Type\", \"application/json\")\n\t\tw.WriteHeader(http.StatusNotFound)\n\t\tfmt.Fprintln(w, `{\"error\":\"book not found\"}`)\n\t\treturn\n\t}\n\t// TODO: set the Content-Type header to \"application/json\",\n\t// then write book as JSON with json.NewEncoder(w).Encode(book)\n\tfmt.Fprintln(w, book.Title)\n}\n\nfunc main() {\n\tmux := http.NewServeMux()\n\tmux.HandleFunc(\"GET /books/{id}\", getBook)\n\n\tsend(mux, \"GET\", \"/books/2\", \"\")\n\tsend(mux, \"GET\", \"/books/99\", \"\")\n}",
+    "solution": "package main\n\nimport (\n\t\"encoding/json\"\n\t\"fmt\"\n\t\"net/http\"\n\t\"net/http/httptest\"\n\t\"strings\"\n)\n\n// send fakes one request to h and prints the status, Content-Type and body on one line.\nfunc send(h http.Handler, method, target, body string) {\n\treq := httptest.NewRequest(method, target, strings.NewReader(body))\n\trec := httptest.NewRecorder()\n\th.ServeHTTP(rec, req)\n\tfmt.Printf(\"%s %s -> %d [%s] %s\\n\", method, target, rec.Code,\n\t\trec.Header().Get(\"Content-Type\"), strings.TrimSpace(rec.Body.String()))\n}\n\ntype Book struct {\n\tID     string `json:\"id\"`\n\tTitle  string `json:\"title\"`\n\tAuthor string `json:\"author\"`\n}\n\nvar catalog = map[string]Book{\n\t\"1\": {ID: \"1\", Title: \"1984\", Author: \"George Orwell\"},\n\t\"2\": {ID: \"2\", Title: \"Dune\", Author: \"Frank Herbert\"},\n}\n\nfunc getBook(w http.ResponseWriter, r *http.Request) {\n\tbook, ok := catalog[r.PathValue(\"id\")]\n\tif !ok {\n\t\tw.Header().Set(\"Content-Type\", \"application/json\")\n\t\tw.WriteHeader(http.StatusNotFound)\n\t\tfmt.Fprintln(w, `{\"error\":\"book not found\"}`)\n\t\treturn\n\t}\n\tw.Header().Set(\"Content-Type\", \"application/json\")\n\tjson.NewEncoder(w).Encode(book)\n}\n\nfunc main() {\n\tmux := http.NewServeMux()\n\tmux.HandleFunc(\"GET /books/{id}\", getBook)\n\n\tsend(mux, \"GET\", \"/books/2\", \"\")\n\tsend(mux, \"GET\", \"/books/99\", \"\")\n}",
     "expectedOutput": [
-      "GET [200]: Listing all books...",
-      "POST [201]: Adding a new book...",
-      "DELETE [405]: Method not allowed"
+      "GET /books/2 -> 200 [application/json] {\"id\":\"2\",\"title\":\"Dune\",\"author\":\"Frank Herbert\"}",
+      "GET /books/99 -> 404 [application/json] {\"error\":\"book not found\"}"
     ],
     "codeChecks": [
-      {
-        "pattern": "case\\s+http\\.MethodPost:",
-        "required": true,
-        "message": "Add case http.MethodPost: to the switch."
-      },
-      {
-        "pattern": "http\\.StatusCreated",
-        "required": true,
-        "message": "Use w.WriteHeader(http.StatusCreated) for 201."
-      },
-      {
-        "pattern": "Adding a new book",
-        "required": true,
-        "message": "Respond with \"Adding a new book...\" for POST."
-      },
-      {
-        "pattern": "TODO",
-        "required": false,
-        "message": "Replace the TODO comment with your POST case."
-      }
+      { "pattern": "^(?!\\s*//).*json\\.NewEncoder\\(\\s*w\\s*\\)\\.Encode\\(", "required": true, "message": "Write the book with json.NewEncoder(w).Encode(book)." }
     ],
-    "successMessage": "GET lists books, POST adds books, DELETE gets 405. Method checking keeps your library API semantically correct."
+    "successMessage": "Headers must be set before the body is written (or before WriteHeader). Once the first byte goes out, the headers are already sent."
   },
   {
-    "title": "Reading a request body — check out a book",
-    "instruction": "Decode a POST body with `json.NewDecoder(r.Body).Decode(&v)`. Always `defer r.Body.Close()`. Run this and change the member name from Alex to your own name.",
-    "hint": "Change the body JSON from Alex to your own name.",
-    "starter": "package main\n\nimport (\n\t\"encoding/json\"\n\t\"fmt\"\n\t\"net/http\"\n\t\"net/http/httptest\"\n\t\"strings\"\n)\n\ntype CheckoutRequest struct {\n\tMemberName string `json:\"member_name\"`\n\tBookTitle  string `json:\"book_title\"`\n}\n\nfunc checkoutHandler(w http.ResponseWriter, r *http.Request) {\n\tdefer r.Body.Close()\n\n\tvar req CheckoutRequest\n\tif err := json.NewDecoder(r.Body).Decode(&req); err != nil {\n\t\tw.WriteHeader(http.StatusBadRequest)\n\t\tfmt.Fprintln(w, `{\"error\":\"invalid request body\"}`)\n\t\treturn\n\t}\n\n\tw.WriteHeader(http.StatusOK)\n\tfmt.Fprintf(w, \"Checked out '%s' for %s\\n\", req.BookTitle, req.MemberName)\n}\n\nfunc main() {\n\tbody := `{\"member_name\":\"Alex\",\"book_title\":\"1984\"}`\n\treq := httptest.NewRequest(\"POST\", \"/checkout\", strings.NewReader(body))\n\treq.Header.Set(\"Content-Type\", \"application/json\")\n\tw := httptest.NewRecorder()\n\tcheckoutHandler(w, req)\n\tfmt.Printf(\"Status: %d\\n\", w.Code)\n\tfmt.Print(w.Body.String())\n}",
-    "expectedOutput": [],
-    "codeChecks": [
-      {
-        "pattern": "\"member_name\":\"Alex\"",
-        "required": false,
-        "message": "Change the member_name in the body JSON to your own name."
-      }
-    ],
-    "successMessage": "POST body decoded in two lines. json.NewDecoder(r.Body).Decode(&req) handles everything."
-  },
-  {
-    "title": "Middleware — logging library requests",
-    "instruction": "Middleware wraps a handler to run logic before and/or after it. Add a `timingMiddleware` that prints \"Response sent\" after calling the wrapped handler.",
-    "hint": "func timingMiddleware(next http.HandlerFunc) http.HandlerFunc { return func(w http.ResponseWriter, r *http.Request) { next(w, r); fmt.Println(\"Response sent\") } }",
-    "starter": "package main\n\nimport (\n\t\"fmt\"\n\t\"net/http\"\n\t\"net/http/httptest\"\n)\n\nfunc loggingMiddleware(next http.HandlerFunc) http.HandlerFunc {\n\treturn func(w http.ResponseWriter, r *http.Request) {\n\t\tfmt.Println(r.Method, r.URL.Path)\n\t\tnext(w, r)\n\t}\n}\n\n// TODO: define timingMiddleware that prints \"Response sent\" after next runs\n\nfunc booksHandler(w http.ResponseWriter, r *http.Request) {\n\tfmt.Fprintln(w, \"List of books\")\n}\n\nfunc main() {\n\t// TODO: wrap booksHandler with both middlewares\n\thandler := loggingMiddleware(booksHandler)\n\treq := httptest.NewRequest(\"GET\", \"/books\", nil)\n\tw := httptest.NewRecorder()\n\thandler(w, req)\n\tfmt.Print(w.Body.String())\n}",
+    "title": "Read a JSON request body",
+    "instruction": "A POST request carries data in its body. Decode it with `json.NewDecoder(r.Body).Decode(&b)`. (In a handler you don't need to close `r.Body`; the server does that for you.)\nIn `createBook`, decode the body into `b`. If decoding returns an error, **or** `b.ID` or `b.Title` is empty, respond with `writeJSON(w, http.StatusBadRequest, map[string]string{\"error\": \"invalid book\"})` and return.",
+    "hint": "if err := json.NewDecoder(r.Body).Decode(&b); err != nil || b.ID == \"\" || b.Title == \"\" { writeJSON(w, http.StatusBadRequest, map[string]string{\"error\": \"invalid book\"}); return }",
+    "starter": "package main\n\nimport (\n\t\"encoding/json\"\n\t\"fmt\"\n\t\"net/http\"\n\t\"net/http/httptest\"\n\t\"strings\"\n)\n\n// send fakes one request to h and prints the status, Content-Type and body on one line.\nfunc send(h http.Handler, method, target, body string) {\n\treq := httptest.NewRequest(method, target, strings.NewReader(body))\n\trec := httptest.NewRecorder()\n\th.ServeHTTP(rec, req)\n\tfmt.Printf(\"%s %s -> %d [%s] %s\\n\", method, target, rec.Code,\n\t\trec.Header().Get(\"Content-Type\"), strings.TrimSpace(rec.Body.String()))\n}\n\ntype Book struct {\n\tID     string `json:\"id\"`\n\tTitle  string `json:\"title\"`\n\tAuthor string `json:\"author\"`\n}\n\nvar catalog = map[string]Book{\n\t\"1\": {ID: \"1\", Title: \"1984\", Author: \"George Orwell\"},\n\t\"2\": {ID: \"2\", Title: \"Dune\", Author: \"Frank Herbert\"},\n}\n\n// writeJSON sends v as a JSON response with the given status code.\nfunc writeJSON(w http.ResponseWriter, status int, v any) {\n\tw.Header().Set(\"Content-Type\", \"application/json\")\n\tw.WriteHeader(status)\n\tjson.NewEncoder(w).Encode(v)\n}\n\nfunc getBook(w http.ResponseWriter, r *http.Request) {\n\tbook, ok := catalog[r.PathValue(\"id\")]\n\tif !ok {\n\t\twriteJSON(w, http.StatusNotFound, map[string]string{\"error\": \"book not found\"})\n\t\treturn\n\t}\n\twriteJSON(w, http.StatusOK, book)\n}\n\nfunc createBook(w http.ResponseWriter, r *http.Request) {\n\tvar b Book\n\t// TODO: decode the request body into b with json.NewDecoder(r.Body).Decode(&b).\n\t// If decoding fails, or b.ID or b.Title is empty, respond with\n\t// writeJSON(w, http.StatusBadRequest, map[string]string{\"error\": \"invalid book\"}) and return.\n\tcatalog[b.ID] = b\n\twriteJSON(w, http.StatusCreated, b)\n}\n\nfunc main() {\n\tmux := http.NewServeMux()\n\tmux.HandleFunc(\"GET /books/{id}\", getBook)\n\tmux.HandleFunc(\"POST /books\", createBook)\n\n\tsend(mux, \"POST\", \"/books\", `{\"id\":\"3\",\"title\":\"Emma\",\"author\":\"Jane Austen\"}`)\n\tsend(mux, \"POST\", \"/books\", `{\"id\":\"4\",\"title\":`)\n\tsend(mux, \"POST\", \"/books\", `{\"id\":\"5\"}`)\n\tsend(mux, \"GET\", \"/books/3\", \"\")\n}",
+    "solution": "package main\n\nimport (\n\t\"encoding/json\"\n\t\"fmt\"\n\t\"net/http\"\n\t\"net/http/httptest\"\n\t\"strings\"\n)\n\n// send fakes one request to h and prints the status, Content-Type and body on one line.\nfunc send(h http.Handler, method, target, body string) {\n\treq := httptest.NewRequest(method, target, strings.NewReader(body))\n\trec := httptest.NewRecorder()\n\th.ServeHTTP(rec, req)\n\tfmt.Printf(\"%s %s -> %d [%s] %s\\n\", method, target, rec.Code,\n\t\trec.Header().Get(\"Content-Type\"), strings.TrimSpace(rec.Body.String()))\n}\n\ntype Book struct {\n\tID     string `json:\"id\"`\n\tTitle  string `json:\"title\"`\n\tAuthor string `json:\"author\"`\n}\n\nvar catalog = map[string]Book{\n\t\"1\": {ID: \"1\", Title: \"1984\", Author: \"George Orwell\"},\n\t\"2\": {ID: \"2\", Title: \"Dune\", Author: \"Frank Herbert\"},\n}\n\n// writeJSON sends v as a JSON response with the given status code.\nfunc writeJSON(w http.ResponseWriter, status int, v any) {\n\tw.Header().Set(\"Content-Type\", \"application/json\")\n\tw.WriteHeader(status)\n\tjson.NewEncoder(w).Encode(v)\n}\n\nfunc getBook(w http.ResponseWriter, r *http.Request) {\n\tbook, ok := catalog[r.PathValue(\"id\")]\n\tif !ok {\n\t\twriteJSON(w, http.StatusNotFound, map[string]string{\"error\": \"book not found\"})\n\t\treturn\n\t}\n\twriteJSON(w, http.StatusOK, book)\n}\n\nfunc createBook(w http.ResponseWriter, r *http.Request) {\n\tvar b Book\n\tif err := json.NewDecoder(r.Body).Decode(&b); err != nil || b.ID == \"\" || b.Title == \"\" {\n\t\twriteJSON(w, http.StatusBadRequest, map[string]string{\"error\": \"invalid book\"})\n\t\treturn\n\t}\n\tcatalog[b.ID] = b\n\twriteJSON(w, http.StatusCreated, b)\n}\n\nfunc main() {\n\tmux := http.NewServeMux()\n\tmux.HandleFunc(\"GET /books/{id}\", getBook)\n\tmux.HandleFunc(\"POST /books\", createBook)\n\n\tsend(mux, \"POST\", \"/books\", `{\"id\":\"3\",\"title\":\"Emma\",\"author\":\"Jane Austen\"}`)\n\tsend(mux, \"POST\", \"/books\", `{\"id\":\"4\",\"title\":`)\n\tsend(mux, \"POST\", \"/books\", `{\"id\":\"5\"}`)\n\tsend(mux, \"GET\", \"/books/3\", \"\")\n}",
     "expectedOutput": [
-      "GET /books",
-      "Response sent",
-      "List of books"
+      "POST /books -> 201 [application/json] {\"id\":\"3\",\"title\":\"Emma\",\"author\":\"Jane Austen\"}",
+      "POST /books -> 400 [application/json] {\"error\":\"invalid book\"}",
+      "GET /books/3 -> 200 [application/json] {\"id\":\"3\",\"title\":\"Emma\",\"author\":\"Jane Austen\"}"
     ],
     "codeChecks": [
-      {
-        "pattern": "func\\s+timingMiddleware\\s*\\(",
-        "required": true,
-        "message": "Define a timingMiddleware function."
-      },
-      {
-        "pattern": "Response sent",
-        "required": true,
-        "message": "Print \"Response sent\" after calling next."
-      },
-      {
-        "pattern": "timingMiddleware\\(",
-        "required": true,
-        "message": "Wrap the handler with timingMiddleware."
-      },
-      {
-        "pattern": "TODO",
-        "required": false,
-        "message": "Replace the TODO comments with your middleware."
-      }
+      { "pattern": "^(?!\\s*//).*json\\.NewDecoder\\(\\s*r\\.Body\\s*\\)\\.Decode\\(", "required": true, "message": "Decode the body with json.NewDecoder(r.Body).Decode(&b)." }
     ],
-    "successMessage": "The middleware chain: logging → timing → handler → timing finishes. Middlewares are composable — stack as many as you need."
+    "successMessage": "Never trust input: broken JSON and missing fields both get a clear 400 instead of junk in your catalog."
+  },
+  {
+    "title": "Middleware: log every request",
+    "instruction": "Middleware is a function that takes a handler and returns a new handler that does something extra around it. `http.HandlerFunc(f)` turns an ordinary function into an `http.Handler`.\nWrite `func logRequests(next http.Handler) http.Handler` that returns a handler which prints `LOG:`, the method and the path (`fmt.Println(\"LOG:\", r.Method, r.URL.Path)`) and then calls `next.ServeHTTP(w, r)`. Then wrap the mux: `handler := logRequests(mux)`.",
+    "hint": "return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { fmt.Println(\"LOG:\", r.Method, r.URL.Path); next.ServeHTTP(w, r) })",
+    "starter": "package main\n\nimport (\n\t\"fmt\"\n\t\"net/http\"\n\t\"net/http/httptest\"\n\t\"strings\"\n)\n\n// send fakes one request to h and prints the response on one line.\nfunc send(h http.Handler, method, target, body string) {\n\treq := httptest.NewRequest(method, target, strings.NewReader(body))\n\trec := httptest.NewRecorder()\n\th.ServeHTTP(rec, req)\n\tfmt.Printf(\"%s %s -> %d %s\\n\", method, target, rec.Code, strings.TrimSpace(rec.Body.String()))\n}\n\n// TODO: func logRequests(next http.Handler) http.Handler\n// It returns http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { ... })\n// that prints \"LOG:\", r.Method and r.URL.Path, then calls next.ServeHTTP(w, r).\n\nfunc main() {\n\tmux := http.NewServeMux()\n\tmux.HandleFunc(\"GET /books\", func(w http.ResponseWriter, r *http.Request) {\n\t\tfmt.Fprintln(w, \"Listing all books...\")\n\t})\n\n\tvar handler http.Handler = mux // TODO: wrap mux with logRequests\n\n\tsend(handler, \"GET\", \"/books\", \"\")\n\tsend(handler, \"GET\", \"/members\", \"\")\n}",
+    "solution": "package main\n\nimport (\n\t\"fmt\"\n\t\"net/http\"\n\t\"net/http/httptest\"\n\t\"strings\"\n)\n\n// send fakes one request to h and prints the response on one line.\nfunc send(h http.Handler, method, target, body string) {\n\treq := httptest.NewRequest(method, target, strings.NewReader(body))\n\trec := httptest.NewRecorder()\n\th.ServeHTTP(rec, req)\n\tfmt.Printf(\"%s %s -> %d %s\\n\", method, target, rec.Code, strings.TrimSpace(rec.Body.String()))\n}\n\nfunc logRequests(next http.Handler) http.Handler {\n\treturn http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {\n\t\tfmt.Println(\"LOG:\", r.Method, r.URL.Path)\n\t\tnext.ServeHTTP(w, r)\n\t})\n}\n\nfunc main() {\n\tmux := http.NewServeMux()\n\tmux.HandleFunc(\"GET /books\", func(w http.ResponseWriter, r *http.Request) {\n\t\tfmt.Fprintln(w, \"Listing all books...\")\n\t})\n\n\thandler := logRequests(mux)\n\n\tsend(handler, \"GET\", \"/books\", \"\")\n\tsend(handler, \"GET\", \"/members\", \"\")\n}",
+    "expectedOutput": [
+      "LOG: GET /books",
+      "GET /books -> 200 Listing all books...",
+      "LOG: GET /members",
+      "GET /members -> 404"
+    ],
+    "codeChecks": [
+      { "pattern": "^\\s*func\\s+logRequests\\s*\\(\\s*\\w+\\s+http\\.Handler\\s*\\)\\s*http\\.Handler", "required": true, "message": "Define func logRequests(next http.Handler) http.Handler." },
+      { "pattern": "^(?!\\s*//).*logRequests\\(\\s*mux\\s*\\)", "required": true, "message": "Wrap the mux: handler := logRequests(mux)." }
+    ],
+    "successMessage": "Every request is logged, even ones that end in a 404, without touching a single handler. Auth, timing and panic recovery are built the same way."
   },
   {
     "title": "Build a mini library REST API",
-    "instruction": "Build a mini REST API for a library catalog. Define a `Book` struct, create a catalog slice, write `listHandler` and `addHandler`, route GET and POST. Test by listing, adding, and listing again.",
-    "hint": "Use json.NewEncoder(w).Encode(books) to respond. Use json.NewDecoder(r.Body).Decode(&newBook) to read the body.",
-    "starter": "package main\n\nimport (\n\t\"encoding/json\"\n\t\"fmt\"\n\t\"net/http\"\n\t\"net/http/httptest\"\n\t\"strings\"\n)\n\n// Build your library API here\n\nfunc main() {\n}",
-    "expectedOutput": [],
-    "codeChecks": [
-      {
-        "pattern": "type\\s+Book\\s+struct",
-        "required": true,
-        "message": "Define a Book struct."
-      },
-      {
-        "pattern": "`json:\"isbn\"`|`json:\"title\"`",
-        "required": true,
-        "message": "Add JSON tags to the Book struct fields."
-      },
-      {
-        "pattern": "func\\s+listHandler\\s*\\(",
-        "required": true,
-        "message": "Define a listHandler function."
-      },
-      {
-        "pattern": "func\\s+addHandler\\s*\\(",
-        "required": true,
-        "message": "Define an addHandler function."
-      },
-      {
-        "pattern": "r\\.Method",
-        "required": true,
-        "message": "Check r.Method to route GET vs POST."
-      },
-      {
-        "pattern": "json\\.NewEncoder\\(w\\)\\.Encode",
-        "required": true,
-        "message": "Use json.NewEncoder(w).Encode to respond with JSON."
-      },
-      {
-        "pattern": "json\\.NewDecoder\\(r\\.Body\\)\\.Decode",
-        "required": true,
-        "message": "Use json.NewDecoder(r.Body).Decode to read the POST body."
-      },
-      {
-        "pattern": "http\\.StatusCreated",
-        "required": true,
-        "message": "Return 201 Created for successful POST."
-      }
+    "instruction": "Put it together. `getBook` and `createBook` are done. Write `listBooks(w http.ResponseWriter, r *http.Request)` that responds with status 200 and the whole `books` slice as JSON (use `writeJSON`).\nThen register the three routes on the mux: `\"GET /books\"` to `listBooks`, `\"GET /books/{id}\"` to `getBook` and `\"POST /books\"` to `createBook`. After the POST, the second listing should include Emma.",
+    "hint": "func listBooks(w http.ResponseWriter, r *http.Request) { writeJSON(w, http.StatusOK, books) } and mux.HandleFunc(\"GET /books\", listBooks) and so on.",
+    "starter": "package main\n\nimport (\n\t\"encoding/json\"\n\t\"fmt\"\n\t\"net/http\"\n\t\"net/http/httptest\"\n\t\"strings\"\n)\n\n// send fakes one request to h and prints the status, Content-Type and body on one line.\nfunc send(h http.Handler, method, target, body string) {\n\treq := httptest.NewRequest(method, target, strings.NewReader(body))\n\trec := httptest.NewRecorder()\n\th.ServeHTTP(rec, req)\n\tfmt.Printf(\"%s %s -> %d [%s] %s\\n\", method, target, rec.Code,\n\t\trec.Header().Get(\"Content-Type\"), strings.TrimSpace(rec.Body.String()))\n}\n\ntype Book struct {\n\tID     string `json:\"id\"`\n\tTitle  string `json:\"title\"`\n\tAuthor string `json:\"author\"`\n}\n\nvar books = []Book{\n\t{ID: \"1\", Title: \"1984\", Author: \"George Orwell\"},\n\t{ID: \"2\", Title: \"Dune\", Author: \"Frank Herbert\"},\n}\n\n// writeJSON sends v as a JSON response with the given status code.\nfunc writeJSON(w http.ResponseWriter, status int, v any) {\n\tw.Header().Set(\"Content-Type\", \"application/json\")\n\tw.WriteHeader(status)\n\tjson.NewEncoder(w).Encode(v)\n}\n\n// TODO: func listBooks(w http.ResponseWriter, r *http.Request) that responds\n// with status 200 and the whole books slice as JSON\n\nfunc getBook(w http.ResponseWriter, r *http.Request) {\n\tid := r.PathValue(\"id\")\n\tfor _, b := range books {\n\t\tif b.ID == id {\n\t\t\twriteJSON(w, http.StatusOK, b)\n\t\t\treturn\n\t\t}\n\t}\n\twriteJSON(w, http.StatusNotFound, map[string]string{\"error\": \"book not found\"})\n}\n\nfunc createBook(w http.ResponseWriter, r *http.Request) {\n\tvar b Book\n\tif err := json.NewDecoder(r.Body).Decode(&b); err != nil || b.ID == \"\" || b.Title == \"\" {\n\t\twriteJSON(w, http.StatusBadRequest, map[string]string{\"error\": \"invalid book\"})\n\t\treturn\n\t}\n\tbooks = append(books, b)\n\twriteJSON(w, http.StatusCreated, b)\n}\n\nfunc main() {\n\tmux := http.NewServeMux()\n\t// TODO: register \"GET /books\" -> listBooks, \"GET /books/{id}\" -> getBook\n\t// and \"POST /books\" -> createBook\n\n\tsend(mux, \"GET\", \"/books\", \"\")\n\tsend(mux, \"POST\", \"/books\", `{\"id\":\"3\",\"title\":\"Emma\",\"author\":\"Jane Austen\"}`)\n\tsend(mux, \"GET\", \"/books\", \"\")\n\tsend(mux, \"GET\", \"/books/3\", \"\")\n\tsend(mux, \"DELETE\", \"/books/1\", \"\")\n}",
+    "solution": "package main\n\nimport (\n\t\"encoding/json\"\n\t\"fmt\"\n\t\"net/http\"\n\t\"net/http/httptest\"\n\t\"strings\"\n)\n\n// send fakes one request to h and prints the status, Content-Type and body on one line.\nfunc send(h http.Handler, method, target, body string) {\n\treq := httptest.NewRequest(method, target, strings.NewReader(body))\n\trec := httptest.NewRecorder()\n\th.ServeHTTP(rec, req)\n\tfmt.Printf(\"%s %s -> %d [%s] %s\\n\", method, target, rec.Code,\n\t\trec.Header().Get(\"Content-Type\"), strings.TrimSpace(rec.Body.String()))\n}\n\ntype Book struct {\n\tID     string `json:\"id\"`\n\tTitle  string `json:\"title\"`\n\tAuthor string `json:\"author\"`\n}\n\nvar books = []Book{\n\t{ID: \"1\", Title: \"1984\", Author: \"George Orwell\"},\n\t{ID: \"2\", Title: \"Dune\", Author: \"Frank Herbert\"},\n}\n\n// writeJSON sends v as a JSON response with the given status code.\nfunc writeJSON(w http.ResponseWriter, status int, v any) {\n\tw.Header().Set(\"Content-Type\", \"application/json\")\n\tw.WriteHeader(status)\n\tjson.NewEncoder(w).Encode(v)\n}\n\nfunc listBooks(w http.ResponseWriter, r *http.Request) {\n\twriteJSON(w, http.StatusOK, books)\n}\n\nfunc getBook(w http.ResponseWriter, r *http.Request) {\n\tid := r.PathValue(\"id\")\n\tfor _, b := range books {\n\t\tif b.ID == id {\n\t\t\twriteJSON(w, http.StatusOK, b)\n\t\t\treturn\n\t\t}\n\t}\n\twriteJSON(w, http.StatusNotFound, map[string]string{\"error\": \"book not found\"})\n}\n\nfunc createBook(w http.ResponseWriter, r *http.Request) {\n\tvar b Book\n\tif err := json.NewDecoder(r.Body).Decode(&b); err != nil || b.ID == \"\" || b.Title == \"\" {\n\t\twriteJSON(w, http.StatusBadRequest, map[string]string{\"error\": \"invalid book\"})\n\t\treturn\n\t}\n\tbooks = append(books, b)\n\twriteJSON(w, http.StatusCreated, b)\n}\n\nfunc main() {\n\tmux := http.NewServeMux()\n\tmux.HandleFunc(\"GET /books\", listBooks)\n\tmux.HandleFunc(\"GET /books/{id}\", getBook)\n\tmux.HandleFunc(\"POST /books\", createBook)\n\n\tsend(mux, \"GET\", \"/books\", \"\")\n\tsend(mux, \"POST\", \"/books\", `{\"id\":\"3\",\"title\":\"Emma\",\"author\":\"Jane Austen\"}`)\n\tsend(mux, \"GET\", \"/books\", \"\")\n\tsend(mux, \"GET\", \"/books/3\", \"\")\n\tsend(mux, \"DELETE\", \"/books/1\", \"\")\n}",
+    "expectedOutput": [
+      "GET /books -> 200 [application/json] [{\"id\":\"1\",\"title\":\"1984\",\"author\":\"George Orwell\"},{\"id\":\"2\",\"title\":\"Dune\",\"author\":\"Frank Herbert\"}]",
+      "POST /books -> 201 [application/json] {\"id\":\"3\",\"title\":\"Emma\",\"author\":\"Jane Austen\"}",
+      "GET /books -> 200 [application/json] [{\"id\":\"1\",\"title\":\"1984\",\"author\":\"George Orwell\"},{\"id\":\"2\",\"title\":\"Dune\",\"author\":\"Frank Herbert\"},{\"id\":\"3\",\"title\":\"Emma\",\"author\":\"Jane Austen\"}]",
+      "GET /books/3 -> 200 [application/json] {\"id\":\"3\",\"title\":\"Emma\",\"author\":\"Jane Austen\"}",
+      "DELETE /books/1 -> 405"
     ],
-    "successMessage": "A working library REST API — list books, add books, GET returns JSON, POST reads JSON. This is how every Go library API is structured in production."
+    "codeChecks": [
+      { "pattern": "^\\s*func\\s+listBooks\\s*\\(", "required": true, "message": "Define func listBooks(w http.ResponseWriter, r *http.Request)." },
+      { "pattern": "^(?!\\s*//).*HandleFunc\\(\\s*\\\"GET\\s+/books\\\"\\s*,", "required": true, "message": "Register \"GET /books\" with listBooks." },
+      { "pattern": "^(?!\\s*//).*HandleFunc\\(\\s*\\\"GET\\s+/books/\\{id\\}\\\"\\s*,", "required": true, "message": "Register \"GET /books/{id}\" with getBook." },
+      { "pattern": "^(?!\\s*//).*HandleFunc\\(\\s*\\\"POST\\s+/books\\\"\\s*,", "required": true, "message": "Register \"POST /books\" with createBook." }
+    ],
+    "successMessage": "A small but real REST API: list, fetch by id and create, all JSON, routed by method and path. To serve it for real, add http.ListenAndServe(\":8080\", mux) on your own machine. (A real server handles requests concurrently, so shared data like books would need a mutex; that's coming up in Concurrency.)"
   }
 ]

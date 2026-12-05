@@ -1,16 +1,16 @@
 ---
 title: "Select & Channel Patterns"
-description: "Go deeper into concurrency. Timeouts, tickers, fan-in, fan-out, context, rate limiting, graceful shutdown — the patterns every real Go system uses."
-order: 21
+description: "Go deeper into concurrency with select: non-blocking checks, timeouts, tickers, fan-in, and cancellation with context deadlines."
+order: 25
 difficulty: "advanced"
-estimatedMinutes: 30
-concepts: ["time.After", "time.Ticker", "fan-in", "fan-out", "context", "rate limiting", "semaphore", "graceful shutdown", "goroutine leaks"]
+estimatedMinutes: 25
+concepts: ["select", "default case", "time.After timeouts", "time.Ticker", "fan-in", "context.WithTimeout", "context.WithCancel", "ctx.Done() and ctx.Err()"]
 ---
 
 ## Beyond the basics
 
-You know goroutines and channels. Now learn the patterns that production Go systems are actually built on.
+You know goroutines, channels, WaitGroups and mutexes. Now meet `select`, the statement that lets one goroutine wait on several channels at once, and the patterns real Go services are built from.
 
-These are not theoretical exercises. Every Go service you will ever build will use at least half of what is in this chapter — timeouts, context cancellation, rate limiting, graceful shutdown.
+You will make channel operations non-blocking, give them timeouts, run work on a schedule with a ticker, merge channels with fan-in, and stop goroutines cleanly with `context`: first with a deadline, then with an explicit cancel. The last step combines them: ask several branch libraries at once and give up on the slow ones when time runs out.
 
-Twelve steps. Advanced, practical, real.
+Time in the playground is simulated, so the timings in these programs come out the same on every run.

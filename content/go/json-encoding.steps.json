@@ -1,235 +1,151 @@
 [
   {
     "title": "What is JSON",
-    "instruction": "JSON is the universal language of web APIs. `json.Marshal` turns a Go struct into JSON bytes. Run this and see a struct become JSON.",
-    "starter": "package main\n\nimport (\n\t\"encoding/json\"\n\t\"fmt\"\n)\n\ntype Book struct {\n\tTitle  string\n\tAuthor string\n\tPages  int\n}\n\nfunc main() {\n\tb := Book{Title: \"The Go Programming Language\", Author: \"Donovan & Kernighan\", Pages: 356}\n\tdata, err := json.Marshal(b)\n\tif err != nil {\n\t\tfmt.Println(\"Error:\", err)\n\t\treturn\n\t}\n\tfmt.Println(string(data))\n}",
+    "instruction": "JSON is the text format web APIs use to send data. `json.Marshal` turns a Go value into JSON bytes; `string(data)` makes them printable.\nRun this and watch a struct become JSON.",
+    "starter": "package main\n\nimport (\n\t\"encoding/json\"\n\t\"fmt\"\n)\n\ntype Book struct {\n\tTitle  string\n\tAuthor string\n\tPages  int\n}\n\nfunc main() {\n\tb := Book{Title: \"The Go Programming Language\", Author: \"Alan Donovan\", Pages: 380}\n\tdata, err := json.Marshal(b)\n\tif err != nil {\n\t\tfmt.Println(\"Error:\", err)\n\t\treturn\n\t}\n\tfmt.Println(string(data))\n}",
+    "solution": "package main\n\nimport (\n\t\"encoding/json\"\n\t\"fmt\"\n)\n\ntype Book struct {\n\tTitle  string\n\tAuthor string\n\tPages  int\n}\n\nfunc main() {\n\tb := Book{Title: \"The Go Programming Language\", Author: \"Alan Donovan\", Pages: 380}\n\tdata, err := json.Marshal(b)\n\tif err != nil {\n\t\tfmt.Println(\"Error:\", err)\n\t\treturn\n\t}\n\tfmt.Println(string(data))\n}",
     "expectedOutput": [
-      "{\"Title\":\"The Go Programming Language\",\"Author\":\"Donovan & Kernighan\",\"Pages\":356}"
+      "{\"Title\":\"The Go Programming Language\",\"Author\":\"Alan Donovan\",\"Pages\":380}"
     ],
-    "successMessage": "A Go struct became JSON. Notice the keys match the field names exactly. We'll fix that with struct tags next.",
-    "carryForward": true
+    "successMessage": "A Go struct became JSON. The keys are the Go field names exactly. Only **exported** (capitalised) fields are included; lowercase fields are skipped. Next: control the key names."
   },
   {
-    "title": "Struct tags — control the JSON keys",
-    "instruction": "API consumers expect lowercase JSON keys. Add `json:\"...\"` tags to all three fields of `Book` so the output uses lowercase keys.",
-    "hint": "Title string `json:\"title\"`  Author string `json:\"author\"`  Pages int `json:\"pages\"`",
-    "starter": "package main\n\nimport (\n\t\"encoding/json\"\n\t\"fmt\"\n)\n\ntype Book struct {\n\tTitle  string // TODO: add json:\"title\" tag\n\tAuthor string // TODO: add json:\"author\" tag\n\tISBN   string // TODO: add json:\"isbn\" tag\n}\n\nfunc main() {\n\tb := Book{Title: \"Dune\", Author: \"Frank Herbert\", ISBN: \"978-0441172719\"}\n\tdata, _ := json.Marshal(b)\n\tfmt.Println(string(data))\n}",
+    "title": "Struct tags: control the JSON keys",
+    "instruction": "APIs usually use lowercase keys. A **struct tag** after a field's type tells the encoder what key to use: Title string `json:\"title\"`.\nReplace the TODO comments with tags so the output is `{\"title\":\"Dune\",\"author\":\"Frank Herbert\",\"isbn\":\"978-0441172719\"}`.",
+    "hint": "Title string `json:\"title\"`  Author string `json:\"author\"`  ISBN string `json:\"isbn\"` (tags use backticks)",
+    "starter": "package main\n\nimport (\n\t\"encoding/json\"\n\t\"fmt\"\n)\n\ntype Book struct {\n\tTitle  string // TODO: add a json:\"title\" tag\n\tAuthor string // TODO: add a json:\"author\" tag\n\tISBN   string // TODO: add a json:\"isbn\" tag\n}\n\nfunc main() {\n\tb := Book{Title: \"Dune\", Author: \"Frank Herbert\", ISBN: \"978-0441172719\"}\n\tdata, _ := json.Marshal(b)\n\tfmt.Println(string(data))\n}",
+    "solution": "package main\n\nimport (\n\t\"encoding/json\"\n\t\"fmt\"\n)\n\ntype Book struct {\n\tTitle  string `json:\"title\"`\n\tAuthor string `json:\"author\"`\n\tISBN   string `json:\"isbn\"`\n}\n\nfunc main() {\n\tb := Book{Title: \"Dune\", Author: \"Frank Herbert\", ISBN: \"978-0441172719\"}\n\tdata, _ := json.Marshal(b)\n\tfmt.Println(string(data))\n}",
     "expectedOutput": [
       "{\"title\":\"Dune\",\"author\":\"Frank Herbert\",\"isbn\":\"978-0441172719\"}"
     ],
-    "codeChecks": [
-      {
-        "pattern": "`json:\"title\"`",
-        "required": true,
-        "message": "Add json:\"title\" tag to the Title field."
-      },
-      {
-        "pattern": "`json:\"author\"`",
-        "required": true,
-        "message": "Add json:\"author\" tag to the Author field."
-      },
-      {
-        "pattern": "`json:\"isbn\"`",
-        "required": true,
-        "message": "Add json:\"isbn\" tag to the ISBN field."
-      },
-      {
-        "pattern": "TODO",
-        "required": false,
-        "message": "Replace the TODO comments with your struct tags."
-      }
-    ],
-    "successMessage": "Lowercase keys — exactly what a REST API expects. Struct tags are how Go bridges the gap between Go naming and JSON naming conventions."
+    "successMessage": "Lowercase keys, exactly what a REST API expects. Struct tags bridge Go naming and JSON naming."
   },
   {
-    "title": "omitempty — skip empty fields",
-    "instruction": "`omitempty` tells the JSON encoder to skip a field if it is its zero value. Add `omitempty` to the `Description` and `Edition` tags and see what each book produces.",
+    "title": "omitempty: skip empty fields",
+    "instruction": "`omitempty` tells the encoder to leave a field out when it holds its zero value (`\"\"` for strings, `0` for numbers).\nAdd `omitempty` to the `Description` and `Edition` tags, e.g. `json:\"description,omitempty\"`. The second book should then print as just `{\"title\":\"1984\"}`.",
     "hint": "Description string `json:\"description,omitempty\"`  Edition int `json:\"edition,omitempty\"`",
-    "starter": "package main\n\nimport (\n\t\"encoding/json\"\n\t\"fmt\"\n)\n\ntype Book struct {\n\tTitle       string `json:\"title\"`\n\tDescription string `json:\"description\"`  // TODO: add omitempty\n\tEdition     int    `json:\"edition\"`      // TODO: add omitempty\n}\n\nfunc main() {\n\tb1 := Book{Title: \"Clean Code\", Description: \"A handbook of agile software craftsmanship\", Edition: 1}\n\tb2 := Book{Title: \"1984\"}\n\n\td1, _ := json.Marshal(b1)\n\td2, _ := json.Marshal(b2)\n\tfmt.Println(string(d1))\n\tfmt.Println(string(d2))\n}",
+    "starter": "package main\n\nimport (\n\t\"encoding/json\"\n\t\"fmt\"\n)\n\ntype Book struct {\n\tTitle       string `json:\"title\"`\n\tDescription string `json:\"description\"` // TODO: add omitempty\n\tEdition     int    `json:\"edition\"`     // TODO: add omitempty\n}\n\nfunc main() {\n\tb1 := Book{Title: \"Clean Code\", Description: \"A handbook of agile software craftsmanship\", Edition: 1}\n\tb2 := Book{Title: \"1984\"}\n\n\td1, _ := json.Marshal(b1)\n\td2, _ := json.Marshal(b2)\n\tfmt.Println(string(d1))\n\tfmt.Println(string(d2))\n}",
+    "solution": "package main\n\nimport (\n\t\"encoding/json\"\n\t\"fmt\"\n)\n\ntype Book struct {\n\tTitle       string `json:\"title\"`\n\tDescription string `json:\"description,omitempty\"`\n\tEdition     int    `json:\"edition,omitempty\"`\n}\n\nfunc main() {\n\tb1 := Book{Title: \"Clean Code\", Description: \"A handbook of agile software craftsmanship\", Edition: 1}\n\tb2 := Book{Title: \"1984\"}\n\n\td1, _ := json.Marshal(b1)\n\td2, _ := json.Marshal(b2)\n\tfmt.Println(string(d1))\n\tfmt.Println(string(d2))\n}",
     "expectedOutput": [
       "{\"title\":\"Clean Code\",\"description\":\"A handbook of agile software craftsmanship\",\"edition\":1}",
       "{\"title\":\"1984\"}"
     ],
-    "codeChecks": [
-      {
-        "pattern": "`json:\"description,omitempty\"`",
-        "required": true,
-        "message": "Add omitempty to the Description tag: json:\"description,omitempty\""
-      },
-      {
-        "pattern": "`json:\"edition,omitempty\"`",
-        "required": true,
-        "message": "Add omitempty to the Edition tag: json:\"edition,omitempty\""
-      },
-      {
-        "pattern": "TODO",
-        "required": false,
-        "message": "Replace the TODO comments with the updated tags."
-      }
-    ],
-    "successMessage": "1984 has no description or edition in the output — omitempty dropped them. Clean catalog responses with no unnecessary nulls."
+    "successMessage": "1984 has no description or edition, so those keys are gone instead of showing up as an empty string and a 0."
   },
   {
-    "title": "Unmarshal — JSON to struct",
-    "instruction": "`json.Unmarshal` parses JSON bytes and fills a Go struct. Unmarshal the second JSON string into a `Book` and print its title, author, and pages.",
-    "hint": "var b Book  err := json.Unmarshal([]byte(jsonStr2), &b)  fmt.Println(b.Title, b.Author, b.Pages)",
-    "starter": "package main\n\nimport (\n\t\"encoding/json\"\n\t\"fmt\"\n)\n\ntype Book struct {\n\tTitle  string `json:\"title\"`\n\tAuthor string `json:\"author\"`\n\tPages  int    `json:\"pages\"`\n}\n\nfunc main() {\n\tjsonStr := `{\"title\":\"The Hobbit\",\"author\":\"J.R.R. Tolkien\",\"pages\":310}`\n\n\tvar b Book\n\terr := json.Unmarshal([]byte(jsonStr), &b)\n\tif err != nil {\n\t\tfmt.Println(\"Error:\", err)\n\t\treturn\n\t}\n\tfmt.Println(b.Title)\n\tfmt.Println(b.Author)\n\tfmt.Println(b.Pages)\n\n\t// TODO: unmarshal this into a second Book and print its Title, Author, and Pages\n\tjsonStr2 := `{\"title\":\"Neuromancer\",\"author\":\"William Gibson\",\"pages\":271}`\n\t_ = jsonStr2\n}",
+    "title": "Keep a field out of JSON",
+    "instruction": "Some fields must never leave your program, like a password. The special tag `json:\"-\"` tells the encoder to always skip the field.\nChange the `Password` tag to `json:\"-\"`. Expected output: `{\"name\":\"Ana\",\"card_id\":\"LIB-042\"}`.",
+    "hint": "Password string `json:\"-\"`",
+    "starter": "package main\n\nimport (\n\t\"encoding/json\"\n\t\"fmt\"\n)\n\ntype Member struct {\n\tName     string `json:\"name\"`\n\tCardID   string `json:\"card_id\"`\n\tPassword string `json:\"password\"` // TODO: change the tag so Password never appears in JSON\n}\n\nfunc main() {\n\tm := Member{Name: \"Ana\", CardID: \"LIB-042\", Password: \"hunter2\"}\n\tdata, _ := json.Marshal(m)\n\tfmt.Println(string(data))\n}",
+    "solution": "package main\n\nimport (\n\t\"encoding/json\"\n\t\"fmt\"\n)\n\ntype Member struct {\n\tName     string `json:\"name\"`\n\tCardID   string `json:\"card_id\"`\n\tPassword string `json:\"-\"`\n}\n\nfunc main() {\n\tm := Member{Name: \"Ana\", CardID: \"LIB-042\", Password: \"hunter2\"}\n\tdata, _ := json.Marshal(m)\n\tfmt.Println(string(data))\n}",
     "expectedOutput": [
-      "The Hobbit",
-      "J.R.R. Tolkien",
-      "310",
-      "Neuromancer",
-      "William Gibson",
-      "271"
+      "{\"name\":\"Ana\",\"card_id\":\"LIB-042\"}"
     ],
-    "codeChecks": [
-      {
-        "pattern": "json\\.Unmarshal\\(\\[\\]byte\\(jsonStr2\\)",
-        "required": true,
-        "message": "Unmarshal jsonStr2 into a Book struct."
-      },
-      {
-        "pattern": "TODO",
-        "required": false,
-        "message": "Replace the TODO comment with your unmarshal code."
-      }
-    ],
-    "successMessage": "JSON string → Go struct. The tags map \"title\" → Title, \"author\" → Author automatically. This is how every Go HTTP handler reads request bodies."
+    "successMessage": "The password is still in the struct for your code to use, but it can never leak into a JSON response by accident."
   },
   {
-    "title": "Nested structs — author details",
-    "instruction": "Nested Go structs become nested JSON objects automatically. Add an `AuthorInfo` struct with `FirstName`, `LastName`, and `BirthYear` fields (all tagged). Nest it inside `Book`.",
-    "hint": "type AuthorInfo struct { FirstName string `json:\"first_name\"`; LastName string `json:\"last_name\"`; BirthYear int `json:\"birth_year\"` }  Book has Author AuthorInfo `json:\"author\"`",
-    "starter": "package main\n\nimport (\n\t\"encoding/json\"\n\t\"fmt\"\n)\n\n// TODO: define AuthorInfo struct with FirstName, LastName, BirthYear fields and json tags\n\ntype Book struct {\n\tTitle  string `json:\"title\"`\n\tAuthor AuthorInfo `json:\"author\"`\n}\n\nfunc main() {\n\tb := Book{\n\t\tTitle: \"The Martian\",\n\t\tAuthor: AuthorInfo{\n\t\t\tFirstName: \"Andy\",\n\t\t\tLastName:  \"Weir\",\n\t\t\tBirthYear: 1972,\n\t\t},\n\t}\n\tdata, _ := json.Marshal(b)\n\tfmt.Println(string(data))\n}",
+    "title": "Nested structs: author details",
+    "instruction": "A struct inside a struct becomes a JSON object inside a JSON object.\nDefine `AuthorInfo` with `FirstName` and `LastName` (`string`) and `BirthYear` (`int`), tagged `first_name`, `last_name` and `birth_year`. `Book` already uses it.",
+    "hint": "type AuthorInfo struct { FirstName string `json:\"first_name\"`; LastName string `json:\"last_name\"`; BirthYear int `json:\"birth_year\"` }",
+    "starter": "package main\n\nimport (\n\t\"encoding/json\"\n\t\"fmt\"\n)\n\n// TODO: define AuthorInfo with FirstName, LastName (string) and BirthYear (int),\n// tagged first_name, last_name and birth_year\n\ntype Book struct {\n\tTitle  string     `json:\"title\"`\n\tAuthor AuthorInfo `json:\"author\"`\n}\n\nfunc main() {\n\tb := Book{\n\t\tTitle: \"The Martian\",\n\t\tAuthor: AuthorInfo{\n\t\t\tFirstName: \"Andy\",\n\t\t\tLastName:  \"Weir\",\n\t\t\tBirthYear: 1972,\n\t\t},\n\t}\n\tdata, _ := json.Marshal(b)\n\tfmt.Println(string(data))\n}",
+    "solution": "package main\n\nimport (\n\t\"encoding/json\"\n\t\"fmt\"\n)\n\ntype AuthorInfo struct {\n\tFirstName string `json:\"first_name\"`\n\tLastName  string `json:\"last_name\"`\n\tBirthYear int    `json:\"birth_year\"`\n}\n\ntype Book struct {\n\tTitle  string     `json:\"title\"`\n\tAuthor AuthorInfo `json:\"author\"`\n}\n\nfunc main() {\n\tb := Book{\n\t\tTitle: \"The Martian\",\n\t\tAuthor: AuthorInfo{\n\t\t\tFirstName: \"Andy\",\n\t\t\tLastName:  \"Weir\",\n\t\t\tBirthYear: 1972,\n\t\t},\n\t}\n\tdata, _ := json.Marshal(b)\n\tfmt.Println(string(data))\n}",
     "expectedOutput": [
       "{\"title\":\"The Martian\",\"author\":{\"first_name\":\"Andy\",\"last_name\":\"Weir\",\"birth_year\":1972}}"
     ],
     "codeChecks": [
-      {
-        "pattern": "type\\s+AuthorInfo\\s+struct",
-        "required": true,
-        "message": "Define an AuthorInfo struct."
-      },
-      {
-        "pattern": "FirstName",
-        "required": true,
-        "message": "Add FirstName field to AuthorInfo."
-      },
-      {
-        "pattern": "LastName",
-        "required": true,
-        "message": "Add LastName field to AuthorInfo."
-      },
-      {
-        "pattern": "BirthYear",
-        "required": true,
-        "message": "Add BirthYear field to AuthorInfo."
-      },
-      {
-        "pattern": "TODO",
-        "required": false,
-        "message": "Replace the TODO comments with your code."
-      }
+      { "pattern": "^\\s*type\\s+AuthorInfo\\s+struct\\b", "required": true, "message": "Define type AuthorInfo struct { ... }." }
     ],
-    "successMessage": "Nested struct → nested JSON object. The author info is cleanly grouped under its own key."
+    "successMessage": "Nested struct, nested JSON object. The author details are grouped under their own key."
   },
   {
-    "title": "Maps — dynamic catalog metadata",
-    "instruction": "`map[string]T` becomes a JSON object with dynamic keys. Add an entry `\"language\": \"en\"` to the metadata map and see it appear in the JSON.",
-    "hint": "metadata[\"language\"] = \"en\"  (add this before Marshal)",
-    "starter": "package main\n\nimport (\n\t\"encoding/json\"\n\t\"fmt\"\n)\n\nfunc main() {\n\tmetadata := map[string]string{\n\t\t\"genre\":     \"fantasy\",\n\t\t\"publisher\": \"Del Rey\",\n\t}\n\t// TODO: add \"language\": \"en\" to metadata\n\n\tdata, _ := json.Marshal(metadata)\n\tfmt.Println(string(data))\n}",
+    "title": "Unmarshal: JSON to struct",
+    "instruction": "`json.Unmarshal(data, &b)` goes the other way: it parses JSON bytes and fills in the struct `b` points to. The tags map `\"title\"` to `Title` and so on.\nUnmarshal `jsonStr2` into a second `Book` and print it the same way as the first, so you see `Neuromancer by William Gibson - 271 pages`.",
+    "hint": "var b2 Book; err := json.Unmarshal([]byte(jsonStr2), &b2); then fmt.Println(b2.Title, \"by\", b2.Author, \"-\", b2.Pages, \"pages\")",
+    "starter": "package main\n\nimport (\n\t\"encoding/json\"\n\t\"fmt\"\n)\n\ntype Book struct {\n\tTitle  string `json:\"title\"`\n\tAuthor string `json:\"author\"`\n\tPages  int    `json:\"pages\"`\n}\n\nfunc main() {\n\tjsonStr := `{\"title\":\"The Hobbit\",\"author\":\"J.R.R. Tolkien\",\"pages\":310}`\n\n\tvar b Book\n\terr := json.Unmarshal([]byte(jsonStr), &b)\n\tif err != nil {\n\t\tfmt.Println(\"Error:\", err)\n\t\treturn\n\t}\n\tfmt.Println(b.Title, \"by\", b.Author, \"-\", b.Pages, \"pages\")\n\n\tjsonStr2 := `{\"title\":\"Neuromancer\",\"author\":\"William Gibson\",\"pages\":271}`\n\t// TODO: unmarshal jsonStr2 into a second Book and print it the same way\n\t_ = jsonStr2\n}",
+    "solution": "package main\n\nimport (\n\t\"encoding/json\"\n\t\"fmt\"\n)\n\ntype Book struct {\n\tTitle  string `json:\"title\"`\n\tAuthor string `json:\"author\"`\n\tPages  int    `json:\"pages\"`\n}\n\nfunc main() {\n\tjsonStr := `{\"title\":\"The Hobbit\",\"author\":\"J.R.R. Tolkien\",\"pages\":310}`\n\n\tvar b Book\n\terr := json.Unmarshal([]byte(jsonStr), &b)\n\tif err != nil {\n\t\tfmt.Println(\"Error:\", err)\n\t\treturn\n\t}\n\tfmt.Println(b.Title, \"by\", b.Author, \"-\", b.Pages, \"pages\")\n\n\tjsonStr2 := `{\"title\":\"Neuromancer\",\"author\":\"William Gibson\",\"pages\":271}`\n\tvar b2 Book\n\tif err := json.Unmarshal([]byte(jsonStr2), &b2); err != nil {\n\t\tfmt.Println(\"Error:\", err)\n\t\treturn\n\t}\n\tfmt.Println(b2.Title, \"by\", b2.Author, \"-\", b2.Pages, \"pages\")\n}",
+    "expectedOutput": [
+      "The Hobbit by J.R.R. Tolkien - 310 pages",
+      "Neuromancer by William Gibson - 271 pages"
+    ],
+    "codeChecks": [
+      { "pattern": "^(?!\\s*//).*json\\.Unmarshal\\(\\s*\\[\\]byte\\(\\s*jsonStr2\\s*\\)", "required": true, "message": "Call json.Unmarshal([]byte(jsonStr2), &yourBook)." }
+    ],
+    "successMessage": "JSON text became a Go struct. You pass a pointer (`&b2`) so Unmarshal can fill in your variable rather than a copy."
+  },
+  {
+    "title": "Handle bad JSON",
+    "instruction": "Real input is messy. `json.Unmarshal` returns an error when the JSON is malformed or a value has the wrong type, and right now this code ignores it, so broken books print as if they were fine.\nCheck the error: if it is not `nil`, print `Could not parse book:` followed by the error and `continue` to the next input. Only `Dune` should print `Parsed: Dune 412`.",
+    "hint": "if err := json.Unmarshal([]byte(in), &b); err != nil { fmt.Println(\"Could not parse book:\", err); continue }",
+    "starter": "package main\n\nimport (\n\t\"encoding/json\"\n\t\"fmt\"\n)\n\ntype Book struct {\n\tTitle string `json:\"title\"`\n\tPages int    `json:\"pages\"`\n}\n\nfunc main() {\n\tinputs := []string{\n\t\t`{\"title\":\"Dune\",\"pages\":412}`,\n\t\t`{\"title\":\"Emma\",\"pages\":\"lots\"}`,\n\t\t`{\"title\":\"Ulysses\",`,\n\t}\n\tfor _, in := range inputs {\n\t\tvar b Book\n\t\t// TODO: keep the error from json.Unmarshal; if it is not nil,\n\t\t// print \"Could not parse book:\" and the error, then continue\n\t\tjson.Unmarshal([]byte(in), &b)\n\t\tfmt.Println(\"Parsed:\", b.Title, b.Pages)\n\t}\n}",
+    "solution": "package main\n\nimport (\n\t\"encoding/json\"\n\t\"fmt\"\n)\n\ntype Book struct {\n\tTitle string `json:\"title\"`\n\tPages int    `json:\"pages\"`\n}\n\nfunc main() {\n\tinputs := []string{\n\t\t`{\"title\":\"Dune\",\"pages\":412}`,\n\t\t`{\"title\":\"Emma\",\"pages\":\"lots\"}`,\n\t\t`{\"title\":\"Ulysses\",`,\n\t}\n\tfor _, in := range inputs {\n\t\tvar b Book\n\t\tif err := json.Unmarshal([]byte(in), &b); err != nil {\n\t\t\tfmt.Println(\"Could not parse book:\", err)\n\t\t\tcontinue\n\t\t}\n\t\tfmt.Println(\"Parsed:\", b.Title, b.Pages)\n\t}\n}",
+    "expectedOutput": [
+      "Parsed: Dune 412",
+      "Could not parse book: json: cannot unmarshal",
+      "Could not parse book: unexpected end of JSON input"
+    ],
+    "codeChecks": [
+      { "pattern": "^\\s*if\\s+.*err\\s*!=\\s*nil", "required": true, "message": "Check the error from json.Unmarshal: if err != nil { ... }" }
+    ],
+    "successMessage": "`\"lots\"` can't go into an `int`, and the third input is cut off. Both are now reported instead of silently producing half-filled books."
+  },
+  {
+    "title": "JSON arrays and slices",
+    "instruction": "A JSON array maps to a Go slice. Unmarshal into `var books []Book` and Go creates one `Book` per element.\nUnmarshal `data` into a `[]Book`, print `Loaded 3 books` using `len(books)`, then print each book as `- Title by Author` (for example `- Dune by Frank Herbert`).",
+    "hint": "var books []Book; json.Unmarshal([]byte(data), &books); fmt.Println(\"Loaded\", len(books), \"books\"); for _, b := range books { fmt.Println(\"-\", b.Title, \"by\", b.Author) }",
+    "starter": "package main\n\nimport (\n\t\"encoding/json\"\n\t\"fmt\"\n)\n\ntype Book struct {\n\tTitle  string `json:\"title\"`\n\tAuthor string `json:\"author\"`\n}\n\nfunc main() {\n\tdata := `[\n\t\t{\"title\":\"Dune\",\"author\":\"Frank Herbert\"},\n\t\t{\"title\":\"Emma\",\"author\":\"Jane Austen\"},\n\t\t{\"title\":\"Beloved\",\"author\":\"Toni Morrison\"}\n\t]`\n\n\t// TODO: unmarshal data into a []Book, print \"Loaded 3 books\" using len,\n\t// then print each book as \"- Title by Author\"\n\t_ = data\n}",
+    "solution": "package main\n\nimport (\n\t\"encoding/json\"\n\t\"fmt\"\n)\n\ntype Book struct {\n\tTitle  string `json:\"title\"`\n\tAuthor string `json:\"author\"`\n}\n\nfunc main() {\n\tdata := `[\n\t\t{\"title\":\"Dune\",\"author\":\"Frank Herbert\"},\n\t\t{\"title\":\"Emma\",\"author\":\"Jane Austen\"},\n\t\t{\"title\":\"Beloved\",\"author\":\"Toni Morrison\"}\n\t]`\n\n\tvar books []Book\n\tif err := json.Unmarshal([]byte(data), &books); err != nil {\n\t\tfmt.Println(\"Error:\", err)\n\t\treturn\n\t}\n\tfmt.Println(\"Loaded\", len(books), \"books\")\n\tfor _, b := range books {\n\t\tfmt.Println(\"-\", b.Title, \"by\", b.Author)\n\t}\n}",
+    "expectedOutput": [
+      "Loaded 3 books",
+      "- Dune by Frank Herbert",
+      "- Emma by Jane Austen",
+      "- Beloved by Toni Morrison"
+    ],
+    "codeChecks": [
+      { "pattern": "^(?!\\s*//).*json\\.Unmarshal\\(", "required": true, "message": "Use json.Unmarshal to parse the array into a []Book." },
+      { "pattern": "^(?!\\s*//).*\\blen\\(", "required": true, "message": "Use len(...) for the count." }
+    ],
+    "successMessage": "The whole array came back as a slice you can range over. Marshal works the same way in reverse: a slice becomes a JSON array."
+  },
+  {
+    "title": "Maps: dynamic metadata",
+    "instruction": "A `map[string]T` becomes a JSON object whose keys are the map keys, which is handy when you don't know the fields in advance.\nAdd the entry `\"language\": \"en\"` to `metadata` before it is marshaled.",
+    "hint": "metadata[\"language\"] = \"en\"",
+    "starter": "package main\n\nimport (\n\t\"encoding/json\"\n\t\"fmt\"\n)\n\nfunc main() {\n\tmetadata := map[string]string{\n\t\t\"genre\":     \"fantasy\",\n\t\t\"publisher\": \"Del Rey\",\n\t}\n\t// TODO: add the entry \"language\": \"en\" to metadata\n\n\tdata, _ := json.Marshal(metadata)\n\tfmt.Println(string(data))\n}",
+    "solution": "package main\n\nimport (\n\t\"encoding/json\"\n\t\"fmt\"\n)\n\nfunc main() {\n\tmetadata := map[string]string{\n\t\t\"genre\":     \"fantasy\",\n\t\t\"publisher\": \"Del Rey\",\n\t}\n\tmetadata[\"language\"] = \"en\"\n\n\tdata, _ := json.Marshal(metadata)\n\tfmt.Println(string(data))\n}",
     "expectedOutput": [
       "{\"genre\":\"fantasy\",\"language\":\"en\",\"publisher\":\"Del Rey\"}"
     ],
-    "codeChecks": [
-      {
-        "pattern": "metadata\\[\"language\"\\]\\s*=\\s*\"en\"",
-        "required": true,
-        "message": "Add metadata[\"language\"] = \"en\" before marshaling."
-      },
-      {
-        "pattern": "TODO",
-        "required": false,
-        "message": "Replace the TODO comment with your code."
-      }
-    ],
-    "successMessage": "Maps become JSON objects with their keys as field names. Perfect for dynamic data where you cannot define a struct upfront."
+    "successMessage": "Notice the keys come out in alphabetical order. `json.Marshal` sorts map keys, so the output is stable even though Go maps have no order."
   },
   {
-    "title": "MarshalIndent — pretty print library inventory",
-    "instruction": "`json.MarshalIndent` produces human-readable JSON with line breaks and indentation. Switch from `json.Marshal` to `json.MarshalIndent` with two-space indentation.",
-    "hint": "data, err := json.MarshalIndent(lib, \"\", \"  \")",
-    "starter": "package main\n\nimport (\n\t\"encoding/json\"\n\t\"fmt\"\n)\n\ntype Book struct {\n\tTitle  string `json:\"title\"`\n\tAuthor string `json:\"author\"`\n\tPages  int    `json:\"pages\"`\n}\n\ntype Library struct {\n\tName  string `json:\"name\"`\n\tBooks []Book `json:\"books\"`\n}\n\nfunc main() {\n\tlib := Library{\n\t\tName: \"City Library\",\n\t\tBooks: []Book{\n\t\t\t{Title: \"1984\", Author: \"George Orwell\", Pages: 328},\n\t\t\t{Title: \"Brave New World\", Author: \"Aldous Huxley\", Pages: 311},\n\t\t},\n\t}\n\t// TODO: use json.MarshalIndent with \"\" prefix and \"  \" indent\n\tdata, _ := json.Marshal(lib)\n\tfmt.Println(string(data))\n}",
+    "title": "MarshalIndent: pretty print the inventory",
+    "instruction": "`json.MarshalIndent(v, prefix, indent)` produces readable JSON with line breaks. Replace `json.Marshal(lib)` with `json.MarshalIndent(lib, \"\", \"  \")`, with an empty prefix and two spaces of indent.",
+    "hint": "data, _ := json.MarshalIndent(lib, \"\", \"  \")",
+    "starter": "package main\n\nimport (\n\t\"encoding/json\"\n\t\"fmt\"\n)\n\ntype Book struct {\n\tTitle  string `json:\"title\"`\n\tAuthor string `json:\"author\"`\n\tPages  int    `json:\"pages\"`\n}\n\ntype Library struct {\n\tName  string `json:\"name\"`\n\tBooks []Book `json:\"books\"`\n}\n\nfunc main() {\n\tlib := Library{\n\t\tName: \"City Library\",\n\t\tBooks: []Book{\n\t\t\t{Title: \"1984\", Author: \"George Orwell\", Pages: 328},\n\t\t\t{Title: \"Brave New World\", Author: \"Aldous Huxley\", Pages: 311},\n\t\t},\n\t}\n\t// TODO: use json.MarshalIndent with prefix \"\" and an indent of two spaces\n\tdata, _ := json.Marshal(lib)\n\tfmt.Println(string(data))\n}",
+    "solution": "package main\n\nimport (\n\t\"encoding/json\"\n\t\"fmt\"\n)\n\ntype Book struct {\n\tTitle  string `json:\"title\"`\n\tAuthor string `json:\"author\"`\n\tPages  int    `json:\"pages\"`\n}\n\ntype Library struct {\n\tName  string `json:\"name\"`\n\tBooks []Book `json:\"books\"`\n}\n\nfunc main() {\n\tlib := Library{\n\t\tName: \"City Library\",\n\t\tBooks: []Book{\n\t\t\t{Title: \"1984\", Author: \"George Orwell\", Pages: 328},\n\t\t\t{Title: \"Brave New World\", Author: \"Aldous Huxley\", Pages: 311},\n\t\t},\n\t}\n\tdata, _ := json.MarshalIndent(lib, \"\", \"  \")\n\tfmt.Println(string(data))\n}",
     "expectedOutput": [
       "{\n  \"name\": \"City Library\",\n  \"books\": [\n    {\n      \"title\": \"1984\",\n      \"author\": \"George Orwell\",\n      \"pages\": 328\n    },\n    {\n      \"title\": \"Brave New World\",\n      \"author\": \"Aldous Huxley\",\n      \"pages\": 311\n    }\n  ]\n}"
     ],
     "codeChecks": [
-      {
-        "pattern": "json\\.MarshalIndent\\s*\\(lib,\\s*\"\",\\s*\"\\s+\"\\)",
-        "required": true,
-        "message": "Use json.MarshalIndent(lib, \"\", \"  \") for pretty printing."
-      },
-      {
-        "pattern": "TODO",
-        "required": false,
-        "message": "Replace the TODO comment with your MarshalIndent call."
-      }
+      { "pattern": "^(?!\\s*//).*json\\.MarshalIndent\\(\\s*lib\\s*,", "required": true, "message": "Use json.MarshalIndent(lib, \"\", \"  \")." }
     ],
-    "successMessage": "Readable, indented library inventory. Use this for log files, config files, and debugging."
+    "successMessage": "Readable, indented JSON: great for config files, logs and debugging. APIs usually send the compact form."
   },
   {
-    "title": "Build a library catalog search response",
-    "instruction": "Build a reusable catalog response wrapper: define a `CatalogResponse` struct with `Status`, `Query`, `Count`, and `Books` fields. Write `found()` and `notFound()` functions. Use `MarshalIndent` for pretty output.",
-    "hint": "func found(query string, books interface{}) string { r := CatalogResponse{Status: \"ok\", Query: query, Count: ...}; b, _ := json.MarshalIndent(r, \"\", \"  \"); return string(b) }",
-    "starter": "package main\n\nimport (\n\t\"encoding/json\"\n\t\"fmt\"\n)\n\n// Build your library catalog search response builder here\n\nfunc main() {\n}",
-    "expectedOutput": [],
-    "codeChecks": [
-      {
-        "pattern": "type\\s+CatalogResponse\\s+struct",
-        "required": true,
-        "message": "Define a CatalogResponse struct."
-      },
-      {
-        "pattern": "`json:\"status\"`",
-        "required": true,
-        "message": "Add json:\"status\" tag to the Status field."
-      },
-      {
-        "pattern": "`json:\"count\"`",
-        "required": true,
-        "message": "Add json:\"count\" tag to the Count field."
-      },
-      {
-        "pattern": "omitempty",
-        "required": true,
-        "message": "Use omitempty on the Books field."
-      },
-      {
-        "pattern": "func\\s+found\\s*\\(",
-        "required": true,
-        "message": "Define a found() function."
-      },
-      {
-        "pattern": "func\\s+notFound\\s*\\(",
-        "required": true,
-        "message": "Define a notFound() function."
-      },
-      {
-        "pattern": "json\\.MarshalIndent",
-        "required": true,
-        "message": "Use json.MarshalIndent for pretty-printed output."
-      },
-      {
-        "pattern": "\"ok\"",
-        "required": true,
-        "message": "Set status to \"ok\" in the found function."
-      },
-      {
-        "pattern": "\"not_found\"",
-        "required": true,
-        "message": "Set status to \"not_found\" in the notFound function."
-      }
+    "title": "Build a catalog search response",
+    "instruction": "Time to build an API-style response. Define `CatalogResponse` with four fields and these tags: `Status string` (`json:\"status\"`), `Query string` (`json:\"query\"`), `Count int` (`json:\"count\"`) and `Books []Book` (`json:\"books,omitempty\"`).\nWrite `found(query string, books []Book) CatalogResponse` returning status `\"ok\"`, the query, `len(books)` and the books, and `notFound(query string) CatalogResponse` returning status `\"not_found\"` and the query.\n`main` is ready. The two lines should be `{\"status\":\"ok\",\"query\":\"dune\",\"count\":1,\"books\":[{\"title\":\"Dune\",\"author\":\"Frank Herbert\"}]}` and `{\"status\":\"not_found\",\"query\":\"xyz\",\"count\":0}`.",
+    "hint": "func found(query string, books []Book) CatalogResponse { return CatalogResponse{Status: \"ok\", Query: query, Count: len(books), Books: books} }",
+    "starter": "package main\n\nimport (\n\t\"encoding/json\"\n\t\"fmt\"\n\t\"strings\"\n)\n\ntype Book struct {\n\tTitle  string `json:\"title\"`\n\tAuthor string `json:\"author\"`\n}\n\n// TODO: define CatalogResponse with Status, Query, Count and Books fields\n\n// TODO: func found(query string, books []Book) CatalogResponse\n\n// TODO: func notFound(query string) CatalogResponse\n\nfunc search(catalog []Book, query string) []Book {\n\tvar matches []Book\n\tfor _, b := range catalog {\n\t\tif strings.Contains(strings.ToLower(b.Title), strings.ToLower(query)) {\n\t\t\tmatches = append(matches, b)\n\t\t}\n\t}\n\treturn matches\n}\n\nfunc main() {\n\tcatalog := []Book{\n\t\t{Title: \"Dune\", Author: \"Frank Herbert\"},\n\t\t{Title: \"1984\", Author: \"George Orwell\"},\n\t}\n\tfor _, q := range []string{\"dune\", \"xyz\"} {\n\t\tvar resp CatalogResponse\n\t\tif matches := search(catalog, q); len(matches) > 0 {\n\t\t\tresp = found(q, matches)\n\t\t} else {\n\t\t\tresp = notFound(q)\n\t\t}\n\t\tdata, err := json.Marshal(resp)\n\t\tif err != nil {\n\t\t\tfmt.Println(\"Error:\", err)\n\t\t\treturn\n\t\t}\n\t\tfmt.Println(string(data))\n\t}\n}",
+    "solution": "package main\n\nimport (\n\t\"encoding/json\"\n\t\"fmt\"\n\t\"strings\"\n)\n\ntype Book struct {\n\tTitle  string `json:\"title\"`\n\tAuthor string `json:\"author\"`\n}\n\ntype CatalogResponse struct {\n\tStatus string `json:\"status\"`\n\tQuery  string `json:\"query\"`\n\tCount  int    `json:\"count\"`\n\tBooks  []Book `json:\"books,omitempty\"`\n}\n\nfunc found(query string, books []Book) CatalogResponse {\n\treturn CatalogResponse{Status: \"ok\", Query: query, Count: len(books), Books: books}\n}\n\nfunc notFound(query string) CatalogResponse {\n\treturn CatalogResponse{Status: \"not_found\", Query: query}\n}\n\nfunc search(catalog []Book, query string) []Book {\n\tvar matches []Book\n\tfor _, b := range catalog {\n\t\tif strings.Contains(strings.ToLower(b.Title), strings.ToLower(query)) {\n\t\t\tmatches = append(matches, b)\n\t\t}\n\t}\n\treturn matches\n}\n\nfunc main() {\n\tcatalog := []Book{\n\t\t{Title: \"Dune\", Author: \"Frank Herbert\"},\n\t\t{Title: \"1984\", Author: \"George Orwell\"},\n\t}\n\tfor _, q := range []string{\"dune\", \"xyz\"} {\n\t\tvar resp CatalogResponse\n\t\tif matches := search(catalog, q); len(matches) > 0 {\n\t\t\tresp = found(q, matches)\n\t\t} else {\n\t\t\tresp = notFound(q)\n\t\t}\n\t\tdata, err := json.Marshal(resp)\n\t\tif err != nil {\n\t\t\tfmt.Println(\"Error:\", err)\n\t\t\treturn\n\t\t}\n\t\tfmt.Println(string(data))\n\t}\n}",
+    "expectedOutput": [
+      "{\"status\":\"ok\",\"query\":\"dune\",\"count\":1,\"books\":[{\"title\":\"Dune\",\"author\":\"Frank Herbert\"}]}",
+      "{\"status\":\"not_found\",\"query\":\"xyz\",\"count\":0}"
     ],
-    "successMessage": "A reusable library catalog search response wrapper. You just built the foundation of a library API."
+    "codeChecks": [
+      { "pattern": "^\\s*type\\s+CatalogResponse\\s+struct\\b", "required": true, "message": "Define type CatalogResponse struct { ... }." },
+      { "pattern": "^\\s*func\\s+found\\s*\\(", "required": true, "message": "Define func found(query string, books []Book) CatalogResponse." },
+      { "pattern": "^\\s*func\\s+notFound\\s*\\(", "required": true, "message": "Define func notFound(query string) CatalogResponse." }
+    ],
+    "successMessage": "`count` stays even when it is 0 (no omitempty), while the empty `books` list disappears. You just designed the JSON contract of a library search API."
   }
 ]

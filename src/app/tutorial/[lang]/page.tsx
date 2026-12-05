@@ -63,7 +63,7 @@ const LANG_TRACK_META: Record<SupportedLanguage, { bestFor: string; audience: st
 const LANG_SEO_INTRO: Record<string, { whyLearn: string; whatYoullLearn: string; whoIsItFor: string }> = {
   go: {
     whyLearn: "Go (Golang), created by Google, is one of the fastest-growing programming languages for backend development, cloud infrastructure, and DevOps. Companies like Google, Uber, Dropbox, and Twitch use Go for its simplicity, blazing-fast compilation, and built-in concurrency. Whether you want to build web servers, microservices, CLI tools, or distributed systems, Go is an excellent choice.",
-    whatYoullLearn: "This free, interactive Go course takes you from zero to production-ready. You'll master Go variables, data types, functions, control flow, structs, interfaces, pointers, goroutines, channels, error handling, JSON encoding, HTTP servers, testing, and packages — all by writing and running real Go code in your browser.",
+    whatYoullLearn: "A free, hands-on Go course that starts from your first line of code. You'll write and run real Go in your browser as you learn variables, types, control flow, slices and maps, functions, closures and defer, strings, structs, pointers, methods, error handling, interfaces, generics, packages, testing, JSON, HTTP handlers, and goroutines, channels and context — then pull it all together in a small library CLI.",
     whoIsItFor: "Complete beginners who want their first programming language, developers switching from Python or JavaScript to a compiled language, and backend engineers who want a clear path into Go.",
   },
   python: {
@@ -87,7 +87,7 @@ const LANG_SEO_INTRO: Record<string, { whyLearn: string; whatYoullLearn: string;
     whoIsItFor: "Beginners who want a rock-solid language for career development, Android developers, enterprise engineers, and anyone growing into large-scale backend systems.",
   },
   rust: {
-    whyLearn: "Rust is the most loved programming language seven years running. It combines the performance of C++ with memory safety guarantees — no garbage collector, no null pointer exceptions, no data races. Companies like Mozilla, Cloudflare, Discord, and AWS use Rust for systems programming, web infrastructure, and game engines.",
+    whyLearn: "Rust has topped Stack Overflow's developer survey as the most admired language year after year. It combines the performance of C++ with memory safety guarantees — no garbage collector, no null pointer exceptions, no data races. Companies like Mozilla, Cloudflare, Discord, and AWS use Rust for systems programming, web infrastructure, and game engines.",
     whatYoullLearn: "This free, interactive Rust course covers variables, data types, ownership, borrowing, lifetimes, structs, enums, pattern matching, traits, error handling, generics, concurrency, and modules — all by compiling and running real Rust code in your browser.",
     whoIsItFor: "Developers who want to write fast, safe, and reliable code, systems programmers moving away from C/C++, and engineers who want stronger systems fundamentals.",
   },
@@ -266,41 +266,6 @@ export default async function TutorialLangLandingPage({
         </div>
       </section>
 
-      {firstTutorial && (
-        <div className="mb-10 rounded-2xl border border-indigo-100 bg-indigo-50/70 p-6 shadow-sm dark:border-indigo-900/40 dark:bg-indigo-950/30">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <p className="mb-1 text-xs font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">
-                Start here
-              </p>
-              <h2 className="text-xl font-bold text-zinc-900 dark:text-zinc-100">
-                {firstTutorial.title}
-              </h2>
-              <p className="mt-1 text-sm leading-6 text-zinc-600 dark:text-zinc-400">
-                {firstTutorial.description}
-              </p>
-              <div className="mt-3 flex flex-wrap gap-2 text-xs text-zinc-600 dark:text-zinc-300">
-                <span className="rounded-full bg-white px-2.5 py-1 font-medium dark:bg-zinc-900">
-                  {stepCountBySlug[firstTutorial.slug] ?? 0} lessons
-                </span>
-                <span className="rounded-full bg-white px-2.5 py-1 font-medium dark:bg-zinc-900">
-                  ~{firstTutorial.estimatedMinutes} min
-                </span>
-                <span className="rounded-full bg-white px-2.5 py-1 font-medium capitalize dark:bg-zinc-900">
-                  {firstTutorial.difficulty}
-                </span>
-              </div>
-            </div>
-            <Link
-              href={tutorialUrl(lang, firstTutorial.slug)}
-              className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700"
-            >
-              Start this lesson →
-            </Link>
-          </div>
-        </div>
-      )}
-
       {tutorials.length > 0 ? (
         <>
           <div id="curriculum" className="mb-5">
@@ -328,26 +293,18 @@ export default async function TutorialLangLandingPage({
         </div>
       )}
 
-      {/* Server-rendered SEO content — crawlable text for search engines, hidden from users */}
+      {/* Visible, unique context about the language (also useful for search engines). */}
       {intro && tutorials.length > 0 && (
-        <div className="sr-only">
-          <section>
-            <h2>Why learn {config.name}?</h2>
-            <p>{intro.whyLearn}</p>
-          </section>
-          <section>
-            <h2>What you&apos;ll learn in this {config.name} tutorial</h2>
-            <p>{intro.whatYoullLearn}</p>
-          </section>
-          <section>
-            <h2>{config.name} tutorial topics</h2>
-            <p>{tutorials.length} topics · {totalLessons} hands-on lessons · all levels</p>
-          </section>
-          <section>
-            <h2>Who is this {config.name} course for?</h2>
-            <p>{intro.whoIsItFor}</p>
-          </section>
-        </div>
+        <section
+          aria-labelledby="why-learn-heading"
+          className="mt-14 rounded-2xl border border-zinc-200 bg-surface-card p-6 shadow-sm sm:p-8"
+        >
+          <p className="mb-2 text-xs font-bold uppercase tracking-widest text-indigo-600">About this track</p>
+          <h2 id="why-learn-heading" className="text-xl font-bold text-zinc-900">
+            Why learn {config.name}?
+          </h2>
+          <p className="mt-3 text-sm leading-7 text-zinc-600 sm:text-base">{intro.whyLearn}</p>
+        </section>
       )}
     </div>
   );

@@ -1,106 +1,124 @@
 [
   {
     "title": "What is a package",
-    "instruction": "Every Go file starts with `package`. Think of it as the file's team jersey — it tells Go which group this file belongs to.\n`package main` is special: it's where `func main()` lives and the program starts.\nRun this — it imports `fmt` and `strings`, two built-in packages for printing and text operations.",
+    "instruction": "Every Go file starts with a `package` line. Think of it as the file's team jersey: it says which group the file belongs to.\n`package main` is special: it builds a runnable program, and `func main()` is where it starts.\nTo use another package, you `import` it by its import path and then call its exported names with a dot, like `strings.ToUpper`. Run this: it uses two standard library packages, `fmt` and `strings`.",
     "starter": "package main\n\nimport (\n\t\"fmt\"\n\t\"strings\"\n)\n\nfunc main() {\n\ttitle := \"  the great gatsby  \"\n\tcleaned := strings.TrimSpace(title)\n\tupper := strings.ToUpper(cleaned)\n\tfmt.Println(upper)\n}",
+    "solution": "package main\n\nimport (\n\t\"fmt\"\n\t\"strings\"\n)\n\nfunc main() {\n\ttitle := \"  the great gatsby  \"\n\tcleaned := strings.TrimSpace(title)\n\tupper := strings.ToUpper(cleaned)\n\tfmt.Println(upper)\n}",
     "expectedOutput": ["THE GREAT GATSBY"],
-    "successMessage": "Two imports, two tools. `fmt` for printing, `strings` for cleaning up book titles. Go's standard library has dozens of these built-in packages.",
-    "carryForward": true
+    "successMessage": "Two imports, two toolboxes: fmt for printing, strings for tidying up book titles. Go's standard library has well over a hundred packages like these."
   },
   {
     "title": "Searching and transforming book titles",
-    "instruction": "The `strings` package handles almost every text operation a librarian needs.\n- `strings.Contains(s, sub)` — does `s` contain `sub`?\n- `strings.Count(s, sub)` — how many times does `sub` appear?\n- `strings.ReplaceAll(s, old, new)` — replace all occurrences\nAdd three lines: print whether title contains \"Great\", count how many times \"e\" appears, and replace spaces with ` | `.",
-    "hint": "fmt.Println(strings.Contains(title, \"Great\"))  fmt.Println(strings.Count(title, \"e\"))  fmt.Println(strings.ReplaceAll(title, \" \", \" | \"))",
-    "starter": "package main\n\nimport (\n\t\"fmt\"\n\t\"strings\"\n)\n\nfunc main() {\n\ttitle := \"The Great Gatsby\"\n\tfmt.Println(strings.ToUpper(title))\n\t// TODO: print whether title contains \"Great\"\n\t// TODO: print how many times \"e\" appears\n\t// TODO: replace spaces with \" | \" and print\n}",
-    "expectedOutput": ["THE GREAT GATSBY", "true", "3", "The | Great | Gatsby"],
+    "instruction": "A package groups related functions. You've met `strings` before; here's a quick tour of three more of its functions.\n`strings.Contains(s, sub)` reports whether `s` contains `sub`. `strings.Count(s, sub)` counts how often `sub` appears. `strings.ReplaceAll(s, old, new)` replaces every `old` with `new`.\nAdd three prints: whether `title` contains `\"Great\"`, how many times `\"e\"` appears, and `title` with every `\" \"` replaced by `\" | \"`.\nYou should see `true`, `2` and `The | Great | Gatsby`.",
+    "hint": "fmt.Println(strings.Contains(title, \"Great\"))\nfmt.Println(strings.Count(title, \"e\"))\nfmt.Println(strings.ReplaceAll(title, \" \", \" | \"))",
+    "starter": "package main\n\nimport (\n\t\"fmt\"\n\t\"strings\"\n)\n\nfunc main() {\n\ttitle := \"The Great Gatsby\"\n\tfmt.Println(strings.ToUpper(title))\n\t// TODO: print whether title contains \"Great\"\n\t// TODO: print how many times the letter e appears\n\t// TODO: print title with every space replaced by \" | \"\n}",
+    "solution": "package main\n\nimport (\n\t\"fmt\"\n\t\"strings\"\n)\n\nfunc main() {\n\ttitle := \"The Great Gatsby\"\n\tfmt.Println(strings.ToUpper(title))\n\tfmt.Println(strings.Contains(title, \"Great\"))\n\tfmt.Println(strings.Count(title, \"e\"))\n\tfmt.Println(strings.ReplaceAll(title, \" \", \" | \"))\n}",
+    "expectedOutput": ["THE GREAT GATSBY", "true", "2", "The | Great | Gatsby"],
     "codeChecks": [
-      { "pattern": "strings\\.Contains\\s*\\(title,\\s*\"Great\"\\)", "required": true, "message": "Use strings.Contains(title, \"Great\") to check if it contains \"Great\"." },
-      { "pattern": "strings\\.Count\\s*\\(title,\\s*\"e\"\\)", "required": true, "message": "Use strings.Count(title, \"e\") to count occurrences of \"e\"." },
-      { "pattern": "strings\\.ReplaceAll\\s*\\(title,\\s*\" \",\\s*\" | \"\\)", "required": true, "message": "Use strings.ReplaceAll to replace spaces with \" | \"." },
+      { "pattern": "strings\\.Contains\\(\\s*title\\s*,\\s*\"Great\"\\s*\\)", "required": true, "message": "Use strings.Contains(title, \"Great\")." },
+      { "pattern": "strings\\.Count\\(\\s*title\\s*,\\s*\"e\"\\s*\\)", "required": true, "message": "Use strings.Count(title, \"e\")." },
+      { "pattern": "strings\\.ReplaceAll\\(\\s*title\\s*,\\s*\" \"\\s*,\\s*\" \\| \"\\s*\\)", "required": true, "message": "Use strings.ReplaceAll(title, \" \", \" | \")." },
       { "pattern": "TODO", "required": false, "message": "Replace the TODO comments with your code." }
     ],
-    "successMessage": "Contains \u2192 true. Count \u2192 3 (twice in \"Great\", once in \"Gatsby\"). Replace \u2192 separated by pipes. The strings package is one of the most used in all of Go."
+    "successMessage": "Contains: true. Count: 2 (one e in \"The\", one in \"Great\", and the capital G doesn't count). Replace: separated by pipes. Counting is case-sensitive, which is easy to forget."
   },
   {
-    "title": "ahha \u2014 library statistics with math",
-    "instruction": "The `math` package helps you calculate library stats \u2014 average pages, shelf space, membership growth.\n`math.Sqrt(x)` \u2014 square root. `math.Pow(x, y)` \u2014 x to the power y. `math.Abs(x)` \u2014 absolute value.\nAdd three lines: print sqrt(144) (total members), 2^10 (book copies after 10 doublings), and abs(-7.5) (fee difference).",
-    "hint": "fmt.Println(math.Sqrt(144))  fmt.Println(math.Pow(2, 10))  fmt.Println(math.Abs(-7.5))",
-    "starter": "package main\n\nimport (\n\t\"fmt\"\n\t\"math\"\n)\n\nfunc main() {\n\tfmt.Println(math.Pi)\n\tfmt.Println(math.Round(3.7))\n\t// TODO: print sqrt(144), 2^10, and abs(-7.5)\n}",
+    "title": "Library statistics with math",
+    "instruction": "The `math` package holds constants like `math.Pi` and functions that work on `float64` values.\n`math.Sqrt(x)` is the square root, `math.Pow(x, y)` is x to the power y, and `math.Abs(x)` is the absolute value.\nAdd three prints: `math.Sqrt(144)` (a 12-by-12 reading room), `math.Pow(2, 10)` (copies after 10 doublings) and `math.Abs(-7.5)` (a fee difference). You should see `12`, `1024` and `7.5`.",
+    "hint": "fmt.Println(math.Sqrt(144))\nfmt.Println(math.Pow(2, 10))\nfmt.Println(math.Abs(-7.5))",
+    "starter": "package main\n\nimport (\n\t\"fmt\"\n\t\"math\"\n)\n\nfunc main() {\n\tfmt.Println(math.Pi)\n\tfmt.Println(math.Round(3.7))\n\t// TODO: print the square root of 144, 2 to the power 10, and the absolute value of -7.5\n}",
+    "solution": "package main\n\nimport (\n\t\"fmt\"\n\t\"math\"\n)\n\nfunc main() {\n\tfmt.Println(math.Pi)\n\tfmt.Println(math.Round(3.7))\n\tfmt.Println(math.Sqrt(144))\n\tfmt.Println(math.Pow(2, 10))\n\tfmt.Println(math.Abs(-7.5))\n}",
     "expectedOutput": ["3.141592653589793", "4", "12", "1024", "7.5"],
     "codeChecks": [
-      { "pattern": "math\\.Sqrt\\s*\\(144\\)", "required": true, "message": "Print math.Sqrt(144)." },
-      { "pattern": "math\\.Pow\\s*\\(2,\\s*10\\)", "required": true, "message": "Print math.Pow(2, 10)." },
-      { "pattern": "math\\.Abs\\s*\\(-7\\.5\\)", "required": true, "message": "Print math.Abs(-7.5)." },
-      { "pattern": "TODO", "required": false, "message": "Replace the TODO comment with your code." }
+      { "pattern": "math\\.Sqrt\\(\\s*144\\s*\\)", "required": true, "message": "Print math.Sqrt(144)." },
+      { "pattern": "math\\.Pow\\(\\s*2\\s*,\\s*10\\s*\\)", "required": true, "message": "Print math.Pow(2, 10)." },
+      { "pattern": "math\\.Abs\\(\\s*-7\\.5\\s*\\)", "required": true, "message": "Print math.Abs(-7.5)." },
+      { "pattern": "TODO", "required": false, "message": "Replace the TODO comments with your code." }
     ],
-    "successMessage": "\u221a144=12 members, 2\u00b9\u2070=1024 book copies, |-7.5|=7.5 fee difference. The math package handles every standard operation."
+    "successMessage": "12, 1024 and 7.5. Every name you used from math (Pi, Sqrt, Pow, Abs) starts with a capital letter. That's not a coincidence, as the step after next explains."
   },
   {
     "title": "Managing due dates with time",
-    "instruction": "The `time` package handles everything a librarian needs: due dates, borrowing periods, and overdue calculations.\n`time.Now()` \u2014 current date/time. `t.Format(\"2006-01-02\")` \u2014 format a date (Go uses a reference date).\nRun this. Then add a line that prints today's date in `DD/MM/YYYY` format \u2014 like a due-date slip.",
-    "hint": "fmt.Println(now.Format(\"02/01/2006\"))",
-    "starter": "package main\n\nimport (\n\t\"fmt\"\n\t\"time\"\n)\n\nfunc main() {\n\tnow := time.Now()\n\tfmt.Println(now.Format(\"2006-01-02\"))\n\tfmt.Println(now.Format(\"15:04:05\"))\n\tfmt.Println(now.Year())\n\t// TODO: print today's date in DD/MM/YYYY format (like a due-date slip)\n}",
-    "expectedOutput": [],
+    "instruction": "The `time` package handles dates, durations and formatting. `time.Date(...)` builds a specific date, and `AddDate(0, 0, 14)` adds 14 days: a two-week loan.\nGo formats dates with a reference layout instead of codes like `%Y`: you write how the moment `Mon Jan 2 15:04:05 2006` should look. So `\"2006-01-02\"` means year-month-day, and `\"02/01/2006\"` means day/month/year.\nAdd a line that prints `\"Slip:\"` followed by `due` formatted as DD/MM/YYYY. You should see `Slip: 17/03/2025`.",
+    "hint": "fmt.Println(\"Slip:\", due.Format(\"02/01/2006\"))",
+    "starter": "package main\n\nimport (\n\t\"fmt\"\n\t\"time\"\n)\n\nfunc main() {\n\tborrowed := time.Date(2025, time.March, 3, 0, 0, 0, 0, time.UTC)\n\tdue := borrowed.AddDate(0, 0, 14)\n\tfmt.Println(\"Borrowed:\", borrowed.Format(\"2006-01-02\"))\n\tfmt.Println(\"Due:\", due.Format(\"Mon Jan 2, 2006\"))\n\t// TODO: print \"Slip:\" and the due date in DD/MM/YYYY form\n}",
+    "solution": "package main\n\nimport (\n\t\"fmt\"\n\t\"time\"\n)\n\nfunc main() {\n\tborrowed := time.Date(2025, time.March, 3, 0, 0, 0, 0, time.UTC)\n\tdue := borrowed.AddDate(0, 0, 14)\n\tfmt.Println(\"Borrowed:\", borrowed.Format(\"2006-01-02\"))\n\tfmt.Println(\"Due:\", due.Format(\"Mon Jan 2, 2006\"))\n\tfmt.Println(\"Slip:\", due.Format(\"02/01/2006\"))\n}",
+    "expectedOutput": ["Borrowed: 2025-03-03", "Due: Mon Mar 17, 2025", "Slip: 17/03/2025"],
     "codeChecks": [
-      { "pattern": "now\\.Format\\s*\\(\"02/01/2006\"\\)", "required": true, "message": "Use now.Format(\"02/01/2006\") to print in DD/MM/YYYY format." },
-      { "pattern": "TODO", "required": false, "message": "Replace the TODO comment with your code." }
+      { "pattern": "\\.Format\\(\\s*\"02/01/2006\"\\s*\\)", "required": true, "message": "Use due.Format(\"02/01/2006\") for DD/MM/YYYY." },
+      { "pattern": "TODO", "required": false, "message": "Replace the TODO comments with your code." }
     ],
-    "successMessage": "Go's time formatting is unique \u2014 instead of %d %m %Y, you use the reference date Jan 2 15:04:05 2006. Great for printing due-date slips!"
+    "successMessage": "Go's reference date (01/02 03:04:05PM '06, i.e. 1 2 3 4 5 6) feels odd at first, then it clicks. Handy for printing due-date slips!"
   },
   {
     "title": "Exported vs unexported",
-    "instruction": "In Go, whether a function or type is public or private is decided by a single rule:\n**Capital first letter = exported (usable outside the package)**\n**Lowercase first letter = unexported (private to the package)**\nRun this. Then fix the code by changing `book` to `Book` and struct fields to start with capitals.",
-    "hint": "Change book to Book, title to Title, pages to Pages in both the struct definition and usage.",
-    "starter": "package main\n\nimport \"fmt\"\n\ntype book struct {\n\ttitle string\n\tpages int\n}\n\nfunc display(b book) {\n\tfmt.Printf(\"\\\"%s\\\" \u2014 %d pages\\n\", b.title, b.pages)\n}\n\nfunc main() {\n\tb := book{title: \"The Great Gatsby\", pages: 180}\n\tdisplay(b)\n}",
-    "expectedOutput": ["\"The Great Gatsby\" \u2014 180 pages"],
+    "instruction": "Go decides what other packages can see with one rule: a name starting with a **capital letter is exported** (visible to code that imports the package), and a **lowercase name is unexported** (private to its own package). That's why you call `strings.ToUpper`, never `strings.toUpper`.\nThis code works fine as it is, because everything lives in one package. But imagine moving it into a reusable `catalog` package that other code imports: they couldn't see any of it.\nExport everything: rename `book` to `Book`, the fields `title` and `pages` to `Title` and `Pages`, and `display` to `Display`, everywhere they're used.",
+    "hint": "type Book struct {\n\tTitle string\n\tPages int\n}\n\nfunc Display(b Book) {\n\tfmt.Printf(\"\\\"%s\\\" — %d pages\\n\", b.Title, b.Pages)\n}\n\nDisplay(Book{Title: \"The Great Gatsby\", Pages: 180})",
+    "starter": "package main\n\nimport \"fmt\"\n\ntype book struct {\n\ttitle string\n\tpages int\n}\n\nfunc display(b book) {\n\tfmt.Printf(\"\\\"%s\\\" — %d pages\\n\", b.title, b.pages)\n}\n\nfunc main() {\n\tb := book{title: \"The Great Gatsby\", pages: 180}\n\tdisplay(b)\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\ntype Book struct {\n\tTitle string\n\tPages int\n}\n\nfunc Display(b Book) {\n\tfmt.Printf(\"\\\"%s\\\" — %d pages\\n\", b.Title, b.Pages)\n}\n\nfunc main() {\n\tb := Book{Title: \"The Great Gatsby\", Pages: 180}\n\tDisplay(b)\n}",
+    "expectedOutput": ["\"The Great Gatsby\" — 180 pages"],
     "codeChecks": [
-      { "pattern": "type\\s+Book\\s+struct", "required": true, "message": "Capitalise the type name: type Book struct" },
-      { "pattern": "Title\\s+string", "required": true, "message": "Capitalise the field: Title string" },
-      { "pattern": "Pages\\s+int", "required": true, "message": "Capitalise the field: Pages int" },
-      { "pattern": "func\\s+Display\\s*\\(", "required": true, "message": "Capitalise the function: func Display(...)" }
+      { "pattern": "type\\s+Book\\s+struct", "flags": "m", "required": true, "message": "Capitalise the type name: type Book struct" },
+      { "pattern": "^\\s*Title\\s+string", "flags": "m", "required": true, "message": "Capitalise the field: Title string" },
+      { "pattern": "^\\s*Pages\\s+int", "flags": "m", "required": true, "message": "Capitalise the field: Pages int" },
+      { "pattern": "func\\s+Display\\s*\\(", "flags": "m", "required": true, "message": "Capitalise the function: func Display(...)" }
     ],
-    "successMessage": "One rule, zero keywords. No public, no private, no protected \u2014 just the case of the first letter."
+    "successMessage": "One rule, zero keywords. No public, private or protected: just the case of the first letter."
   },
   {
-    "title": "What is a module and using third-party packages",
-    "instruction": "A module is a collection of Go packages with a shared identity and version \u2014 like a library's catalog system with multiple departments.\nEvery Go project has a `go.mod` file. You create one with `go mod init module-name`.\nBeyond the standard library, Go's ecosystem has thousands of packages at `pkg.go.dev`.\nHere we use `encoding/json` (standard library) the same way you would use any external package. Run this to see JSON output.",
-    "starter": "package main\n\nimport (\n\t\"encoding/json\"\n\t\"fmt\"\n)\n\ntype Book struct {\n\tTitle string `json:\"title\"`\n\tAuthor string `json:\"author\"`\n\tPages int    `json:\"pages\"`\n}\n\nfunc main() {\n\tb := Book{Title: \"The Great Gatsby\", Author: \"F. Scott Fitzgerald\", Pages: 180}\n\tdata, err := json.Marshal(b)\n\tif err != nil {\n\t\tfmt.Println(\"Error:\", err)\n\t\treturn\n\t}\n\tfmt.Println(string(data))\n}",
-    "expectedOutput": ["{\"title\":\"The Great Gatsby\",\"author\":\"F. Scott Fitzgerald\",\"pages\":180}"],
-    "successMessage": "A Go Book struct became JSON in three lines. This is how every library API serializes catalog data."
+    "title": "Import paths and modules",
+    "instruction": "An import path says where a package lives. Standard library paths are short (`\"math/rand\"`), while third-party paths start with a domain (`\"github.com/google/uuid\"`). The name you type in code is the package name, which is usually the last element of the path: `rand`, `json`, `uuid`.\nA module is a versioned collection of packages. A project's `go.mod` file names its module and lists its dependencies, for example `module github.com/you/library` and `require github.com/google/uuid v1.6.0`. You create one with `go mod init` and add dependencies with `go get`. (This playground can't download modules, so we stick to the standard library.)\nThe `path` package can pull out that last element. Add `\"path\"` to the imports, then make the loop print each path, `->`, and `path.Base(p)`. You should see `math/rand -> rand` and `github.com/google/uuid -> uuid`.",
+    "hint": "import (\n\t\"fmt\"\n\t\"path\"\n)\n\nfmt.Println(p, \"->\", path.Base(p))",
+    "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tpaths := []string{\"math/rand\", \"encoding/json\", \"github.com/google/uuid\"}\n\tfor _, p := range paths {\n\t\t// TODO: print each path with its package name, like \"math/rand -> rand\"\n\t\tfmt.Println(p)\n\t}\n}",
+    "solution": "package main\n\nimport (\n\t\"fmt\"\n\t\"path\"\n)\n\nfunc main() {\n\tpaths := []string{\"math/rand\", \"encoding/json\", \"github.com/google/uuid\"}\n\tfor _, p := range paths {\n\t\tfmt.Println(p, \"->\", path.Base(p))\n\t}\n}",
+    "expectedOutput": ["math/rand -> rand", "encoding/json -> json", "github.com/google/uuid -> uuid"],
+    "codeChecks": [
+      { "pattern": "^\\s*(import\\s+)?\"path\"", "required": true, "message": "Import the \"path\" package." },
+      { "pattern": "path\\.Base\\(", "required": true, "message": "Use path.Base(p) to get the last element of the import path." },
+      { "pattern": "TODO", "required": false, "message": "Replace the TODO comments with your code." }
+    ],
+    "successMessage": "Import path in, package name out. When you add a third-party package with go get, go.mod records its version so every build uses exactly the same code."
   },
   {
     "title": "Import aliases",
-    "instruction": "You can give an imported package an alias:\n`import ( str \"strings\"; m \"math\" )`\nThen use `str.ToUpper()` and `m.Sqrt()` instead of the full names.\nRun this. Then add a line using the `m` alias to print `math.Pi` rounded to 2 decimal places.",
-    "hint": "fmt.Printf(\"Pi \u2248 %.2f\\n\", m.Pi)",
-    "starter": "package main\n\nimport (\n\tstr \"strings\"\n\tm   \"math\"\n\t\"fmt\"\n)\n\nfunc main() {\n\tfmt.Println(str.ToUpper(\"library catalog\"))\n\tfmt.Println(m.Sqrt(81))\n\t// TODO: print m.Pi formatted to 2 decimal places\n}",
-    "expectedOutput": ["LIBRARY CATALOG", "9", "Pi \u2248 3.14"],
+    "instruction": "You can give an imported package a different local name by writing the alias before the path: `m \"math\"`. Then you write `m.Sqrt` instead of `math.Sqrt`. Aliases are mainly for when two packages share a name or a name is very long.\nAdd a line that uses the `m` alias to print Pi with two decimal places: `fmt.Printf(\"Pi: %.2f\\n\", m.Pi)`. You should see `Pi: 3.14`.",
+    "hint": "fmt.Printf(\"Pi: %.2f\\n\", m.Pi)",
+    "starter": "package main\n\nimport (\n\t\"fmt\"\n\tm \"math\"\n\tstr \"strings\"\n)\n\nfunc main() {\n\tfmt.Println(str.ToUpper(\"library catalog\"))\n\tfmt.Println(m.Sqrt(81))\n\t// TODO: print \"Pi:\" and Pi from the aliased math package, rounded to 2 decimal places\n}",
+    "solution": "package main\n\nimport (\n\t\"fmt\"\n\tm \"math\"\n\tstr \"strings\"\n)\n\nfunc main() {\n\tfmt.Println(str.ToUpper(\"library catalog\"))\n\tfmt.Println(m.Sqrt(81))\n\tfmt.Printf(\"Pi: %.2f\\n\", m.Pi)\n}",
+    "expectedOutput": ["LIBRARY CATALOG", "9", "Pi: 3.14"],
     "codeChecks": [
-      { "pattern": "m\\.Pi", "required": true, "message": "Use m.Pi (the math alias) to access Pi." },
-      { "pattern": "%.2f", "required": true, "message": "Format Pi to 2 decimal places with %.2f." },
-      { "pattern": "TODO", "required": false, "message": "Replace the TODO comment with your code." }
+      { "pattern": "\\bm\\.Pi\\b", "required": true, "message": "Use m.Pi (the math alias) to access Pi." },
+      { "pattern": "TODO", "required": false, "message": "Replace the TODO comments with your code." }
     ],
-    "successMessage": "Aliases keep imports readable when names get long or conflict. In a library app with many dependencies, they make your code cleaner."
+    "successMessage": "Aliases keep imports readable when names clash or get long. Use them sparingly, though: everyone recognises math.Pi, fewer people recognise m.Pi."
   },
   {
     "title": "Blank import",
-    "instruction": "Sometimes you import a package purely for its side effects \u2014 it registers something when it loads, but you never call its functions directly.\n`import _ \"some/package\"` \u2014 the blank identifier suppresses the \"imported and not used\" error.\nCommon examples: database drivers (registers with `database/sql`), image decoders.\nRun this. The `image/png` package is blank-imported to register the PNG decoder.",
-    "starter": "package main\n\nimport (\n\t\"fmt\"\n\t\"image\"\n\t_ \"image/png\"\n\t\"strings\"\n)\n\nfunc main() {\n\t// Demonstrate that the blank import registered png support\n\timage.RegisterFormat(\"demo\", \"DEMO\", nil, nil)\n\tfmt.Println(\"PNG support registered via blank import\")\n\tfmt.Println(strings.Repeat(\"-\", 35))\n}",
-    "expectedOutput": ["PNG support registered via blank import", "-----------------------------------"],
-    "successMessage": "The blank import ran the png package's init() function \u2014 registering the PNG decoder \u2014 without polluting your code with unused identifiers."
+    "instruction": "Some packages are imported only for their side effects: when a package loads, its `init()` functions run, and they can register things with other packages. Go normally refuses unused imports, so you write `_` as the name: `import _ \"image/png\"`.\n`image.Decode` can only decode formats that have been registered. Run this first: you'll get `Error: image: unknown format`.\nThen blank-import `\"image/png\"` (its `init()` registers the PNG decoder) and run again. You should see `Format: png` and `Size: 3 x 4`.",
+    "hint": "import (\n\t\"fmt\"\n\t\"image\"\n\t_ \"image/png\"\n\t\"strings\"\n)",
+    "starter": "package main\n\nimport (\n\t\"fmt\"\n\t\"image\"\n\t// TODO: blank-import the PNG decoder package here\n\t\"strings\"\n)\n\n// coverPNG is a tiny 3x4 grey PNG image, stored as raw bytes in a string.\nconst coverPNG = \"\\x89PNG\\r\\n\\x1a\\n\\x00\\x00\\x00\\rIHDR\\x00\\x00\\x00\\x03\\x00\\x00\\x00\\x04\\b\\x00\\x00\\x00\\x00nF\\xda\\xdb\\x00\\x00\\x00\\x14IDATx\\xdabi```b@`@\\x00\\x00\\x00\\xff\\xff\\b\\x00\\x00\\x8bN\\\\4\\xb5\\x00\\x00\\x00\\x00IEND\\xaeB`\\x82\"\n\nfunc main() {\n\timg, format, err := image.Decode(strings.NewReader(coverPNG))\n\tif err != nil {\n\t\tfmt.Println(\"Error:\", err)\n\t\treturn\n\t}\n\tfmt.Println(\"Format:\", format)\n\tfmt.Println(\"Size:\", img.Bounds().Dx(), \"x\", img.Bounds().Dy())\n}",
+    "solution": "package main\n\nimport (\n\t\"fmt\"\n\t\"image\"\n\t_ \"image/png\"\n\t\"strings\"\n)\n\n// coverPNG is a tiny 3x4 grey PNG image, stored as raw bytes in a string.\nconst coverPNG = \"\\x89PNG\\r\\n\\x1a\\n\\x00\\x00\\x00\\rIHDR\\x00\\x00\\x00\\x03\\x00\\x00\\x00\\x04\\b\\x00\\x00\\x00\\x00nF\\xda\\xdb\\x00\\x00\\x00\\x14IDATx\\xdabi```b@`@\\x00\\x00\\x00\\xff\\xff\\b\\x00\\x00\\x8bN\\\\4\\xb5\\x00\\x00\\x00\\x00IEND\\xaeB`\\x82\"\n\nfunc main() {\n\timg, format, err := image.Decode(strings.NewReader(coverPNG))\n\tif err != nil {\n\t\tfmt.Println(\"Error:\", err)\n\t\treturn\n\t}\n\tfmt.Println(\"Format:\", format)\n\tfmt.Println(\"Size:\", img.Bounds().Dx(), \"x\", img.Bounds().Dy())\n}",
+    "expectedOutput": ["Format: png", "Size: 3 x 4"],
+    "codeChecks": [
+      { "pattern": "^\\s*(import\\s+)?_\\s+\"image/png\"", "required": true, "message": "Blank-import the PNG decoder: _ \"image/png\"" },
+      { "pattern": "TODO", "required": false, "message": "Replace the TODO comments with your code." }
+    ],
+    "successMessage": "You never called anything from image/png, yet image.Decode now understands PNG. Database drivers for database/sql work exactly the same way."
   },
   {
     "title": "Build a library catalog tool",
-    "instruction": "No starter code. Build a small library catalog tool using `strings`, `fmt`, and `math`:\n1. Start with `\"  The Great Gatsby by F. Scott Fitzgerald, 1925  \"`\n2. Trim whitespace, print in UPPERCASE\n3. Split into words and print the word count\n4. Print whether it contains `\"Gatsby\"`\n5. Print the average word length rounded to 2 decimal places",
-    "hint": "For average length: loop through words, sum all len(word), divide by len(words). Use %.2f for formatting.",
-    "starter": "package main\n\nimport (\n\t\"fmt\"\n\t\"math\"\n\t\"strings\"\n)\n\nfunc main() {\n}",
-    "expectedOutput": ["THE GREAT GATSBY BY F. SCOTT FITZGERALD, 1925", "Word count: 8", "Contains Gatsby: true", "Avg word length: 4.38"],
+    "instruction": "Put the standard library to work on a messy catalog entry.\nTrim the whitespace from `entry` with `strings.TrimSpace` and print it in upper case: `THE GREAT GATSBY BY F. SCOTT FITZGERALD, 1925`.\nSplit it into words (`strings.Fields` splits on spaces) and print `Word count: 8`.\nPrint `Contains Gatsby: true` using `strings.Contains`.\nFinally, print the average word length with two decimals: `Avg word length: 4.75`. Count punctuation as part of a word, so `Fitzgerald,` has 11 characters.",
+    "hint": "words := strings.Fields(cleaned)\ntotal := 0\nfor _, w := range words {\n\ttotal += len(w)\n}\nfmt.Printf(\"Avg word length: %.2f\\n\", float64(total)/float64(len(words)))",
+    "starter": "package main\n\nimport (\n\t\"fmt\"\n\t\"strings\"\n)\n\nfunc main() {\n\tentry := \"  The Great Gatsby by F. Scott Fitzgerald, 1925  \"\n\t// TODO: build your catalog tool here\n\tfmt.Println(entry)\n}",
+    "solution": "package main\n\nimport (\n\t\"fmt\"\n\t\"strings\"\n)\n\nfunc main() {\n\tentry := \"  The Great Gatsby by F. Scott Fitzgerald, 1925  \"\n\tcleaned := strings.TrimSpace(entry)\n\tfmt.Println(strings.ToUpper(cleaned))\n\n\twords := strings.Fields(cleaned)\n\tfmt.Println(\"Word count:\", len(words))\n\tfmt.Println(\"Contains Gatsby:\", strings.Contains(cleaned, \"Gatsby\"))\n\n\ttotal := 0\n\tfor _, w := range words {\n\t\ttotal += len(w)\n\t}\n\tfmt.Printf(\"Avg word length: %.2f\\n\", float64(total)/float64(len(words)))\n}",
+    "expectedOutput": ["THE GREAT GATSBY BY F. SCOTT FITZGERALD, 1925", "Word count: 8", "Contains Gatsby: true", "Avg word length: 4.75"],
     "codeChecks": [
-      { "pattern": "strings\\.TrimSpace", "required": true, "message": "Use strings.TrimSpace to trim the whitespace." },
-      { "pattern": "strings\\.ToUpper", "required": true, "message": "Use strings.ToUpper to print in uppercase." },
-      { "pattern": "strings\\.Split", "required": true, "message": "Use strings.Split to split into words." },
-      { "pattern": "strings\\.Contains", "required": true, "message": "Use strings.Contains to check for \"Gatsby\"." },
-      { "pattern": "math\\.|%.2f", "required": true, "message": "Use math package or %.2f to format the average to 2 decimal places." }
+      { "pattern": "strings\\.TrimSpace\\(", "required": true, "message": "Use strings.TrimSpace to trim the whitespace." },
+      { "pattern": "strings\\.ToUpper\\(", "required": true, "message": "Use strings.ToUpper to print in upper case." },
+      { "pattern": "strings\\.(Fields|Split)\\(", "required": true, "message": "Use strings.Fields (or strings.Split) to split into words." },
+      { "pattern": "strings\\.Contains\\(", "required": true, "message": "Use strings.Contains to check for \"Gatsby\"." },
+      { "pattern": "TODO", "required": false, "message": "Replace the TODO comments with your code." }
     ],
-    "successMessage": "Five packages worth of functionality in under 20 lines. Entry trimmed, uppercased, split, searched, and analysed. The standard library does the heavy lifting."
+    "successMessage": "Trimmed, upper-cased, split, searched and averaged, all with the standard library. That's the point of packages: you rarely start from scratch."
   }
 ]

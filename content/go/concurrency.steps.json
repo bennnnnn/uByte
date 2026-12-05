@@ -1,128 +1,123 @@
 [
   {
     "title": "What is a goroutine",
-    "instruction": "A goroutine is a lightweight task Go runs alongside your main code. Start one with the `go` keyword. Run this — the search queries and patron names print interleaved because they run concurrently.",
-    "starter": "package main\n\nimport (\n\t\"fmt\"\n\t\"time\"\n)\n\nfunc searchBooks() {\n\tfor i := 1; i <= 3; i++ {\n\t\tfmt.Println(\"Searching book:\", i)\n\t\ttime.Sleep(10 * time.Millisecond)\n\t}\n}\n\nfunc checkInPatrons() {\n\tfor _, p := range []string{\"Alice\", \"Bob\", \"Carol\"} {\n\t\tfmt.Println(\"Patron:\", p)\n\t\ttime.Sleep(10 * time.Millisecond)\n\t}\n}\n\nfunc main() {\n\tgo searchBooks()\n\tgo checkInPatrons()\n\ttime.Sleep(100 * time.Millisecond)\n\tfmt.Println(\"Library closed\")\n}",
+    "instruction": "A goroutine is a function running alongside the rest of your program. Put `go` in front of a call and Go starts it in the background, then moves straight on to the next line.\nRun this: the shelf search and the check-ins take turns because they run concurrently. `main` has to wait for them (here with a crude `time.Sleep`), because when `main` returns, the program ends, finished goroutines or not.",
+    "starter": "package main\n\nimport (\n\t\"fmt\"\n\t\"time\"\n)\n\nfunc searchBooks() {\n\tfor i := 1; i <= 3; i++ {\n\t\tfmt.Println(\"Searching shelf\", i)\n\t\ttime.Sleep(10 * time.Millisecond)\n\t}\n}\n\nfunc checkInPatrons() {\n\tfor _, p := range []string{\"Alice\", \"Bob\", \"Carol\"} {\n\t\tfmt.Println(\"Checking in\", p)\n\t\ttime.Sleep(10 * time.Millisecond)\n\t}\n}\n\nfunc main() {\n\tgo searchBooks()\n\tgo checkInPatrons()\n\n\t// Crude: give the goroutines time to finish. You'll replace this with a WaitGroup soon.\n\ttime.Sleep(100 * time.Millisecond)\n\tfmt.Println(\"Library closed\")\n}",
+    "solution": "package main\n\nimport (\n\t\"fmt\"\n\t\"time\"\n)\n\nfunc searchBooks() {\n\tfor i := 1; i <= 3; i++ {\n\t\tfmt.Println(\"Searching shelf\", i)\n\t\ttime.Sleep(10 * time.Millisecond)\n\t}\n}\n\nfunc checkInPatrons() {\n\tfor _, p := range []string{\"Alice\", \"Bob\", \"Carol\"} {\n\t\tfmt.Println(\"Checking in\", p)\n\t\ttime.Sleep(10 * time.Millisecond)\n\t}\n}\n\nfunc main() {\n\tgo searchBooks()\n\tgo checkInPatrons()\n\n\t// Crude: give the goroutines time to finish. You'll replace this with a WaitGroup soon.\n\ttime.Sleep(100 * time.Millisecond)\n\tfmt.Println(\"Library closed\")\n}",
     "expectedOutput": [
+      "Searching shelf 3",
+      "Checking in Carol",
       "Library closed"
     ],
-    "successMessage": "Searches and patrons mixed together — two functions running simultaneously. The `go` keyword is all it took. Goroutines are incredibly cheap.",
-    "carryForward": true
+    "successMessage": "Two functions made progress at the same time, and all it took was the `go` keyword. Goroutines are cheap: a program can run thousands of them. Sleeping and hoping is fragile, though; proper waiting is coming up."
   },
   {
-    "title": "Channels — communicate between goroutines",
-    "instruction": "A channel is a pipe between goroutines. One goroutine sends a result, another receives it. Run this — a goroutine looks up a book and sends the result back through the channel.",
-    "starter": "package main\n\nimport \"fmt\"\n\nfunc findBook(isbn int, ch chan string) {\n\tch <- fmt.Sprintf(\"Found book with ISBN %d\", isbn)\n}\n\nfunc main() {\n\tch := make(chan string)\n\tgo findBook(978014, ch)\n\tresult := <-ch\n\tfmt.Println(result)\n}",
+    "title": "Channels: send results back",
+    "instruction": "A channel is a pipe between goroutines. `ch <- v` sends a value; `<-ch` receives one, **waiting** until a value arrives. That waiting is what keeps the two goroutines in step.\nRun this: a goroutine looks up a book and sends the result back through the channel.",
+    "starter": "package main\n\nimport \"fmt\"\n\nfunc findBook(isbn string, ch chan string) {\n\tch <- \"Found book with ISBN \" + isbn\n}\n\nfunc main() {\n\tch := make(chan string)\n\tgo findBook(\"978-0441172719\", ch)\n\tresult := <-ch // waits until the goroutine sends\n\tfmt.Println(result)\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc findBook(isbn string, ch chan string) {\n\tch <- \"Found book with ISBN \" + isbn\n}\n\nfunc main() {\n\tch := make(chan string)\n\tgo findBook(\"978-0441172719\", ch)\n\tresult := <-ch // waits until the goroutine sends\n\tfmt.Println(result)\n}",
     "expectedOutput": [
-      "Found book with ISBN 978014"
+      "Found book with ISBN 978-0441172719"
     ],
-    "successMessage": "The goroutine looked up the ISBN and sent the result back through the channel. No shared variables, no locks — just a channel."
+    "successMessage": "No sleep needed this time: `<-ch` blocked main until the goroutine had sent its answer."
   },
   {
-    "title": "Send and receive multiple values",
-    "instruction": "A channel can send as many results as you need. Start three goroutines, each finding a book by ISBN. Add a third goroutine for ISBN 978014 and receive its result.",
-    "hint": "go findBook(978014, ch)  then result3 := <-ch  fmt.Println(result3)",
-    "starter": "package main\n\nimport \"fmt\"\n\nfunc findBook(isbn int, ch chan string) {\n\tch <- fmt.Sprintf(\"Book with ISBN %d\", isbn)\n}\n\nfunc main() {\n\tch := make(chan string)\n\n\tgo findBook(978013, ch)\n\tgo findBook(978149, ch)\n\t// TODO: add go findBook(978014, ch)\n\n\tresult1 := <-ch\n\tresult2 := <-ch\n\t// TODO: receive third result and print it\n\n\tfmt.Println(result1)\n\tfmt.Println(result2)\n}",
-    "expectedOutput": [],
+    "title": "Several goroutines, one channel",
+    "instruction": "Many goroutines can send on the same channel. Start a third lookup with `go findBook(\"978-1492077213\", ch)`, then receive and print a third result.\nRun it a few times on your own machine and the order can change: the results arrive in whatever order the goroutines finish.",
+    "hint": "go findBook(\"978-1492077213\", ch) and later fmt.Println(<-ch)",
+    "starter": "package main\n\nimport \"fmt\"\n\nfunc findBook(isbn string, ch chan string) {\n\tch <- \"Found book with ISBN \" + isbn\n}\n\nfunc main() {\n\tch := make(chan string)\n\n\tgo findBook(\"978-0441172719\", ch)\n\tgo findBook(\"978-0451524935\", ch)\n\t// TODO: start a third goroutine for ISBN 978-1492077213\n\n\tfmt.Println(<-ch)\n\tfmt.Println(<-ch)\n\t// TODO: receive and print the third result\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc findBook(isbn string, ch chan string) {\n\tch <- \"Found book with ISBN \" + isbn\n}\n\nfunc main() {\n\tch := make(chan string)\n\n\tgo findBook(\"978-0441172719\", ch)\n\tgo findBook(\"978-0451524935\", ch)\n\tgo findBook(\"978-1492077213\", ch)\n\n\tfmt.Println(<-ch)\n\tfmt.Println(<-ch)\n\tfmt.Println(<-ch)\n}",
+    "expectedOutput": [
+      "Found book with ISBN 978-0441172719",
+      "Found book with ISBN 978-0451524935",
+      "Found book with ISBN 978-1492077213"
+    ],
     "codeChecks": [
-      {
-        "pattern": "go\\s+findBook\\(978014,\\s*ch\\)",
-        "required": true,
-        "message": "Add: go findBook(978014, ch)"
-      },
-      {
-        "pattern": "<-ch",
-        "required": true,
-        "message": "Receive the third result from the channel."
-      },
-      {
-        "pattern": "978014",
-        "required": true,
-        "message": "Print the third book result containing ISBN 978014."
-      },
-      {
-        "pattern": "TODO",
-        "required": false,
-        "message": "Replace the TODO comments with your code."
-      }
+      { "pattern": "^\\s*go\\s+findBook\\(\\s*\\\"978-1492077213\\\"\\s*,\\s*ch\\s*\\)", "required": true, "message": "Start the third lookup: go findBook(\"978-1492077213\", ch)" }
     ],
-    "successMessage": "Three goroutines, three results, one channel. The results may come back in any order — the channel collects them as they finish."
+    "successMessage": "Three goroutines, one channel, three receives. Every send was matched by exactly one receive."
   },
   {
-    "title": "WaitGroup — wait for goroutines to finish",
-    "instruction": "`sync.WaitGroup` lets you wait for a group of goroutines to complete. Run this. Three volunteers each process a shelf section. `wg.Wait()` blocks until all three call `wg.Done()`.",
-    "starter": "package main\n\nimport (\n\t\"fmt\"\n\t\"sync\"\n)\n\nfunc reshelf(section string, wg *sync.WaitGroup) {\n\tdefer wg.Done()\n\tfmt.Printf(\"Section %s reshelved\\n\", section)\n}\n\nfunc main() {\n\tvar wg sync.WaitGroup\n\n\tfor _, s := range []string{\"A\", \"B\", \"C\"} {\n\t\twg.Add(1)\n\t\tgo reshelf(s, &wg)\n\t}\n\n\twg.Wait()\n\tfmt.Println(\"All sections complete — library ready\")\n}",
+    "title": "WaitGroup: wait for everyone",
+    "instruction": "`sync.WaitGroup` is the proper way to wait for a group of goroutines: `wg.Add(1)` before starting each one, `wg.Done()` when each finishes, and `wg.Wait()` blocks until the count is back to zero.\nReplace the TODO with `wg.Wait()` so the final line only prints after all four sections are reshelved.",
+    "hint": "wg.Wait()",
+    "starter": "package main\n\nimport (\n\t\"fmt\"\n\t\"sync\"\n)\n\nfunc reshelve(section string, wg *sync.WaitGroup) {\n\tdefer wg.Done() // tell the WaitGroup this goroutine is finished\n\tfmt.Println(\"Section\", section, \"reshelved\")\n}\n\nfunc main() {\n\tvar wg sync.WaitGroup\n\n\tfor _, s := range []string{\"A\", \"B\", \"C\", \"D\"} {\n\t\twg.Add(1) // one more goroutine to wait for\n\t\tgo reshelve(s, &wg)\n\t}\n\n\t// TODO: wait here until every goroutine has called wg.Done()\n\tfmt.Println(\"All sections done, library ready\")\n}",
+    "solution": "package main\n\nimport (\n\t\"fmt\"\n\t\"sync\"\n)\n\nfunc reshelve(section string, wg *sync.WaitGroup) {\n\tdefer wg.Done() // tell the WaitGroup this goroutine is finished\n\tfmt.Println(\"Section\", section, \"reshelved\")\n}\n\nfunc main() {\n\tvar wg sync.WaitGroup\n\n\tfor _, s := range []string{\"A\", \"B\", \"C\", \"D\"} {\n\t\twg.Add(1) // one more goroutine to wait for\n\t\tgo reshelve(s, &wg)\n\t}\n\n\twg.Wait()\n\tfmt.Println(\"All sections done, library ready\")\n}",
     "expectedOutput": [
-      "All sections complete — library ready"
+      "Section A reshelved",
+      "Section B reshelved",
+      "Section C reshelved",
+      "Section D reshelved",
+      "All sections done, library ready"
     ],
-    "successMessage": "wg.Wait() blocked until all three goroutines called wg.Done(). WaitGroup is the standard way to coordinate a group of goroutines."
+    "codeChecks": [
+      { "pattern": "^\\s*wg\\.Wait\\(\\)", "required": true, "message": "Call wg.Wait() before printing the final line." }
+    ],
+    "successMessage": "Without `wg.Wait()`, main could print and exit before some sections were done. Note the `&wg`: the goroutines must share one WaitGroup, not get copies."
   },
   {
     "title": "Buffered channels",
-    "instruction": "A regular channel blocks until the receiver is ready. A buffered channel has a queue — `make(chan string, 3)` lets you send up to 3 values before anyone receives them. Run this.",
-    "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tch := make(chan string, 3)\n\n\tch <- \"The Catcher in the Rye\"\n\tch <- \"1984\"\n\tch <- \"To Kill a Mockingbird\"\n\n\tfmt.Println(<-ch)\n\tfmt.Println(<-ch)\n\tfmt.Println(<-ch)\n}",
+    "instruction": "An unbuffered channel makes the sender wait for a receiver. A **buffered** channel, `make(chan string, 3)`, has room for 3 values, so sends only block when it is full.\nRun this: all three sends happen with no goroutine at all, and `len` shows how many values are waiting.",
+    "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\treturns := make(chan string, 3) // room for 3 values\n\n\treturns <- \"The Catcher in the Rye\"\n\treturns <- \"1984\"\n\treturns <- \"To Kill a Mockingbird\"\n\tfmt.Println(\"Books waiting in the return bin:\", len(returns))\n\n\tfmt.Println(<-returns)\n\tfmt.Println(<-returns)\n\tfmt.Println(<-returns)\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\treturns := make(chan string, 3) // room for 3 values\n\n\treturns <- \"The Catcher in the Rye\"\n\treturns <- \"1984\"\n\treturns <- \"To Kill a Mockingbird\"\n\tfmt.Println(\"Books waiting in the return bin:\", len(returns))\n\n\tfmt.Println(<-returns)\n\tfmt.Println(<-returns)\n\tfmt.Println(<-returns)\n}",
     "expectedOutput": [
+      "Books waiting in the return bin: 3",
       "The Catcher in the Rye",
       "1984",
       "To Kill a Mockingbird"
     ],
-    "successMessage": "No goroutines needed — the buffer held all three books. Buffered channels decouple senders from receivers."
+    "successMessage": "Values come out in the order they went in. A fourth send into the full buffer would block forever here, and Go would stop the program with a deadlock error."
   },
   {
-    "title": "Range over a channel",
-    "instruction": "You can loop over a channel with `range` — it receives values until the channel is closed. `close(ch)` signals that no more results are coming. Run this.",
-    "starter": "package main\n\nimport \"fmt\"\n\nfunc catalogSearch(ch chan string) {\n\ttitles := []string{\"Dune\", \"Neuromancer\", \"Snow Crash\", \"Hyperion\", \"Foundation\"}\n\tfor _, t := range titles {\n\t\tch <- t\n\t}\n\tclose(ch)\n}\n\nfunc main() {\n\tch := make(chan string)\n\tgo catalogSearch(ch)\n\n\tfor title := range ch {\n\t\tfmt.Println(\"Found:\", title)\n\t}\n\tfmt.Println(\"Catalog search complete\")\n}",
+    "title": "Close and range over a channel",
+    "instruction": "`for title := range ch` keeps receiving until the channel is **closed**. Run this first: the sender never calls `close`, so main waits forever and Go stops the program with `fatal error: all goroutines are asleep - deadlock!`.\nFix it by calling `close(ch)` in `catalogSearch` after the last send.",
+    "hint": "Add close(ch) after the for loop in catalogSearch.",
+    "starter": "package main\n\nimport \"fmt\"\n\nfunc catalogSearch(ch chan string) {\n\tfor _, t := range []string{\"Dune\", \"Neuromancer\", \"Snow Crash\", \"Hyperion\"} {\n\t\tch <- t\n\t}\n\t// TODO: close the channel so the range loop in main knows no more titles are coming\n}\n\nfunc main() {\n\tch := make(chan string)\n\tgo catalogSearch(ch)\n\n\tfor title := range ch {\n\t\tfmt.Println(\"Found:\", title)\n\t}\n\tfmt.Println(\"Catalog search complete\")\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc catalogSearch(ch chan string) {\n\tfor _, t := range []string{\"Dune\", \"Neuromancer\", \"Snow Crash\", \"Hyperion\"} {\n\t\tch <- t\n\t}\n\tclose(ch)\n}\n\nfunc main() {\n\tch := make(chan string)\n\tgo catalogSearch(ch)\n\n\tfor title := range ch {\n\t\tfmt.Println(\"Found:\", title)\n\t}\n\tfmt.Println(\"Catalog search complete\")\n}",
     "expectedOutput": [
       "Found: Dune",
       "Found: Neuromancer",
       "Found: Snow Crash",
       "Found: Hyperion",
-      "Found: Foundation",
       "Catalog search complete"
     ],
-    "successMessage": "range on a channel is clean and safe. The loop exits the moment the channel closes. Always close from the sender side."
+    "codeChecks": [
+      { "pattern": "^\\s*close\\(\\s*ch\\s*\\)", "required": true, "message": "Call close(ch) after sending the last title." }
+    ],
+    "successMessage": "Closing says \"no more values are coming\". Only the sender should close a channel, and only once."
   },
   {
-    "title": "Mutex — protect shared data",
-    "instruction": "When multiple goroutines access the same variable, use `sync.Mutex` to prevent race conditions. Run this — a library counter is checked out by 100 patrons safely.",
-    "starter": "package main\n\nimport (\n\t\"fmt\"\n\t\"sync\"\n)\n\ntype LibraryCounter struct {\n\tmu    sync.Mutex\n\tcount int\n}\n\nfunc (c *LibraryCounter) CheckOut() {\n\tc.mu.Lock()\n\tdefer c.mu.Unlock()\n\tc.count++\n}\n\nfunc (c *LibraryCounter) Total() int {\n\tc.mu.Lock()\n\tdefer c.mu.Unlock()\n\treturn c.count\n}\n\nfunc main() {\n\tcounter := &LibraryCounter{}\n\tvar wg sync.WaitGroup\n\n\tfor i := 0; i < 100; i++ {\n\t\twg.Add(1)\n\t\tgo func() {\n\t\t\tdefer wg.Done()\n\t\t\tcounter.CheckOut()\n\t\t}()\n\t}\n\n\twg.Wait()\n\tfmt.Println(\"Total check-outs:\", counter.Total())\n}",
+    "title": "Mutex: protect shared data",
+    "instruction": "When several goroutines read and write the same variable, you need a lock. `sync.Mutex` lets one goroutine at a time into the code between `Lock()` and `Unlock()`.\nRun this: 100 goroutines check out a book through `CheckOut`, which holds the mutex while it updates the count.",
+    "starter": "package main\n\nimport (\n\t\"fmt\"\n\t\"sync\"\n)\n\ntype CheckoutCounter struct {\n\tmu    sync.Mutex\n\tcount int\n}\n\nfunc (c *CheckoutCounter) CheckOut() {\n\tc.mu.Lock()\n\tdefer c.mu.Unlock()\n\tc.count++\n}\n\nfunc (c *CheckoutCounter) Total() int {\n\tc.mu.Lock()\n\tdefer c.mu.Unlock()\n\treturn c.count\n}\n\nfunc main() {\n\tcounter := &CheckoutCounter{}\n\tvar wg sync.WaitGroup\n\n\tfor i := 0; i < 100; i++ {\n\t\twg.Add(1)\n\t\tgo func() {\n\t\t\tdefer wg.Done()\n\t\t\tcounter.CheckOut()\n\t\t}()\n\t}\n\n\twg.Wait()\n\tfmt.Println(\"Total check-outs:\", counter.Total())\n}",
+    "solution": "package main\n\nimport (\n\t\"fmt\"\n\t\"sync\"\n)\n\ntype CheckoutCounter struct {\n\tmu    sync.Mutex\n\tcount int\n}\n\nfunc (c *CheckoutCounter) CheckOut() {\n\tc.mu.Lock()\n\tdefer c.mu.Unlock()\n\tc.count++\n}\n\nfunc (c *CheckoutCounter) Total() int {\n\tc.mu.Lock()\n\tdefer c.mu.Unlock()\n\treturn c.count\n}\n\nfunc main() {\n\tcounter := &CheckoutCounter{}\n\tvar wg sync.WaitGroup\n\n\tfor i := 0; i < 100; i++ {\n\t\twg.Add(1)\n\t\tgo func() {\n\t\t\tdefer wg.Done()\n\t\t\tcounter.CheckOut()\n\t\t}()\n\t}\n\n\twg.Wait()\n\tfmt.Println(\"Total check-outs:\", counter.Total())\n}",
     "expectedOutput": [
       "Total check-outs: 100"
     ],
-    "successMessage": "100 patrons, 100 check-outs, exactly 100 every time. Without the mutex you would get random results between 1 and 100."
+    "successMessage": "Exactly 100. `count++` is really read, add one, write back. The mutex makes sure no two goroutines do those three steps at the same time."
   },
   {
-    "title": "Race condition — spot and fix it",
-    "instruction": "The code below has a race condition on `count`. Run it a few times — the result varies. Fix it by adding a `sync.Mutex` to protect `count`.",
-    "hint": "Add var mu sync.Mutex above the loop. Inside the goroutine: mu.Lock(); count++; mu.Unlock() — or use defer.",
-    "starter": "package main\n\nimport (\n\t\"fmt\"\n\t\"sync\"\n)\n\nfunc main() {\n\tcount := 0\n\tvar wg sync.WaitGroup\n\t// BUG: count is accessed without a lock — add sync.Mutex\n\n\tfor i := 0; i < 50; i++ {\n\t\twg.Add(1)\n\t\tgo func() {\n\t\t\tdefer wg.Done()\n\t\t\tcount++\n\t\t}()\n\t}\n\n\twg.Wait()\n\tfmt.Println(\"Check-outs:\", count)\n}",
+    "title": "Fix a data race",
+    "instruction": "This code has a **data race**: 50 goroutines run `count++` on the same variable with no lock. It may even print 50 here (the playground runs goroutines on a single thread), but on a multi-core machine updates can be lost, and either way the program is incorrect. `go run -race` on your machine reports the bug.\nFix it: declare `var mu sync.Mutex`, and wrap `count++` in `mu.Lock()` and `mu.Unlock()`.",
+    "hint": "var mu sync.Mutex next to wg, then inside the goroutine: mu.Lock(); count++; mu.Unlock()",
+    "starter": "package main\n\nimport (\n\t\"fmt\"\n\t\"sync\"\n)\n\nfunc main() {\n\tcount := 0\n\tvar wg sync.WaitGroup\n\t// TODO: add a sync.Mutex and hold it around count++\n\n\tfor i := 0; i < 50; i++ {\n\t\twg.Add(1)\n\t\tgo func() {\n\t\t\tdefer wg.Done()\n\t\t\tcount++ // DATA RACE: 50 goroutines touch count with no lock\n\t\t}()\n\t}\n\n\twg.Wait()\n\tfmt.Println(\"Check-outs:\", count)\n}",
+    "solution": "package main\n\nimport (\n\t\"fmt\"\n\t\"sync\"\n)\n\nfunc main() {\n\tcount := 0\n\tvar wg sync.WaitGroup\n\tvar mu sync.Mutex\n\n\tfor i := 0; i < 50; i++ {\n\t\twg.Add(1)\n\t\tgo func() {\n\t\t\tdefer wg.Done()\n\t\t\tmu.Lock()\n\t\t\tcount++\n\t\t\tmu.Unlock()\n\t\t}()\n\t}\n\n\twg.Wait()\n\tfmt.Println(\"Check-outs:\", count)\n}",
     "expectedOutput": [
       "Check-outs: 50"
     ],
     "codeChecks": [
-      {
-        "pattern": "sync\\.Mutex",
-        "required": true,
-        "message": "Add a sync.Mutex to protect the count variable."
-      },
-      {
-        "pattern": "\\.Lock\\(\\)",
-        "required": true,
-        "message": "Call mu.Lock() before incrementing count."
-      },
-      {
-        "pattern": "\\.Unlock\\(\\)",
-        "required": true,
-        "message": "Call mu.Unlock() after incrementing count."
-      }
+      { "pattern": "^\\s*(var\\s+\\w+\\s+sync\\.Mutex|\\w+\\s*:?=\\s*&?sync\\.Mutex\\{\\})", "required": true, "message": "Declare a mutex: var mu sync.Mutex" },
+      { "pattern": "^\\s*\\w+\\.Lock\\(\\)", "required": true, "message": "Call mu.Lock() before count++." },
+      { "pattern": "^\\s*(defer\\s+)?\\w+\\.Unlock\\(\\)", "required": true, "message": "Call mu.Unlock() after count++ (or defer it)." }
     ],
-    "successMessage": "Check-outs: 50, every single time. The mutex serialises access to count. Run `go test -race` to catch race conditions automatically."
+    "successMessage": "Now it is correct by design, not by luck. A race can pass every test on your laptop and still break in production, which is why `-race` exists."
   },
   {
-    "title": "Build a concurrent pipeline",
-    "instruction": "Build a three-stage concurrent book processing pipeline: `findBooks(ids ...int) <-chan string` sends formatted titles, `categorize(in <-chan string) <-chan string` prepends a genre, `head(in <-chan string, n int) <-chan string` limits output. Display the first 5 categorized books.",
-    "hint": "Each stage: make a channel, start a goroutine that reads from in and writes to out, returns the out channel. The head stage should use a counter and close early.",
-    "starter": "package main\n\nimport \"fmt\"\n\n// Build your pipeline here\n\nfunc main() {\n}",
+    "title": "Build a two-stage pipeline",
+    "instruction": "A pipeline chains stages with channels: each stage reads from one channel and writes to the next. `findBooks` is stage 1.\nWrite stage 2, `func categorize(in <-chan string) <-chan string`: make an `out` channel, start a goroutine that ranges over `in` and sends `\"Fiction: \" + title` to `out`, then closes `out`, and return `out`.\nIn `main`, range over `categorize(books)` instead of `books`. Expected: `Fiction: Book 1` up to `Fiction: Book 5`.",
+    "hint": "func categorize(in <-chan string) <-chan string { out := make(chan string); go func() { for title := range in { out <- \"Fiction: \" + title }; close(out) }(); return out }",
+    "starter": "package main\n\nimport \"fmt\"\n\n// Stage 1: send \"Book 1\", \"Book 2\", ... for each id, then close.\nfunc findBooks(ids ...int) <-chan string {\n\tout := make(chan string)\n\tgo func() {\n\t\tfor _, id := range ids {\n\t\t\tout <- fmt.Sprintf(\"Book %d\", id)\n\t\t}\n\t\tclose(out)\n\t}()\n\treturn out\n}\n\n// TODO: Stage 2: func categorize(in <-chan string) <-chan string\n// Start a goroutine that ranges over in, sends \"Fiction: \" + title to out,\n// and closes out when in is exhausted. Return out.\n\nfunc main() {\n\tbooks := findBooks(1, 2, 3, 4, 5)\n\t// TODO: pass books through categorize, then range over the result and print each item\n\tfor b := range books {\n\t\tfmt.Println(b)\n\t}\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\n// Stage 1: send \"Book 1\", \"Book 2\", ... for each id, then close.\nfunc findBooks(ids ...int) <-chan string {\n\tout := make(chan string)\n\tgo func() {\n\t\tfor _, id := range ids {\n\t\t\tout <- fmt.Sprintf(\"Book %d\", id)\n\t\t}\n\t\tclose(out)\n\t}()\n\treturn out\n}\n\n// Stage 2: prefix every title with its genre.\nfunc categorize(in <-chan string) <-chan string {\n\tout := make(chan string)\n\tgo func() {\n\t\tfor title := range in {\n\t\t\tout <- \"Fiction: \" + title\n\t\t}\n\t\tclose(out)\n\t}()\n\treturn out\n}\n\nfunc main() {\n\tbooks := findBooks(1, 2, 3, 4, 5)\n\tfor b := range categorize(books) {\n\t\tfmt.Println(b)\n\t}\n}",
     "expectedOutput": [
       "Fiction: Book 1",
       "Fiction: Book 2",
@@ -131,37 +126,9 @@
       "Fiction: Book 5"
     ],
     "codeChecks": [
-      {
-        "pattern": "func\\s+findBooks\\s*\\(",
-        "required": true,
-        "message": "Define a findBooks function that returns a channel."
-      },
-      {
-        "pattern": "func\\s+categorize\\s*\\(",
-        "required": true,
-        "message": "Define a categorize function that categorizes items from a channel."
-      },
-      {
-        "pattern": "func\\s+head\\s*\\(",
-        "required": true,
-        "message": "Define a head function that limits items from a channel."
-      },
-      {
-        "pattern": "<-chan string",
-        "required": true,
-        "message": "Each stage should return a <-chan string (receive-only channel)."
-      },
-      {
-        "pattern": "close\\(",
-        "required": true,
-        "message": "Close the output channel when your goroutine is done."
-      },
-      {
-        "pattern": "for\\s+\\w+\\s*:=\\s*range",
-        "required": true,
-        "message": "Use range to read from channels in each stage."
-      }
+      { "pattern": "^\\s*func\\s+categorize\\s*\\(\\s*\\w+\\s+<-chan\\s+string\\s*\\)\\s*<-chan\\s+string", "required": true, "message": "Define func categorize(in <-chan string) <-chan string." },
+      { "pattern": "func\\s+categorize[\\s\\S]*^\\s*close\\(", "required": true, "message": "Close the out channel in categorize when the input is exhausted." }
     ],
-    "successMessage": "A three-stage concurrent pipeline. Book IDs flow through stages — found, categorized, limited — each running concurrently. This is how Go handles data streaming at scale."
+    "successMessage": "Both stages run at the same time, handing books along as they go. `<-chan string` means receive-only, so the compiler stops anyone downstream from sending into a stage's output."
   }
 ]
