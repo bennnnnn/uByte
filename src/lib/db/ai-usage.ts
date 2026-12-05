@@ -1,4 +1,5 @@
 import { getSql } from "./client";
+import { getMaxAiCallsPerDay } from "./site-settings";
 
 const TABLE_MISSING = "42P01";
 
@@ -6,10 +7,8 @@ async function ensureAiUsageTables(): Promise<void> {
   /* schema via npm run migrate */
 }
 
-const MAX_AI_CALLS_PER_DAY = 200;
 const COOLDOWN_SECONDS = 10;
 
-export const AI_QUOTA_DAILY = MAX_AI_CALLS_PER_DAY;
 export const AI_COOLDOWN_SECONDS = COOLDOWN_SECONDS;
 
 /** Get today's usage count for user. Returns 0 if no row or table missing. */
@@ -50,10 +49,13 @@ export async function incrementTodayAiUsage(userId: number): Promise<void> {
   }
 }
 
-/** Check if user can make an AI call (under quota). */
+/**
+ * Check if user can make an AI call (under quota). The daily limit is the
+ * admin-editable `max_ai_calls_per_day` site setting (default 200).
+ */
 export async function canMakeAiCall(userId: number): Promise<{ allowed: boolean; used: number; limit: number }> {
-  const used = await getTodayAiUsageCount(userId);
-  return { allowed: used < MAX_AI_CALLS_PER_DAY, used, limit: MAX_AI_CALLS_PER_DAY };
+  const [used, limit] = await Promise.all([getTodayAiUsageCount(userId), getMaxAiCallsPerDay()]);
+  return { allowed: used < limit, used, limit };
 }
 
 /** Get last AI call time for cooldown. Returns null if never or table missing. */

@@ -51,7 +51,7 @@ export default function HomeFaq() {
             className="group rounded-2xl border border-zinc-200/80 bg-white px-6 py-1 shadow-sm transition-all open:border-indigo-200 open:shadow-lg open:shadow-indigo-500/5"
           >
             <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-left text-base font-bold text-zinc-900 [&::-webkit-details-marker]:hidden">
-              <h3>{item.question}</h3>
+              <span>{item.question}</span>
               <span
                 aria-hidden
                 className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-lg text-zinc-500 transition-all duration-300 group-open:rotate-45 group-open:bg-gradient-to-br group-open:from-indigo-500 group-open:to-fuchsia-500 group-open:text-white"

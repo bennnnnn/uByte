@@ -121,12 +121,13 @@ export function buildCourseJsonLd({
   name,
   description,
   url,
-  lessonCount,
+  totalMinutes,
 }: {
   name: string;
   description: string;
   url: string;
-  lessonCount?: number;
+  /** Sum of the tutorials' estimated minutes — becomes courseWorkload. */
+  totalMinutes?: number;
 }) {
   return {
     "@context": "https://schema.org",
@@ -141,7 +142,6 @@ export function buildCourseJsonLd({
       "@type": "Organization",
       name: APP_NAME,
       url: absoluteUrl("/"),
-      sameAs: absoluteUrl("/"),
     },
     offers: {
       "@type": "Offer",
@@ -153,7 +153,7 @@ export function buildCourseJsonLd({
     hasCourseInstance: {
       "@type": "CourseInstance",
       courseMode: "online",
-      ...(lessonCount !== undefined && { courseWorkload: `PT${Math.ceil(lessonCount * 5)}M` }),
+      ...(totalMinutes ? { courseWorkload: `PT${Math.round(totalMinutes)}M` } : {}),
     },
   };
 }
@@ -196,17 +196,19 @@ export function buildArticleJsonLd({
   };
 }
 
-/** ItemList of courses — lets search engines understand the catalog on a hub page. */
-export function buildCourseListJsonLd(
-  courses: { name: string; description: string; url: string; lessonCount?: number }[],
-) {
+/**
+ * Summary-style ItemList of course URLs for a hub page. Full Course details
+ * live on each course's own page (Google's recommended "summary page" pattern).
+ */
+export function buildCourseListJsonLd(name: string, urls: string[]) {
   return {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    itemListElement: courses.map((c, i) => {
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      const { ["@context"]: _ctx, ...course } = buildCourseJsonLd(c);
-      return { "@type": "ListItem", position: i + 1, item: course };
-    }),
+    name,
+    itemListElement: urls.map((url, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      url: absoluteUrl(url),
+    })),
   };
 }

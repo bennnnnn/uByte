@@ -42,7 +42,7 @@ export default function LanguageMarquee() {
           WebkitMaskImage: "linear-gradient(to right, transparent, #000 10%, #000 90%, transparent)",
         }}
       >
-        <div className="flex w-max animate-marquee gap-4 pr-4 group-hover/marquee:[animation-play-state:paused]">
+        <div className="flex w-max animate-marquee gap-4 pr-4 group-hover/marquee:[animation-play-state:paused] group-focus-within/marquee:[animation-play-state:paused]">
           {items.map((i) => chip(i, false))}
           {items.map((i) => chip(i, true))}
         </div>

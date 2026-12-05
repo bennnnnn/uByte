@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { getTotalLessonCount } from "@/lib/tutorial-steps";
-import { ALL_LANGUAGE_KEYS, LANGUAGES } from "@/lib/languages/registry";
+import { ALL_LANGUAGE_KEYS } from "@/lib/languages/registry";
 import { getPopularLanguages, getFallbackPopularLanguages } from "@/lib/db/home-popular";
 import { resolveHomeContinue } from "@/lib/retention-home";
 import {
@@ -95,15 +95,9 @@ export default async function Home() {
   const jsonLd = [
     buildSiteSearchJsonLd(),
     buildOrganizationJsonLd(),
-    buildFaqJsonLd(HOME_FAQ),
-    buildCourseListJsonLd(
-      ALL_LANGUAGE_KEYS.map((lang) => ({
-        name: `${LANGUAGES[lang].name} Programming Course`,
-        description: LANGUAGES[lang].seo.defaultDescription,
-        url: tutorialLangUrl(lang),
-        lessonCount: getTotalLessonCount(lang),
-      })),
-    ),
+    buildCourseListJsonLd("Free programming courses", ALL_LANGUAGE_KEYS.map(tutorialLangUrl)),
+    // FAQ is only rendered for guests — keep markup in sync with visible content.
+    ...(user ? [] : [buildFaqJsonLd(HOME_FAQ)]),
   ];
 
   return (
@@ -121,7 +115,7 @@ export default async function Home() {
         totalLessons={totalLessonCount}
         leftOff={leftOff}
         continueLang={continueLang}
-        isLoggedInServer={!!user}
+        serverUserName={user?.name ?? null}
       />
 
       {user ? (

@@ -186,7 +186,7 @@ export default async function TutorialLangLandingPage({
       name: `${config.name} Programming Course`,
       description: config.seo.defaultDescription,
       url: tutorialLangUrl(lang),
-      lessonCount: totalLessons,
+      totalMinutes,
     }),
     educationalLevel: trackMeta.bestFor.toLowerCase().includes("beginner") ? "Beginner" : "Beginner to Intermediate",
     teaches: trackMeta.outcomes,

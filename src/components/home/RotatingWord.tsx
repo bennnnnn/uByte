@@ -37,7 +37,7 @@ export default function RotatingWord({ words, interval = 2200, className = "", w
           aria-hidden={i !== index}
           className={`col-start-1 row-start-1 transition-all duration-500 ease-out ${wordClassName} ${
             i === index
-              ? "translate-y-0 opacity-100 blur-0"
+              ? "translate-y-0 opacity-100 blur-none"
               : i === (index - 1 + words.length) % words.length
                 ? "-translate-y-[0.6em] opacity-0 blur-sm"
                 : "translate-y-[0.6em] opacity-0 blur-sm"

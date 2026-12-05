@@ -170,7 +170,14 @@ export async function getAdminList(): Promise<AdminUserRow[]> {
 
 export async function adminDeleteUser(userId: number): Promise<void> {
   const sql = getSql();
-  await sql`DELETE FROM users WHERE id = ${userId}`;
+  // The retired referral program left a referral_conversions table whose
+  // referrer_id FK has no ON DELETE action on DBs that never ran migration 025.
+  // Clear those rows first when the table exists so deletes can't fail.
+  const [row] = await sql`SELECT to_regclass('public.referral_conversions') IS NOT NULL AS has_referrals`;
+  await sql.transaction([
+    ...(row?.has_referrals ? [sql`DELETE FROM referral_conversions WHERE referrer_id = ${userId}`] : []),
+    sql`DELETE FROM users WHERE id = ${userId}`,
+  ]);
 }
 
 export async function adminBanUser(userId: number): Promise<void> {

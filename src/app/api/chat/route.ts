@@ -4,6 +4,7 @@ import { withErrorHandling, requireAuth } from "@/lib/api-utils";
 import { verifyCsrf } from "@/lib/csrf";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { canMakeAiCall, incrementTodayAiUsage, isInCooldown, setLastAiCallAt } from "@/lib/db/ai-usage";
+import { isFeatureEnabled } from "@/lib/db/site-settings";
 import { getSteps } from "@/lib/tutorial-steps";
 import { getTutorialBySlug } from "@/lib/tutorials";
 import { callGateway, CHAT_MODEL } from "@/lib/ai/gateway-client";
@@ -46,6 +47,11 @@ export const POST = withErrorHandling("POST /api/chat", async (req: NextRequest)
 
   const { user, response } = await requireAuth();
   if (!user) return response;
+
+  // Every chat message gets an AI reply, so honour the admin AI master switch.
+  if (!await isFeatureEnabled("ai_enabled")) {
+    return NextResponse.json({ error: "AI features are currently unavailable" }, { status: 503 });
+  }
 
   const ip = getClientIp(req.headers);
   const { limited } = await checkRateLimit(`chat:${user.userId}:${ip}`, 20, 60_000);

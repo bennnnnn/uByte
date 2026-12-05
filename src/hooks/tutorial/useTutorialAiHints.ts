@@ -82,8 +82,8 @@ export function useTutorialAiHints(opts: {
         } else {
           setAiFeedback({
             friendly_one_liner:
-              r.status === 429 && typeof d?.message === "string"
-                ? d.message
+              r.status === 429 && typeof (d?.message ?? d?.error) === "string"
+                ? (d.message ?? d.error)
                 : "Hint is temporarily unavailable. Check the output above.",
             root_cause: r.status === 429 ? "rate_limited" : "ai_unavailable",
             evidence: [],

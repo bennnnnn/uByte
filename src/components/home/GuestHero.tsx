@@ -99,11 +99,11 @@ export default function GuestHero({ totalLessons }: { totalLessons: number }) {
               {stats.map((s) => (
                 <div
                   key={s.label}
-                  className="rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3 text-center backdrop-blur lg:text-left"
+                  className="flex flex-col-reverse justify-end rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3 text-center backdrop-blur lg:text-left"
                 >
-                  <dt className="sr-only">{s.label}</dt>
+                  {/* DOM order dt→dd (valid <dl>); flex-col-reverse shows the value on top */}
+                  <dt className="mt-0.5 text-xs font-medium text-zinc-400">{s.label}</dt>
                   <dd className="text-2xl font-black tracking-tight text-white">{s.value}</dd>
-                  <dd className="mt-0.5 text-xs font-medium text-zinc-400">{s.label}</dd>
                 </div>
               ))}
             </dl>
