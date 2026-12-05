@@ -1,103 +1,123 @@
 [
   {
     "title": "What is a map",
-    "instruction": "A map lets you look up a key (like an ISBN) and get its value (like a book title). Run this to look up two books by ISBN.",
+    "instruction": "A map lets you look up a key (like an ISBN) and get its value (like a book title). The type `map[string]string` means: keys are strings, values are strings.\nRun this to look up two books by ISBN.",
     "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tcatalog := map[string]string{\n\t\t\"978-0-14-044913-6\": \"The Odyssey\",\n\t\t\"978-0-06-112008-4\": \"To Kill a Mockingbird\",\n\t\t\"978-0-452-28423-4\": \"1984\",\n\t}\n\tfmt.Println(catalog[\"978-0-06-112008-4\"])\n\tfmt.Println(catalog[\"978-0-14-044913-6\"])\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tcatalog := map[string]string{\n\t\t\"978-0-14-044913-6\": \"The Odyssey\",\n\t\t\"978-0-06-112008-4\": \"To Kill a Mockingbird\",\n\t\t\"978-0-452-28423-4\": \"1984\",\n\t}\n\tfmt.Println(catalog[\"978-0-06-112008-4\"])\n\tfmt.Println(catalog[\"978-0-14-044913-6\"])\n}",
     "expectedOutput": ["To Kill a Mockingbird", "The Odyssey"],
-    "successMessage": "Look up by ISBN, get the book title. That's the entire concept of a map.",
-    "carryForward": true
+    "successMessage": "Look up by ISBN, get the book title. That's the entire concept of a map."
   },
   {
     "title": "Declare with make",
-    "instruction": "`make(map[string]int)` creates an empty map. Add two ISBNs with copy counts (3 and 5) and print the map.",
-    "hint": "copies[\"978-0-14-044913-6\"] = 3 then copies[\"978-0-06-112008-4\"] = 5 then fmt.Println(copies)",
-    "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tcopies := make(map[string]int)\n\t// TODO: Add first ISBN with 3 copies\n\t// TODO: Add second ISBN with 5 copies\n\t// TODO: Then print the map\n}",
-    "expectedOutput": [],
+    "instruction": "`make(map[string]int)` creates an empty map, ready to fill. You add an entry with `copies[key] = value`.\nAdd ISBN `\"978-0-14-044913-6\"` with `3` copies and ISBN `\"978-0-06-112008-4\"` with `5` copies. The program already prints the map.\nWhen you print a whole map, `fmt` sorts it by key, so you should see `map[978-0-06-112008-4:5 978-0-14-044913-6:3]`.",
+    "hint": "copies[\"978-0-14-044913-6\"] = 3\ncopies[\"978-0-06-112008-4\"] = 5",
+    "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tcopies := make(map[string]int)\n\t// TODO: Add ISBN 978-0-14-044913-6 with 3 copies\n\t// TODO: Add ISBN 978-0-06-112008-4 with 5 copies\n\tfmt.Println(copies)\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tcopies := make(map[string]int)\n\tcopies[\"978-0-14-044913-6\"] = 3\n\tcopies[\"978-0-06-112008-4\"] = 5\n\tfmt.Println(copies)\n}",
+    "expectedOutput": ["map[978-0-06-112008-4:5 978-0-14-044913-6:3]"],
     "codeChecks": [
-      { "pattern": "make\\(map\\[string\\]int\\)", "required": true, "message": "Keep the make(map[string]int) declaration." },
-      { "pattern": "copies\\[\"978-0-14-044913-6\"\\]\\s*=\\s*3", "required": true, "message": "Add ISBN: copies[\"978-0-14-044913-6\"] = 3" },
-      { "pattern": "copies\\[\"978-0-06-112008-4\"\\]\\s*=\\s*5", "required": true, "message": "Add ISBN: copies[\"978-0-06-112008-4\"] = 5" },
-      { "pattern": "Println\\(copies\\)", "required": true, "message": "Print the map: fmt.Println(copies)" },
-      { "pattern": "TODO", "required": false, "message": "Replace the TODO lines with your code." }
+      { "pattern": "copies\\[\"978-0-14-044913-6\"\\]\\s*=\\s*3", "required": true, "message": "Add the first book: copies[\"978-0-14-044913-6\"] = 3" },
+      { "pattern": "copies\\[\"978-0-06-112008-4\"\\]\\s*=\\s*5", "required": true, "message": "Add the second book: copies[\"978-0-06-112008-4\"] = 5" },
+      { "pattern": "TODO", "required": false, "message": "Replace the TODO comments with your code." }
     ],
-    "successMessage": "make(map[keyType]valueType) — empty catalog, ready to fill."
+    "successMessage": "make(map[keyType]valueType) gives you an empty catalog, and map[key] = value fills it."
   },
   {
     "title": "Add and update",
-    "instruction": "Adding and updating use the same syntax: `copies[\"ISBN\"] = N`. Add a new book with 6 copies, then update an existing one to 7, then print.",
-    "hint": "copies[\"978-1-566-19005-5\"] = 6 then copies[\"978-0-14-044913-6\"] = 7 then fmt.Println(copies)",
-    "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tcopies := map[string]int{\n\t\t\"978-0-14-044913-6\": 3,\n\t\t\"978-0-06-112008-4\": 5,\n\t}\n\tfmt.Println(copies)\n\t// TODO: Add new ISBN 978-1-566-19005-5 with 6 copies\n\t// TODO: Update The Odyssey (978-0-14-044913-6) to 7 copies\n\tfmt.Println(copies)\n}",
-    "expectedOutput": [],
+    "instruction": "Adding and updating use the same syntax: `copies[key] = value`. If the key is new, it is added. If it already exists, its value is replaced.\nAdd a new book `\"978-1-56619-005-5\"` with `6` copies, then update The Odyssey (`\"978-0-14-044913-6\"`) to `7` copies.\nThe second print should show `map[978-0-06-112008-4:5 978-0-14-044913-6:7 978-1-56619-005-5:6]`.",
+    "hint": "copies[\"978-1-56619-005-5\"] = 6\ncopies[\"978-0-14-044913-6\"] = 7",
+    "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tcopies := map[string]int{\n\t\t\"978-0-14-044913-6\": 3,\n\t\t\"978-0-06-112008-4\": 5,\n\t}\n\tfmt.Println(copies)\n\t// TODO: Add new ISBN 978-1-56619-005-5 with 6 copies\n\t// TODO: Update The Odyssey (978-0-14-044913-6) to 7 copies\n\tfmt.Println(copies)\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tcopies := map[string]int{\n\t\t\"978-0-14-044913-6\": 3,\n\t\t\"978-0-06-112008-4\": 5,\n\t}\n\tfmt.Println(copies)\n\tcopies[\"978-1-56619-005-5\"] = 6\n\tcopies[\"978-0-14-044913-6\"] = 7\n\tfmt.Println(copies)\n}",
+    "expectedOutput": ["map[978-0-06-112008-4:5 978-0-14-044913-6:3]", "map[978-0-06-112008-4:5 978-0-14-044913-6:7 978-1-56619-005-5:6]"],
     "codeChecks": [
-      { "pattern": "copies\\[\"978-1-566-19005-5\"\\]\\s*=\\s*6", "required": true, "message": "Add new book: copies[\"978-1-566-19005-5\"] = 6" },
-      { "pattern": "copies\\[\"978-0-14-044913-6\"\\]\\s*=\\s*7", "required": true, "message": "Update Odyssey: copies[\"978-0-14-044913-6\"] = 7" },
-      { "pattern": "TODO", "required": false, "message": "Replace the TODO lines with your code." }
+      { "pattern": "copies\\[\"978-1-56619-005-5\"\\]\\s*=\\s*6", "required": true, "message": "Add the new book: copies[\"978-1-56619-005-5\"] = 6" },
+      { "pattern": "copies\\[\"978-0-14-044913-6\"\\]\\s*=\\s*7", "required": true, "message": "Update The Odyssey: copies[\"978-0-14-044913-6\"] = 7" },
+      { "pattern": "TODO", "required": false, "message": "Replace the TODO comments with your code." }
     ],
     "successMessage": "Same syntax for insert and update. If the ISBN exists, the count changes. If not, it's created."
   },
   {
-    "title": "Read a value and check if it exists 🤯",
-    "instruction": "Reading a missing key returns zero — silently. But `count, ok := copies[\"ISBN\"]` tells you if it truly exists (ok=true) or not (ok=false). Check an ISBN that exists and one that doesn't.",
-    "hint": "count, ok := copies[\"978-0-14-044913-6\"] then fmt.Println(count, ok). Repeat for a missing ISBN.",
-    "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tcopies := map[string]int{\n\t\t\"978-0-14-044913-6\": 3,\n\t\t\"978-0-06-112008-4\": 5,\n\t}\n\t// TODO: Check if The Odyssey ISBN exists, print count and ok\n\t// TODO: Do the same for a made-up ISBN\n}",
+    "title": "Read a value and check if it exists",
+    "instruction": "Reading a missing key does not crash. It silently returns the zero value, which is why the starter prints `0` for an ISBN the library doesn't have.\nTo tell \"missing\" apart from \"really zero\", use the two-value form: `count, ok := copies[key]`. `ok` is `true` only if the key exists.\nLook up The Odyssey (`\"978-0-14-044913-6\"`) this way and print `count, ok`. Then look up any ISBN that isn't in the map (make one up) and print its two values too. You should see `3 true` and `0 false`.\nThe second time, `count` and `ok` already exist, so assign with `=` instead of `:=` (or pick new names).",
+    "hint": "count, ok := copies[\"978-0-14-044913-6\"]\nfmt.Println(count, ok)\ncount, ok = copies[\"978-0-00-000000-0\"]\nfmt.Println(count, ok)",
+    "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tcopies := map[string]int{\n\t\t\"978-0-14-044913-6\": 3,\n\t\t\"978-0-06-112008-4\": 5,\n\t}\n\tfmt.Println(copies[\"978-0-99-999999-9\"])\n\t// TODO: Look up The Odyssey with the two-value form and print count and ok\n\t// TODO: Look up an ISBN that is not in the map the same way and print both values\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tcopies := map[string]int{\n\t\t\"978-0-14-044913-6\": 3,\n\t\t\"978-0-06-112008-4\": 5,\n\t}\n\tfmt.Println(copies[\"978-0-99-999999-9\"])\n\tcount, ok := copies[\"978-0-14-044913-6\"]\n\tfmt.Println(count, ok)\n\tcount, ok = copies[\"978-0-00-000000-0\"]\n\tfmt.Println(count, ok)\n}",
     "expectedOutput": ["3 true", "0 false"],
     "codeChecks": [
-      { "pattern": "count,\\s*ok\\s*:=\\s*copies\\[\"978-0-14-044913-6\"\\]", "required": true, "message": "Use the two-value form: count, ok := copies[\"978-0-14-044913-6\"]" },
-      { "pattern": "copies\\[\"978-0-99999999-9\"\\]", "required": true, "message": "Also check for a missing ISBN." },
-      { "pattern": "TODO", "required": false, "message": "Replace the TODO lines with your code." }
+      { "pattern": "\\w+\\s*,\\s*\\w+\\s*:?=\\s*copies\\[\"978-0-14-044913-6\"\\]", "required": true, "message": "Use the two-value form for The Odyssey: count, ok := copies[\"978-0-14-044913-6\"]" },
+      { "pattern": "(\\w+\\s*,\\s*\\w+\\s*:?=\\s*copies\\[[\\s\\S]*){2}", "required": true, "message": "Use the two-value form a second time, for an ISBN that isn't in the map." },
+      { "pattern": "TODO", "required": false, "message": "Replace the TODO comments with your code." }
     ],
-    "successMessage": "count, ok — the ok idiom. It's Go's standard pattern for safe lookups. You'll use this everywhere."
+    "successMessage": "count, ok is called the \"comma ok\" idiom. It's Go's standard pattern for safe lookups, and you'll see it everywhere."
   },
   {
     "title": "Delete a key",
-    "instruction": "`delete(map, key)` removes a key-value pair. Delete two books from the catalog and print the result.",
-    "hint": "delete(copies, \"978-0-06-112008-4\") then delete(copies, \"978-0-452-28423-4\") then fmt.Println(copies)",
-    "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tcopies := map[string]int{\n\t\t\"978-0-14-044913-6\": 3,\n\t\t\"978-0-06-112008-4\": 5,\n\t\t\"978-0-452-28423-4\": 2,\n\t\t\"978-0-618-00221-3\": 4,\n\t}\n\tfmt.Println(copies)\n\t// TODO: Delete Mockingbird and 1984 before the final print\n\tfmt.Println(copies)\n}",
-    "expectedOutput": [],
+    "instruction": "`delete(copies, key)` removes a key and its value. `len(copies)` tells you how many entries are left.\nDelete To Kill a Mockingbird (`\"978-0-06-112008-4\"`) and 1984 (`\"978-0-452-28423-4\"`) before the second print. Then print the count with `fmt.Println(\"Books left:\", len(copies))`, which should show `Books left: 2`.",
+    "hint": "delete(copies, \"978-0-06-112008-4\")\ndelete(copies, \"978-0-452-28423-4\")",
+    "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tcopies := map[string]int{\n\t\t\"978-0-14-044913-6\": 3,\n\t\t\"978-0-06-112008-4\": 5,\n\t\t\"978-0-452-28423-4\": 2,\n\t\t\"978-0-618-00221-3\": 4,\n\t}\n\tfmt.Println(copies)\n\t// TODO: Delete To Kill a Mockingbird and 1984\n\tfmt.Println(copies)\n\t// TODO: Print \"Books left:\" followed by the number of entries\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tcopies := map[string]int{\n\t\t\"978-0-14-044913-6\": 3,\n\t\t\"978-0-06-112008-4\": 5,\n\t\t\"978-0-452-28423-4\": 2,\n\t\t\"978-0-618-00221-3\": 4,\n\t}\n\tfmt.Println(copies)\n\tdelete(copies, \"978-0-06-112008-4\")\n\tdelete(copies, \"978-0-452-28423-4\")\n\tfmt.Println(copies)\n\tfmt.Println(\"Books left:\", len(copies))\n}",
+    "expectedOutput": ["map[978-0-14-044913-6:3 978-0-618-00221-3:4]", "Books left: 2"],
     "codeChecks": [
-      { "pattern": "delete\\(copies,\\s*\"978-0-06-112008-4\"\\)", "required": true, "message": "Delete Mockingbird: delete(copies, \"978-0-06-112008-4\")" },
-      { "pattern": "delete\\(copies,\\s*\"978-0-452-28423-4\"\\)", "required": true, "message": "Delete 1984: delete(copies, \"978-0-452-28423-4\")" },
-      { "pattern": "TODO", "required": false, "message": "Replace the TODO comment with your delete calls." }
+      { "pattern": "delete\\(\\s*copies\\s*,\\s*\"978-0-06-112008-4\"\\s*\\)", "required": true, "message": "Delete Mockingbird: delete(copies, \"978-0-06-112008-4\")" },
+      { "pattern": "delete\\(\\s*copies\\s*,\\s*\"978-0-452-28423-4\"\\s*\\)", "required": true, "message": "Delete 1984: delete(copies, \"978-0-452-28423-4\")" },
+      { "pattern": "len\\(\\s*copies\\s*\\)", "required": true, "message": "Use len(copies) to print how many books are left." },
+      { "pattern": "TODO", "required": false, "message": "Replace the TODO comments with your code." }
     ],
-    "successMessage": "delete() takes the map and the key. Two books removed, the rest unaffected."
+    "successMessage": "delete() takes the map and the key. Deleting a key that isn't there is fine too: it simply does nothing."
   },
   {
     "title": "Loop over a map",
-    "instruction": "`for isbn, count := range catalog` iterates every entry. Important: maps are unordered — the order may change each run. Loop and print each ISBN and its count.",
-    "hint": "for isbn, count := range catalog { fmt.Printf(\"%s: %d\\n\", isbn, count) }",
-    "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tcatalog := map[string]int{\n\t\t\"978-0-14-044913-6\": 3,\n\t\t\"978-0-06-112008-4\": 5,\n\t\t\"978-0-452-28423-4\": 2,\n\t}\n\t// TODO: Loop through the catalog and print each ISBN and count\n}",
-    "expectedOutput": [],
+    "instruction": "`for isbn, count := range catalog { ... }` visits every entry: `isbn` gets the key, `count` gets the value. (Write `for isbn := range catalog` if you only need keys.)\nLoop over the catalog and print each entry as `ISBN: count`, for example `978-0-14-044913-6: 3`.\nImportant: maps have no order. Run it a few times and the lines may come out in a different order each time.",
+    "hint": "for isbn, count := range catalog {\n\tfmt.Printf(\"%s: %d\\n\", isbn, count)\n}",
+    "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tcatalog := map[string]int{\n\t\t\"978-0-14-044913-6\": 3,\n\t\t\"978-0-06-112008-4\": 5,\n\t\t\"978-0-452-28423-4\": 2,\n\t}\n\t// TODO: Loop over the catalog and print each ISBN and its count\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tcatalog := map[string]int{\n\t\t\"978-0-14-044913-6\": 3,\n\t\t\"978-0-06-112008-4\": 5,\n\t\t\"978-0-452-28423-4\": 2,\n\t}\n\tfor isbn, count := range catalog {\n\t\tfmt.Printf(\"%s: %d\\n\", isbn, count)\n\t}\n}",
+    "expectedOutput": ["978-0-14-044913-6: 3", "978-0-06-112008-4: 5", "978-0-452-28423-4: 2"],
     "codeChecks": [
       { "pattern": "range\\s+catalog", "required": true, "message": "Use range to loop: for isbn, count := range catalog" },
-      { "pattern": "Printf\\(\"", "required": true, "message": "Use fmt.Printf to format the output." },
-      { "pattern": "TODO", "required": false, "message": "Replace the TODO comment with your loop." }
+      { "pattern": "TODO", "required": false, "message": "Replace the TODO comments with your code." }
     ],
-    "successMessage": "Looping works. But note: the output order may vary each run — maps have no guaranteed order."
+    "successMessage": "Every entry visited. But remember: range over a map gives a random order, on purpose, so nobody accidentally relies on it."
+  },
+  {
+    "title": "Loop in a predictable order",
+    "instruction": "When order matters (a printed report, a test), collect the keys into a slice, sort it, then loop over the sorted slice. `slices.Sort(keys)` from the standard `slices` package sorts a slice in place.\nRange over `catalog` and `append` each ISBN to `keys`. The starter then sorts and prints them, which should show `[978-0-06-112008-4 978-0-14-044913-6 978-0-452-28423-4]`.\nFinally, loop over `keys` and print each entry as `ISBN: count`, looking the count up with `catalog[isbn]`.",
+    "hint": "for isbn := range catalog {\n\tkeys = append(keys, isbn)\n}\n\nfor _, isbn := range keys {\n\tfmt.Printf(\"%s: %d\\n\", isbn, catalog[isbn])\n}",
+    "starter": "package main\n\nimport (\n\t\"fmt\"\n\t\"slices\"\n)\n\nfunc main() {\n\tcatalog := map[string]int{\n\t\t\"978-0-452-28423-4\": 2,\n\t\t\"978-0-14-044913-6\": 3,\n\t\t\"978-0-06-112008-4\": 5,\n\t}\n\tkeys := []string{}\n\t// TODO: Range over catalog and append each ISBN to keys\n\tslices.Sort(keys)\n\tfmt.Println(keys)\n\t// TODO: Loop over keys and print each ISBN and its count\n}",
+    "solution": "package main\n\nimport (\n\t\"fmt\"\n\t\"slices\"\n)\n\nfunc main() {\n\tcatalog := map[string]int{\n\t\t\"978-0-452-28423-4\": 2,\n\t\t\"978-0-14-044913-6\": 3,\n\t\t\"978-0-06-112008-4\": 5,\n\t}\n\tkeys := []string{}\n\tfor isbn := range catalog {\n\t\tkeys = append(keys, isbn)\n\t}\n\tslices.Sort(keys)\n\tfmt.Println(keys)\n\tfor _, isbn := range keys {\n\t\tfmt.Printf(\"%s: %d\\n\", isbn, catalog[isbn])\n\t}\n}",
+    "expectedOutput": ["[978-0-06-112008-4 978-0-14-044913-6 978-0-452-28423-4]", "978-0-06-112008-4: 5", "978-0-14-044913-6: 3", "978-0-452-28423-4: 2"],
+    "codeChecks": [
+      { "pattern": "range\\s+catalog", "required": true, "message": "Range over catalog to collect the keys." },
+      { "pattern": "append\\(\\s*keys\\s*,", "required": true, "message": "Append each ISBN to keys: keys = append(keys, isbn)" },
+      { "pattern": "range\\s+keys", "required": true, "message": "Loop over the sorted keys: for _, isbn := range keys" },
+      { "pattern": "TODO", "required": false, "message": "Replace the TODO comments with your code." }
+    ],
+    "successMessage": "Sorted keys, predictable output. This collect-sort-loop pattern is how Go programs print maps in a stable order."
   },
   {
     "title": "Map with slice values",
-    "instruction": "A map's value can be a slice: `map[string][]string` maps a member ID to their checked-out books. Add member M003 with two books, then print all.",
-    "hint": "loans[\"M003\"] = []string{\"978-0-14-044913-6\", \"978-0-06-112008-4\"}",
-    "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tloans := map[string][]string{\n\t\t\"M001\": {\"978-0-14-044913-6\", \"978-0-06-112008-4\", \"978-0-452-28423-4\"},\n\t\t\"M002\": {\"978-0-618-00221-3\", \"978-0-14-243718-1\"},\n\t}\n\t// TODO: Add member M003 with two checked-out books\n\tfor id, books := range loans {\n\t\tfmt.Println(id, \":\", books)\n\t}\n}",
-    "expectedOutput": [],
+    "instruction": "A map's value can be a slice: `map[string][]string` maps a member ID to the titles they have borrowed.\nGive member `\"M003\"` a new list with `\"The Hobbit\"` and `\"Beloved\"`. Then add `\"Persuasion\"` to M002's list with `append` and store the result back in the map.\nYou should see `M003 has [The Hobbit Beloved]` and `M002 has [Emma Persuasion]`.",
+    "hint": "loans[\"M003\"] = []string{\"The Hobbit\", \"Beloved\"}\nloans[\"M002\"] = append(loans[\"M002\"], \"Persuasion\")",
+    "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tloans := map[string][]string{\n\t\t\"M001\": {\"Dune\", \"1984\"},\n\t\t\"M002\": {\"Emma\"},\n\t}\n\t// TODO: Give member M003 two books: \"The Hobbit\" and \"Beloved\"\n\t// TODO: Append \"Persuasion\" to M002's list\n\tfor id, books := range loans {\n\t\tfmt.Printf(\"%s has %v\\n\", id, books)\n\t}\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tloans := map[string][]string{\n\t\t\"M001\": {\"Dune\", \"1984\"},\n\t\t\"M002\": {\"Emma\"},\n\t}\n\tloans[\"M003\"] = []string{\"The Hobbit\", \"Beloved\"}\n\tloans[\"M002\"] = append(loans[\"M002\"], \"Persuasion\")\n\tfor id, books := range loans {\n\t\tfmt.Printf(\"%s has %v\\n\", id, books)\n\t}\n}",
+    "expectedOutput": ["M001 has [Dune 1984]", "M002 has [Emma Persuasion]", "M003 has [The Hobbit Beloved]"],
     "codeChecks": [
-      { "pattern": "loans\\[\"M003\"\\]\\s*=\\s*\\[\\]string\\{", "required": true, "message": "Add member: loans[\"M003\"] = []string{...}" },
-      { "pattern": "TODO", "required": false, "message": "Replace the TODO comment with your assignment." }
+      { "pattern": "loans\\[\"M003\"\\]\\s*=\\s*\\[\\]string\\{", "required": true, "message": "Add member M003: loans[\"M003\"] = []string{...}" },
+      { "pattern": "loans\\[\"M002\"\\]\\s*=\\s*append\\(\\s*loans\\[\"M002\"\\]", "required": true, "message": "Append to M002: loans[\"M002\"] = append(loans[\"M002\"], \"Persuasion\")" },
+      { "pattern": "TODO", "required": false, "message": "Replace the TODO comments with your code." }
     ],
-    "successMessage": "map[string][]string — one member ID, many borrowed books. You'll see this pattern a lot."
+    "successMessage": "map[string][]string: one member ID, many borrowed books. Appending to a missing key works too, because the zero value of a slice is an empty (nil) slice."
   },
   {
     "title": "Build a genre counter",
-    "instruction": "Loop through a genres slice and count each genre. `genreCounts[genre]++` works because Go returns 0 for missing keys. Add the loop and print the counts.",
-    "hint": "for _, genre := range genres { genreCounts[genre]++ } then fmt.Println(genreCounts)",
-    "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tgenres := []string{\"fiction\", \"non-fiction\", \"fiction\", \"science\", \"fiction\", \"history\", \"science\"}\n\tgenreCounts := make(map[string]int)\n\t// TODO: Loop through genres and count each one\n\t// TODO: After the loop, print genreCounts\n}",
-    "expectedOutput": [],
+    "instruction": "Loop through the `genres` slice and count each genre in `genreCounts`. `genreCounts[genre]++` works even for a genre you haven't seen yet, because a missing key reads as 0.\nThe final print should show `map[fiction:3 history:1 non-fiction:1 science:2]`.",
+    "hint": "for _, genre := range genres {\n\tgenreCounts[genre]++\n}",
+    "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tgenres := []string{\"fiction\", \"non-fiction\", \"fiction\", \"science\", \"fiction\", \"history\", \"science\"}\n\tgenreCounts := make(map[string]int)\n\t// TODO: Loop through genres and count each one\n\tfmt.Println(genreCounts)\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tgenres := []string{\"fiction\", \"non-fiction\", \"fiction\", \"science\", \"fiction\", \"history\", \"science\"}\n\tgenreCounts := make(map[string]int)\n\tfor _, genre := range genres {\n\t\tgenreCounts[genre]++\n\t}\n\tfmt.Println(genreCounts)\n}",
+    "expectedOutput": ["map[fiction:3 history:1 non-fiction:1 science:2]"],
     "codeChecks": [
-      { "pattern": "genreCounts\\[genre\\]\\+\\+|genreCounts\\[genre\\]\\s*\\+=\\s*1", "required": true, "message": "Increment the count: genreCounts[genre]++" },
-      { "pattern": "range\\s+genres", "required": true, "message": "Loop through the genres slice." },
-      { "pattern": "Println\\(genreCounts\\)", "required": true, "message": "Print genreCounts: fmt.Println(genreCounts)" },
-      { "pattern": "TODO", "required": false, "message": "Replace the TODO lines with your code." }
+      { "pattern": "range\\s+genres", "required": true, "message": "Loop through the genres slice: for _, genre := range genres" },
+      { "pattern": "genreCounts\\[\\s*\\w+\\s*\\]\\s*(\\+\\+|\\+=\\s*1)", "required": true, "message": "Increment the count: genreCounts[genre]++" },
+      { "pattern": "TODO", "required": false, "message": "Replace the TODO comments with your code." }
     ],
-    "successMessage": "Genre counter done. This exact pattern powers library analytics and circulation reports."
+    "successMessage": "Genre counter done. Counting with a map is one of the most common patterns in Go: word counts, visitor stats, circulation reports."
   }
 ]

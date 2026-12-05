@@ -1,10 +1,10 @@
 ---
 title: "Interfaces"
 description: "Write code that works with anything. Interfaces let you define behaviour without caring about the concrete type."
-order: 16
+order: 18
 difficulty: "intermediate"
-estimatedMinutes: 26
-concepts: ["interfaces", "implicit implementation", "polymorphism", "empty interface", "type assertion", "type switch", "io.Writer", "Stringer"]
+estimatedMinutes: 28
+concepts: ["interfaces", "implicit implementation", "polymorphism", "fmt.Stringer", "type assertion", "type switch", "empty interface (any)", "interface embedding"]
 ---
 
 ## What something can do, not what it is
@@ -14,5 +14,3 @@ In Go, an interface defines a set of methods. Any type that has those methods au
 This is Go's most powerful feature. It lets you write functions that accept any type that can do a certain thing. A `Shape` that can calculate its `Area()`. A `Writer` that can `Write()` bytes. A `Stringer` that knows how to turn itself into a string.
 
 Your code stays flexible. Your types stay decoupled. Everything just works.
-
-Thirteen steps.

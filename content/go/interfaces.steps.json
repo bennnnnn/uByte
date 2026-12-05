@@ -1,132 +1,136 @@
 [
   {
     "title": "What is an interface",
-    "instruction": "An interface is like a library card catalog. It lists what you need to *do* — not who you need to *be*.\n\"Must be able to `Title() string`\" — any type that has that method qualifies. Book? Yes. Magazine? Yes.\nRun this — both Book and Magazine satisfy the `Media` interface because they both have `Title()`.",
-    "starter": "package main\n\nimport \"fmt\"\n\ntype Media interface {\n\tTitle() string\n}\n\ntype Book struct{ Name string }\ntype Magazine struct{ Name string }\n\nfunc (b Book) Title() string    { return b.Name }\nfunc (m Magazine) Title() string { return m.Name }\n\nfunc printTitle(m Media) {\n\tfmt.Println(m.Title())\n}\n\nfunc main() {\n\tprintTitle(Book{Name: \"The Go Programming Language\"})\n\tprintTitle(Magazine{Name: \"ACM Queue\"})\n}",
+    "instruction": "An interface is like a library's borrowing rule: it lists what an item must be able to do, not what it is.\n`type Media interface { Title() string }` means \"anything with a `Title() string` method\". Book? Yes. Magazine? Yes.\nRun this. `printTitle` accepts any `Media`, and both `Book` and `Magazine` qualify because they both have `Title()`.",
+    "starter": "package main\n\nimport \"fmt\"\n\ntype Media interface {\n\tTitle() string\n}\n\ntype Book struct{ Name string }\ntype Magazine struct{ Name string }\n\nfunc (b Book) Title() string     { return b.Name }\nfunc (m Magazine) Title() string { return m.Name }\n\nfunc printTitle(m Media) {\n\tfmt.Println(m.Title())\n}\n\nfunc main() {\n\tprintTitle(Book{Name: \"The Go Programming Language\"})\n\tprintTitle(Magazine{Name: \"ACM Queue\"})\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\ntype Media interface {\n\tTitle() string\n}\n\ntype Book struct{ Name string }\ntype Magazine struct{ Name string }\n\nfunc (b Book) Title() string     { return b.Name }\nfunc (m Magazine) Title() string { return m.Name }\n\nfunc printTitle(m Media) {\n\tfmt.Println(m.Title())\n}\n\nfunc main() {\n\tprintTitle(Book{Name: \"The Go Programming Language\"})\n\tprintTitle(Magazine{Name: \"ACM Queue\"})\n}",
     "expectedOutput": ["The Go Programming Language", "ACM Queue"],
-    "successMessage": "Book says its title, Magazine says its title — but `printTitle()` didn't care which one it got. It just asked: \"Can you Title()?\" That's the power of interfaces.",
-    "carryForward": true
+    "successMessage": "Book gave its title, Magazine gave its title, and printTitle didn't care which one it got. It only asked: \"Can you Title()?\" That's the power of interfaces."
   },
   {
     "title": "Define and satisfy an interface",
-    "instruction": "Your turn. Define a `Media` interface that requires `Pages() int`.\nThen make both `Book` and `Audiobook` satisfy it by adding `Pages()` methods.\nIf it has `Pages()`, it's Media. Period.",
-    "hint": "type Media interface { Pages() int }  func (b Book) Pages() int { return b.PageCount }  func (a Audiobook) Pages() int { return a.LengthMinutes / 2 }",
-    "starter": "package main\n\nimport \"fmt\"\n\n// TODO: define Media interface with Pages() int\n\ntype Book struct{ PageCount int }\ntype Audiobook struct{ LengthMinutes int }\n\n// TODO: add Pages() to Book\n// TODO: add Pages() to Audiobook\n\nfunc printPages(m Media) {\n\tfmt.Printf(\"Pages: %d\\n\", m.Pages())\n}\n\nfunc main() {\n\tprintPages(Book{PageCount: 320})\n\tprintPages(Audiobook{LengthMinutes: 720})\n}",
+    "instruction": "Your turn. Define a `Media` interface that requires one method: `Pages() int`.\nThen make both types satisfy it. `Book`'s `Pages()` returns its `PageCount`. For `Audiobook`, count one page per two minutes of listening: return `LengthMinutes / 2`.\nYou should see `Pages: 320` and `Pages: 360`.",
+    "hint": "type Media interface {\n\tPages() int\n}\n\nfunc (b Book) Pages() int      { return b.PageCount }\nfunc (a Audiobook) Pages() int { return a.LengthMinutes / 2 }",
+    "starter": "package main\n\nimport \"fmt\"\n\n// TODO: define the Media interface\n\ntype Book struct{ PageCount int }\ntype Audiobook struct{ LengthMinutes int }\n\n// TODO: add a Pages method to Book\n// TODO: add a Pages method to Audiobook\n\nfunc printPages(m Media) {\n\tfmt.Printf(\"Pages: %d\\n\", m.Pages())\n}\n\nfunc main() {\n\tprintPages(Book{PageCount: 320})\n\tprintPages(Audiobook{LengthMinutes: 720})\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\ntype Media interface {\n\tPages() int\n}\n\ntype Book struct{ PageCount int }\ntype Audiobook struct{ LengthMinutes int }\n\nfunc (b Book) Pages() int      { return b.PageCount }\nfunc (a Audiobook) Pages() int { return a.LengthMinutes / 2 }\n\nfunc printPages(m Media) {\n\tfmt.Printf(\"Pages: %d\\n\", m.Pages())\n}\n\nfunc main() {\n\tprintPages(Book{PageCount: 320})\n\tprintPages(Audiobook{LengthMinutes: 720})\n}",
     "expectedOutput": ["Pages: 320", "Pages: 360"],
     "codeChecks": [
-      { "pattern": "type\\s+Media\\s+interface\\s*\\{", "required": true, "message": "Define the Media interface: type Media interface { ... }" },
-      { "pattern": "Pages\\s*\\(\\s*\\)\\s*int", "required": true, "message": "The interface must require Pages() int." },
-      { "pattern": "func\\s*\\(\\s*\\w+\\s+Book\\s*\\)\\s*Pages", "required": true, "message": "Add Pages() method to Book." },
-      { "pattern": "func\\s*\\(\\s*\\w+\\s+Audiobook\\s*\\)\\s*Pages", "required": true, "message": "Add Pages() method to Audiobook." },
+      { "pattern": "type\\s+Media\\s+interface\\s*\\{\\s*Pages\\s*\\(\\s*\\)\\s*int\\s*\\}", "required": true, "message": "Define the interface: type Media interface { Pages() int }" },
+      { "pattern": "func\\s*\\(\\s*\\w+\\s+Book\\s*\\)\\s*Pages\\s*\\(", "required": true, "message": "Add a Pages() int method to Book." },
+      { "pattern": "func\\s*\\(\\s*\\w+\\s+Audiobook\\s*\\)\\s*Pages\\s*\\(", "required": true, "message": "Add a Pages() int method to Audiobook." },
       { "pattern": "TODO", "required": false, "message": "Replace the TODO comments with your code." }
     ],
-    "successMessage": "Two different types, one interface. Go doesn't care about inheritance or class trees — just \"do you have the method?\""
+    "successMessage": "Two different types, one interface. Go doesn't care about inheritance or class trees, only \"do you have the method?\""
   },
   {
-    "title": "aha — a slice of interfaces treats everything the same",
-    "instruction": "Because all three media types satisfy `Media`, you can store them in a `[]Media` and treat them uniformly.\nAdd an `Audiobook` to the media slice, then loop through and call `describe` on each.",
-    "hint": "items := []Media{Book{...}, Magazine{...}, Audiobook{...}}",
-    "starter": "package main\n\nimport \"fmt\"\n\ntype Media interface {\n\tTitle() string\n\tDuration() string\n}\n\ntype Book struct{ TitleName string }\ntype Magazine struct{ TitleName string }\ntype Audiobook struct{ TitleName string }\n\nfunc (b Book) Title() string     { return b.TitleName }\nfunc (m Magazine) Title() string  { return m.TitleName }\nfunc (a Audiobook) Title() string { return a.TitleName }\n\nfunc (b Book) Duration() string     { return \"6h read\" }\nfunc (m Magazine) Duration() string  { return \"30m read\" }\nfunc (a Audiobook) Duration() string { return \"4h listen\" }\n\nfunc describe(m Media) {\n\tfmt.Printf(\"%s — %s\\n\", m.Title(), m.Duration())\n}\n\nfunc main() {\n\titems := []Media{\n\t\tBook{TitleName: \"Go in Action\"},\n\t\tMagazine{TitleName: \"Nature\"},\n\t\t// TODO: add Audiobook{TitleName: \"Atomic Habits\"}\n\t}\n\tfor _, m := range items {\n\t\tdescribe(m)\n\t}\n}",
-    "expectedOutput": ["Go in Action — 6h read", "Nature — 30m read", "Atomic Habits — 4h listen"],
+    "title": "A slice of interfaces treats everything the same",
+    "instruction": "Because all three types satisfy `Media`, you can store them together in a `[]Media` and handle them uniformly.\nAdd `Audiobook{TitleName: \"Atomic Habits\"}` to the `items` slice. The loop then describes it too, and you should see `Atomic Habits` with `4h listen`.",
+    "hint": "Audiobook{TitleName: \"Atomic Habits\"},",
+    "starter": "package main\n\nimport \"fmt\"\n\ntype Media interface {\n\tTitle() string\n\tDuration() string\n}\n\ntype Book struct{ TitleName string }\ntype Magazine struct{ TitleName string }\ntype Audiobook struct{ TitleName string }\n\nfunc (b Book) Title() string      { return b.TitleName }\nfunc (m Magazine) Title() string  { return m.TitleName }\nfunc (a Audiobook) Title() string { return a.TitleName }\n\nfunc (b Book) Duration() string      { return \"6h read\" }\nfunc (m Magazine) Duration() string  { return \"30m read\" }\nfunc (a Audiobook) Duration() string { return \"4h listen\" }\n\nfunc describe(m Media) {\n\tfmt.Printf(\"%s — %s\\n\", m.Title(), m.Duration())\n}\n\nfunc main() {\n\titems := []Media{\n\t\tBook{TitleName: \"Go in Action\"},\n\t\tMagazine{TitleName: \"Nature\"},\n\t\t// TODO: add an Audiobook titled \"Atomic Habits\"\n\t}\n\tfor _, m := range items {\n\t\tdescribe(m)\n\t}\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\ntype Media interface {\n\tTitle() string\n\tDuration() string\n}\n\ntype Book struct{ TitleName string }\ntype Magazine struct{ TitleName string }\ntype Audiobook struct{ TitleName string }\n\nfunc (b Book) Title() string      { return b.TitleName }\nfunc (m Magazine) Title() string  { return m.TitleName }\nfunc (a Audiobook) Title() string { return a.TitleName }\n\nfunc (b Book) Duration() string      { return \"6h read\" }\nfunc (m Magazine) Duration() string  { return \"30m read\" }\nfunc (a Audiobook) Duration() string { return \"4h listen\" }\n\nfunc describe(m Media) {\n\tfmt.Printf(\"%s — %s\\n\", m.Title(), m.Duration())\n}\n\nfunc main() {\n\titems := []Media{\n\t\tBook{TitleName: \"Go in Action\"},\n\t\tMagazine{TitleName: \"Nature\"},\n\t\tAudiobook{TitleName: \"Atomic Habits\"},\n\t}\n\tfor _, m := range items {\n\t\tdescribe(m)\n\t}\n}",
+    "expectedOutput": ["Go in Action", "Nature", "Atomic Habits — 4h listen"],
     "codeChecks": [
-      { "pattern": "Audiobook\\{TitleName:\\s*\"Atomic Habits\"\\}", "required": true, "message": "Add Audiobook{TitleName: \"Atomic Habits\"} to the media slice." },
-      { "pattern": "TODO", "required": false, "message": "Replace the TODO comment with your code." }
+      { "pattern": "^\\s*Audiobook\\{\\s*TitleName:\\s*\"Atomic Habits\"\\s*\\}", "required": true, "message": "Add Audiobook{TitleName: \"Atomic Habits\"} to the items slice." },
+      { "pattern": "TODO", "required": false, "message": "Replace the TODO comments with your code." }
     ],
-    "successMessage": "Three different types in one slice, one loop, one function. This is the power of interfaces."
+    "successMessage": "Three different types in one slice, one loop, one function. This is polymorphism, Go style."
   },
   {
     "title": "The Stringer interface",
-    "instruction": "Remember `String()` from the Methods chapter? That was an interface all along.\n`fmt.Stringer` requires one method: `String() string`. Any type with that method gets printed beautifully by `fmt.Println`.\nAdd `String()` to `Book` so it prints as `\"The Great Gatsby\" by F. Scott Fitzgerald`.",
-    "hint": "func (b Book) String() string { return fmt.Sprintf(\"\\\"%s\\\" by %s\", b.Title, b.Author) }",
-    "starter": "package main\n\nimport \"fmt\"\n\ntype Book struct {\n\tTitle, Author string\n}\n\n// TODO: add String() string method to Book\n\nfunc main() {\n\tb := Book{Title: \"The Great Gatsby\", Author: \"F. Scott Fitzgerald\"}\n\tfmt.Println(b)\n}",
-    "expectedOutput": ["\"The Great Gatsby\" by F. Scott Fitzgerald"],
+    "instruction": "Remember `String()` from the Methods tutorial? That was an interface all along.\n`fmt.Stringer` is an interface with one method, `String() string`. When you print a value, `fmt` checks whether it's a Stringer and, if so, uses your method.\nAdd `String()` to `Book` so a book prints as the quoted title, then `by`, then the author: `\"The Great Gatsby\" by F. Scott Fitzgerald`. (Tip: the `%q` verb prints a string with quotes around it.)",
+    "hint": "func (b Book) String() string {\n\treturn fmt.Sprintf(\"%q by %s\", b.Title, b.Author)\n}",
+    "starter": "package main\n\nimport \"fmt\"\n\ntype Book struct {\n\tTitle, Author string\n}\n\n// TODO: add a String() string method to Book\n\nfunc main() {\n\tfmt.Println(Book{Title: \"The Great Gatsby\", Author: \"F. Scott Fitzgerald\"})\n\tfmt.Println(Book{Title: \"Emma\", Author: \"Jane Austen\"})\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\ntype Book struct {\n\tTitle, Author string\n}\n\nfunc (b Book) String() string {\n\treturn fmt.Sprintf(\"%q by %s\", b.Title, b.Author)\n}\n\nfunc main() {\n\tfmt.Println(Book{Title: \"The Great Gatsby\", Author: \"F. Scott Fitzgerald\"})\n\tfmt.Println(Book{Title: \"Emma\", Author: \"Jane Austen\"})\n}",
+    "expectedOutput": ["\"The Great Gatsby\" by F. Scott Fitzgerald", "\"Emma\" by Jane Austen"],
     "codeChecks": [
-      { "pattern": "func\\s*\\(\\s*\\w+\\s+Book\\s*\\)\\s*String\\s*\\(\\s*\\)\\s*string", "required": true, "message": "Add String() string method to Book." },
-      { "pattern": "Sprintf", "required": true, "message": "Use fmt.Sprintf inside String() to format the output." },
-      { "pattern": "TODO", "required": false, "message": "Replace the TODO comment with your method." }
+      { "pattern": "func\\s*\\(\\s*\\w+\\s+Book\\s*\\)\\s*String\\s*\\(\\s*\\)\\s*string", "required": true, "message": "Add a String() string method to Book." },
+      { "pattern": "TODO", "required": false, "message": "Replace the TODO comments with your code." }
     ],
-    "successMessage": "You satisfied an interface without even importing it. fmt just checked: \"Does this type have String()?\" Yes → use it."
+    "successMessage": "You satisfied an interface without ever naming it. fmt just checked: \"Does this type have String()?\" Yes, so it used it."
   },
   {
     "title": "Type assertion",
-    "instruction": "Sometimes you have an interface value and you need the concrete type underneath.\n`concrete, ok := interfaceVal.(ConcreteType)` — safe version with boolean check.\nRun this. Then add a type assertion to check if `m` is an `Audiobook` and print its narrator.",
-    "hint": "if a, ok := m.(Audiobook); ok { fmt.Println(\"Narrated by:\", a.Narrator) }",
-    "starter": "package main\n\nimport \"fmt\"\n\ntype Media interface{ Title() string }\n\ntype Book struct{ TitleName string }\ntype Audiobook struct{ TitleName, Narrator string }\n\nfunc (b Book) Title() string       { return b.TitleName }\nfunc (a Audiobook) Title() string  { return a.TitleName }\n\nfunc inspect(m Media) {\n\tif b, ok := m.(Book); ok {\n\t\tfmt.Printf(\"Book: \\\"%s\\\"\\n\", b.TitleName)\n\t}\n\t// TODO: add type assertion for Audiobook and print its Narrator\n}\n\nfunc main() {\n\tinspect(Book{TitleName: \"Dune\"})\n\tinspect(Audiobook{TitleName: \"Dune\", Narrator: \"Scott Brick\"})\n}",
+    "instruction": "Sometimes you hold an interface value and need the concrete type underneath, for example to reach a field the interface doesn't expose.\n`a, ok := m.(Audiobook)` tries to get an `Audiobook` out of `m`. `ok` is `true` if that's what it holds.\nAdd a type assertion for `Audiobook` and, when it succeeds, print `fmt.Println(\"Narrated by:\", a.Narrator)`. You should see `Narrated by: Scott Brick`.",
+    "hint": "if a, ok := m.(Audiobook); ok {\n\tfmt.Println(\"Narrated by:\", a.Narrator)\n}",
+    "starter": "package main\n\nimport \"fmt\"\n\ntype Media interface{ Title() string }\n\ntype Book struct{ TitleName string }\ntype Audiobook struct{ TitleName, Narrator string }\n\nfunc (b Book) Title() string      { return b.TitleName }\nfunc (a Audiobook) Title() string { return a.TitleName }\n\nfunc inspect(m Media) {\n\tif b, ok := m.(Book); ok {\n\t\tfmt.Printf(\"Book: %q\\n\", b.TitleName)\n\t}\n\t// TODO: check whether m holds an Audiobook, and if so print its narrator\n}\n\nfunc main() {\n\tinspect(Book{TitleName: \"Dune\"})\n\tinspect(Audiobook{TitleName: \"Dune\", Narrator: \"Scott Brick\"})\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\ntype Media interface{ Title() string }\n\ntype Book struct{ TitleName string }\ntype Audiobook struct{ TitleName, Narrator string }\n\nfunc (b Book) Title() string      { return b.TitleName }\nfunc (a Audiobook) Title() string { return a.TitleName }\n\nfunc inspect(m Media) {\n\tif b, ok := m.(Book); ok {\n\t\tfmt.Printf(\"Book: %q\\n\", b.TitleName)\n\t}\n\tif a, ok := m.(Audiobook); ok {\n\t\tfmt.Println(\"Narrated by:\", a.Narrator)\n\t}\n}\n\nfunc main() {\n\tinspect(Book{TitleName: \"Dune\"})\n\tinspect(Audiobook{TitleName: \"Dune\", Narrator: \"Scott Brick\"})\n}",
     "expectedOutput": ["Book: \"Dune\"", "Narrated by: Scott Brick"],
     "codeChecks": [
-      { "pattern": "m\\.\\(Audiobook\\)", "required": true, "message": "Add a type assertion: if a, ok := m.(Audiobook); ok { ... }" },
-      { "pattern": "a\\.Narrator|Narrated by:", "required": true, "message": "Print the Audiobook's Narrator." },
-      { "pattern": "TODO", "required": false, "message": "Replace the TODO comment with your assertion." }
+      { "pattern": "m\\.\\(\\s*Audiobook\\s*\\)", "required": true, "message": "Add a type assertion: if a, ok := m.(Audiobook); ok { ... }" },
+      { "pattern": "TODO", "required": false, "message": "Replace the TODO comments with your code." }
     ],
-    "successMessage": "The two-value assertion (value, ok) is the safe version. Never use the one-value version without ok — it panics if the type is wrong."
+    "successMessage": "The two-value form (value, ok) is the safe one. The one-value form, m.(Audiobook), panics if m holds a different type."
   },
   {
     "title": "Type switch",
-    "instruction": "When you need to handle multiple concrete types from an interface, a type switch is cleaner than chaining type assertions.\n`switch v := i.(type) { case int: ... case string: ... }`\nAdd a `case Magazine` to the type switch that prints the issue number.",
-    "hint": "case Magazine: fmt.Printf(\"Magazine: issue #%d\\n\", v.Issue)",
-    "starter": "package main\n\nimport \"fmt\"\n\ntype Media interface{ Title() string }\n\ntype Book struct{ TitleName string }\ntype Magazine struct{ TitleName string; Issue int }\ntype Audiobook struct{ TitleName, Narrator string }\n\nfunc (b Book) Title() string       { return b.TitleName }\nfunc (m Magazine) Title() string   { return m.TitleName }\nfunc (a Audiobook) Title() string  { return a.TitleName }\n\nfunc whatMedia(m Media) {\n\tswitch v := m.(type) {\n\tcase Book:\n\t\tfmt.Printf(\"Book: \\\"%s\\\"\\n\", v.TitleName)\n\t// TODO: add case Magazine\n\tcase Audiobook:\n\t\tfmt.Printf(\"Audiobook: \\\"%s\\\" narrated by %s\\n\", v.TitleName, v.Narrator)\n\tdefault:\n\t\tfmt.Println(\"Unknown media type\")\n\t}\n}\n\nfunc main() {\n\twhatMedia(Book{TitleName: \"Clean Code\"})\n\twhatMedia(Magazine{TitleName: \"Time\", Issue: 42})\n\twhatMedia(Audiobook{TitleName: \"The Hobbit\", Narrator: \"Andy Serkis\"})\n}",
+    "instruction": "To handle several concrete types, a type switch is cleaner than a chain of type assertions: `switch v := m.(type) { case Book: ... }`. Inside each case, `v` has that case's type.\nRight now the magazine falls into `default`. Add a `case Magazine:` that prints its issue number in the form `Magazine: issue #42`.",
+    "hint": "case Magazine:\n\tfmt.Printf(\"Magazine: issue #%d\\n\", v.Issue)",
+    "starter": "package main\n\nimport \"fmt\"\n\ntype Media interface{ Title() string }\n\ntype Book struct{ TitleName string }\ntype Magazine struct {\n\tTitleName string\n\tIssue     int\n}\ntype Audiobook struct{ TitleName, Narrator string }\n\nfunc (b Book) Title() string      { return b.TitleName }\nfunc (m Magazine) Title() string  { return m.TitleName }\nfunc (a Audiobook) Title() string { return a.TitleName }\n\nfunc whatMedia(m Media) {\n\tswitch v := m.(type) {\n\tcase Book:\n\t\tfmt.Printf(\"Book: %q\\n\", v.TitleName)\n\t// TODO: add a case for Magazine\n\tcase Audiobook:\n\t\tfmt.Printf(\"Audiobook: %q narrated by %s\\n\", v.TitleName, v.Narrator)\n\tdefault:\n\t\tfmt.Println(\"Unknown media type\")\n\t}\n}\n\nfunc main() {\n\twhatMedia(Book{TitleName: \"Clean Code\"})\n\twhatMedia(Magazine{TitleName: \"Time\", Issue: 42})\n\twhatMedia(Audiobook{TitleName: \"The Hobbit\", Narrator: \"Andy Serkis\"})\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\ntype Media interface{ Title() string }\n\ntype Book struct{ TitleName string }\ntype Magazine struct {\n\tTitleName string\n\tIssue     int\n}\ntype Audiobook struct{ TitleName, Narrator string }\n\nfunc (b Book) Title() string      { return b.TitleName }\nfunc (m Magazine) Title() string  { return m.TitleName }\nfunc (a Audiobook) Title() string { return a.TitleName }\n\nfunc whatMedia(m Media) {\n\tswitch v := m.(type) {\n\tcase Book:\n\t\tfmt.Printf(\"Book: %q\\n\", v.TitleName)\n\tcase Magazine:\n\t\tfmt.Printf(\"Magazine: issue #%d\\n\", v.Issue)\n\tcase Audiobook:\n\t\tfmt.Printf(\"Audiobook: %q narrated by %s\\n\", v.TitleName, v.Narrator)\n\tdefault:\n\t\tfmt.Println(\"Unknown media type\")\n\t}\n}\n\nfunc main() {\n\twhatMedia(Book{TitleName: \"Clean Code\"})\n\twhatMedia(Magazine{TitleName: \"Time\", Issue: 42})\n\twhatMedia(Audiobook{TitleName: \"The Hobbit\", Narrator: \"Andy Serkis\"})\n}",
     "expectedOutput": ["Book: \"Clean Code\"", "Magazine: issue #42", "Audiobook: \"The Hobbit\" narrated by Andy Serkis"],
     "codeChecks": [
-      { "pattern": "case\\s+Magazine:", "required": true, "message": "Add case Magazine: to the type switch." },
-      { "pattern": "v\\.Issue|issue #", "required": true, "message": "Print the Magazine's Issue number using v." },
-      { "pattern": "TODO", "required": false, "message": "Replace the TODO comment with your case." }
+      { "pattern": "case\\s+Magazine\\s*:", "required": true, "message": "Add case Magazine: to the type switch." },
+      { "pattern": "TODO", "required": false, "message": "Replace the TODO comments with your code." }
     ],
-    "successMessage": "Type switch: one construct, multiple types, zero repetition. Much cleaner than three consecutive if-else type assertions."
+    "successMessage": "One construct, several types, no repetition. Much cleaner than three if-statements with type assertions."
   },
   {
     "title": "The empty interface (any)",
-    "instruction": "`interface{}` (or `any` in newer Go) has zero methods — which means *every* type satisfies it.\nUseful for generic containers, but use sparingly — you lose type safety.\nCall checkIn with `Book{Title: \"Go Syntax\"}` and see how `any` accepts it too.",
+    "instruction": "`interface{}` has zero methods, so every type satisfies it. Go has a shorter name for it: `any`.\nIt's useful when a function truly accepts anything (like `fmt.Println`), but use it sparingly: you lose type safety.\nAdd a call `checkIn(Book{Title: \"Go Syntax\"})`. You should see `Returning: main.Book | {Go Syntax}` (`%T` prints the type's name).",
     "hint": "checkIn(Book{Title: \"Go Syntax\"})",
-    "starter": "package main\n\nimport \"fmt\"\n\ntype Book struct{ Title string }\ntype Magazine struct{ Title string }\n\nfunc checkIn(item any) {\n\tfmt.Printf(\"Returning: %T | %v\\n\", item, item)\n}\n\nfunc main() {\n\tcheckIn(42)\n\tcheckIn(\"library card\")\n\tcheckIn(true)\n\tcheckIn(3.14)\n\t// TODO: call checkIn with Book{Title: \"Go Syntax\"}\n}",
-    "expectedOutput": ["Returning: int | 42", "Returning: string | library card", "Returning: bool | true", "Returning: float64 | 3.14", "Returning: main.Book | {Go Syntax}"],
+    "starter": "package main\n\nimport \"fmt\"\n\ntype Book struct{ Title string }\n\nfunc checkIn(item any) {\n\tfmt.Printf(\"Returning: %T | %v\\n\", item, item)\n}\n\nfunc main() {\n\tcheckIn(42)\n\tcheckIn(\"library card\")\n\tcheckIn(true)\n\tcheckIn(3.14)\n\t// TODO: call checkIn with a Book titled \"Go Syntax\"\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\ntype Book struct{ Title string }\n\nfunc checkIn(item any) {\n\tfmt.Printf(\"Returning: %T | %v\\n\", item, item)\n}\n\nfunc main() {\n\tcheckIn(42)\n\tcheckIn(\"library card\")\n\tcheckIn(true)\n\tcheckIn(3.14)\n\tcheckIn(Book{Title: \"Go Syntax\"})\n}",
+    "expectedOutput": ["Returning: int | 42", "Returning: string | library card", "Returning: main.Book | {Go Syntax}"],
     "codeChecks": [
-      { "pattern": "checkIn\\(Book\\{Title:\\s*\"Go Syntax\"\\}\\)", "required": true, "message": "Call checkIn(Book{Title: \"Go Syntax\"})." },
-      { "pattern": "TODO", "required": false, "message": "Replace the TODO comment with your call." }
+      { "pattern": "checkIn\\(\\s*Book\\{", "required": true, "message": "Call checkIn(Book{Title: \"Go Syntax\"})." },
+      { "pattern": "TODO", "required": false, "message": "Replace the TODO comments with your code." }
     ],
-    "successMessage": "The empty interface accepts everything. Powerful, but it's like a shelf labeled \"miscellaneous\" — you'll need type assertions to figure out what's actually on it."
+    "successMessage": "any accepts everything. Powerful, but it's like a shelf labelled \"miscellaneous\": you'll need type assertions or a type switch to find out what's actually on it."
   },
   {
     "title": "Composing interfaces",
-    "instruction": "Interfaces can embed other interfaces. The composed interface requires all methods from all embedded interfaces.\n`type ReadWriter interface { Reader; Writer }` — this is how Go's standard library is built.\nRun this. `Borrowable` embeds both `Stockable` and `Returnable`. `LibraryItem` must implement all three methods.",
-    "starter": "package main\n\nimport \"fmt\"\n\ntype Stockable interface {\n\tStock(count int)\n}\n\ntype Returnable interface {\n\tReturn() string\n}\n\ntype Borrowable interface {\n\tStockable\n\tReturnable\n}\n\ntype LibraryItem struct {\n\tTitle string\n\tstock int\n}\n\nfunc (l *LibraryItem) Stock(count int) {\n\tl.stock = count\n}\n\nfunc (l *LibraryItem) Return() string {\n\tl.stock++\n\treturn fmt.Sprintf(\"\\\"%s\\\" returned — %d copies available\", l.Title, l.stock)\n}\n\nfunc processBorrow(b Borrowable, title string) {\n\tb.Stock(3)\n\tfmt.Println(b.Return())\n}\n\nfunc main() {\n\titem := &LibraryItem{Title: \"The Art of War\"}\n\tprocessBorrow(item, \"The Art of War\")\n}",
-    "expectedOutput": ["\"The Art of War\" returned — 4 copies available"],
-    "successMessage": "LibraryItem satisfies Borrowable by implementing both Stock and Return. Interface composition lets you build precise, minimal contracts."
+    "instruction": "Interfaces can embed other interfaces. The combined interface requires every method from every embedded one. The standard library does this a lot, for example `io.ReadWriter` is `io.Reader` plus `io.Writer`.\nRun this. `Borrowable` embeds `Stockable` and `Returnable`, so `LibraryItem` must implement both methods, `Stock` and `Return`.\nNotice those methods have pointer receivers, so it's `*LibraryItem` (the pointer `&LibraryItem{...}`) that satisfies the interface.",
+    "starter": "package main\n\nimport \"fmt\"\n\ntype Stockable interface {\n\tStock(count int)\n}\n\ntype Returnable interface {\n\tReturn() string\n}\n\ntype Borrowable interface {\n\tStockable\n\tReturnable\n}\n\ntype LibraryItem struct {\n\tTitle string\n\tstock int\n}\n\nfunc (l *LibraryItem) Stock(count int) {\n\tl.stock = count\n}\n\nfunc (l *LibraryItem) Return() string {\n\tl.stock++\n\treturn fmt.Sprintf(\"%q returned — %d copies available\", l.Title, l.stock)\n}\n\nfunc processBorrow(b Borrowable) {\n\tb.Stock(3)\n\tfmt.Println(b.Return())\n}\n\nfunc main() {\n\titem := &LibraryItem{Title: \"The Art of War\"}\n\tprocessBorrow(item)\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\ntype Stockable interface {\n\tStock(count int)\n}\n\ntype Returnable interface {\n\tReturn() string\n}\n\ntype Borrowable interface {\n\tStockable\n\tReturnable\n}\n\ntype LibraryItem struct {\n\tTitle string\n\tstock int\n}\n\nfunc (l *LibraryItem) Stock(count int) {\n\tl.stock = count\n}\n\nfunc (l *LibraryItem) Return() string {\n\tl.stock++\n\treturn fmt.Sprintf(\"%q returned — %d copies available\", l.Title, l.stock)\n}\n\nfunc processBorrow(b Borrowable) {\n\tb.Stock(3)\n\tfmt.Println(b.Return())\n}\n\nfunc main() {\n\titem := &LibraryItem{Title: \"The Art of War\"}\n\tprocessBorrow(item)\n}",
+    "expectedOutput": ["\"The Art of War\" returned", "4 copies available"],
+    "successMessage": "LibraryItem satisfies Borrowable by implementing both Stock and Return. Small interfaces composed together make precise, minimal contracts."
   },
   {
     "title": "Implicit satisfaction — no implements keyword",
-    "instruction": "This is the most important thing about Go interfaces. In Java, you write `implements Speaker`. In Go, you just... have the method.\nNo keyword. No declaration. If your type has `String()`, it *is* a Stringer.\nRun this — `LoudBook` never mentions Stringer, but it works.",
+    "instruction": "This is the most important thing about Go interfaces. In Java you write `implements Speaker`. In Go you just have the method.\nNo keyword, no declaration. If your type has `String() string`, it is a `fmt.Stringer`.\nRun this. `LoudBook` never mentions Stringer, but `fmt` uses its `String()` method anyway.",
     "starter": "package main\n\nimport \"fmt\"\n\ntype LoudBook struct{ Title, Author string }\n\nfunc (b LoudBook) String() string {\n\treturn fmt.Sprintf(\"READ %s BY %s! IT IS THE BEST BOOK EVER!\", b.Title, b.Author)\n}\n\nfunc main() {\n\tbook := LoudBook{Title: \"The Hobbit\", Author: \"J.R.R. Tolkien\"}\n\tfmt.Println(book)\n\tfmt.Printf(\"The librarian says: %v\\n\", book)\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\ntype LoudBook struct{ Title, Author string }\n\nfunc (b LoudBook) String() string {\n\treturn fmt.Sprintf(\"READ %s BY %s! IT IS THE BEST BOOK EVER!\", b.Title, b.Author)\n}\n\nfunc main() {\n\tbook := LoudBook{Title: \"The Hobbit\", Author: \"J.R.R. Tolkien\"}\n\tfmt.Println(book)\n\tfmt.Printf(\"The librarian says: %v\\n\", book)\n}",
     "expectedOutput": ["READ The Hobbit BY J.R.R. Tolkien! IT IS THE BEST BOOK EVER!", "The librarian says: READ The Hobbit BY J.R.R. Tolkien! IT IS THE BEST BOOK EVER!"],
-    "successMessage": "No `implements`, no `extends`, no ceremony. Just methods. This is why Go interfaces are so flexible."
+    "successMessage": "No implements, no extends, no ceremony. Just methods. That's why Go interfaces are so flexible: you can even define an interface after the types that satisfy it."
   },
   {
     "title": "Fix the broken interface",
-    "instruction": "Bug hunt time! The code tries to use `DVD` as a `Media`, but it won't compile.\nRead the error, figure out what's missing, and fix it.",
-    "hint": "DVD needs a Title() string method. Add: func (d DVD) Title() string { return d.Name }",
+    "instruction": "Bug hunt! The code passes a `DVD` where a `Media` is expected, but it won't compile. Run it and read the error.\nFix it by giving `DVD` the method it's missing. Follow `Book`'s pattern, with a `DVD: ` prefix instead of `Book: `, so you see `DVD: Inception`.",
+    "hint": "func (d DVD) Title() string { return \"DVD: \" + d.Name }",
     "starter": "package main\n\nimport \"fmt\"\n\ntype Media interface {\n\tTitle() string\n}\n\ntype Book struct{ Name string }\ntype DVD struct{ Name string }\n\nfunc (b Book) Title() string { return \"Book: \" + b.Name }\n\n// BUG: DVD does not implement Media — add the missing method\n\nfunc printShelf(m Media) {\n\tfmt.Println(m.Title())\n}\n\nfunc main() {\n\tprintShelf(Book{Name: \"The Alchemist\"})\n\tprintShelf(DVD{Name: \"Inception\"})\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\ntype Media interface {\n\tTitle() string\n}\n\ntype Book struct{ Name string }\ntype DVD struct{ Name string }\n\nfunc (b Book) Title() string { return \"Book: \" + b.Name }\n\nfunc (d DVD) Title() string { return \"DVD: \" + d.Name }\n\nfunc printShelf(m Media) {\n\tfmt.Println(m.Title())\n}\n\nfunc main() {\n\tprintShelf(Book{Name: \"The Alchemist\"})\n\tprintShelf(DVD{Name: \"Inception\"})\n}",
     "expectedOutput": ["Book: The Alchemist", "DVD: Inception"],
     "codeChecks": [
-      { "pattern": "func\\s*\\(\\s*\\w+\\s+DVD\\s*\\)\\s*Title\\s*\\(\\s*\\)\\s*string", "required": true, "message": "Add Title() string method to DVD." },
-      { "pattern": "DVD:", "required": true, "message": "DVD's Title() should return a string starting with \"DVD:\"." }
+      { "pattern": "func\\s*\\(\\s*\\w+\\s+DVD\\s*\\)\\s*Title\\s*\\(\\s*\\)\\s*string", "required": true, "message": "Add a Title() string method to DVD." }
     ],
-    "successMessage": "DVD was missing the `Title()` method. No method = doesn't satisfy the interface. The compiler catches this for you."
+    "successMessage": "DVD was missing Title(). No method, no interface. The compiler catches this for you before the program ever runs."
   },
   {
     "title": "Build a library checkout system",
-    "instruction": "No starter code. Build a library checkout system from scratch:\n1. Define a `LibraryItem` interface: `Checkout(cardNumber string) string`\n2. Create three types: `Book`, `Magazine`, `Audiobook`\n3. Each prints its own format (see expected output)\n4. Write a loop that calls Checkout on a `[]LibraryItem` with card number \"12345\"",
-    "hint": "func (b Book) Checkout(card string) string { return fmt.Sprintf(\"Book \\\"%s\\\" checked out on card %s\", b.Title, card) }",
+    "instruction": "Build a checkout system from scratch.\nDefine a `LibraryItem` interface with one method: `Checkout(cardNumber string) string`.\nCreate three struct types, `Book`, `Magazine` and `Audiobook`, each with a `Title` field and a `Checkout` method. Each returns its kind, the quoted title and the card, like `Book \"Dune\" checked out on card 12345`.\nIn `main`, put a Book `Dune`, a Magazine `NatGeo` and an Audiobook `Atomic Habits` into a `[]LibraryItem`, loop over it, and print the result of `.Checkout(\"12345\")` for each.",
+    "hint": "func (b Book) Checkout(card string) string {\n\treturn fmt.Sprintf(\"Book %q checked out on card %s\", b.Title, card)\n}",
     "starter": "package main\n\nimport \"fmt\"\n\n// Build your library checkout system here\n\nfunc main() {\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\ntype LibraryItem interface {\n\tCheckout(cardNumber string) string\n}\n\ntype Book struct{ Title string }\ntype Magazine struct{ Title string }\ntype Audiobook struct{ Title string }\n\nfunc (b Book) Checkout(card string) string {\n\treturn fmt.Sprintf(\"Book %q checked out on card %s\", b.Title, card)\n}\n\nfunc (m Magazine) Checkout(card string) string {\n\treturn fmt.Sprintf(\"Magazine %q checked out on card %s\", m.Title, card)\n}\n\nfunc (a Audiobook) Checkout(card string) string {\n\treturn fmt.Sprintf(\"Audiobook %q checked out on card %s\", a.Title, card)\n}\n\nfunc main() {\n\titems := []LibraryItem{\n\t\tBook{Title: \"Dune\"},\n\t\tMagazine{Title: \"NatGeo\"},\n\t\tAudiobook{Title: \"Atomic Habits\"},\n\t}\n\tfor _, item := range items {\n\t\tfmt.Println(item.Checkout(\"12345\"))\n\t}\n}",
     "expectedOutput": ["Book \"Dune\" checked out on card 12345", "Magazine \"NatGeo\" checked out on card 12345", "Audiobook \"Atomic Habits\" checked out on card 12345"],
     "codeChecks": [
       { "pattern": "type\\s+LibraryItem\\s+interface", "required": true, "message": "Define a LibraryItem interface." },
-      { "pattern": "Checkout\\s*\\(\\s*\\w+\\s+string\\s*\\)\\s*string", "required": true, "message": "The LibraryItem interface must have Checkout(cardNumber string) string." },
+      { "pattern": "^\\s*Checkout\\s*\\(\\s*(\\w+\\s+)?string\\s*\\)\\s*string", "required": true, "message": "The LibraryItem interface must have Checkout(cardNumber string) string." },
       { "pattern": "type\\s+Book\\s+struct", "required": true, "message": "Define a Book struct." },
       { "pattern": "type\\s+Magazine\\s+struct", "required": true, "message": "Define a Magazine struct." },
       { "pattern": "type\\s+Audiobook\\s+struct", "required": true, "message": "Define an Audiobook struct." },
       { "pattern": "\\[\\]LibraryItem", "required": true, "message": "Create a []LibraryItem slice." },
-      { "pattern": "range\\s+\\w+", "required": true, "message": "Loop through the LibraryItem slice with range." },
-      { "pattern": "\\.Checkout\\(\"12345\"\\)", "required": true, "message": "Call .Checkout(\"12345\") on each item." }
+      { "pattern": "range\\s+\\w+", "required": true, "message": "Loop through the LibraryItem slice with range." }
     ],
-    "successMessage": "Three library item types, one interface, one loop. Add a fourth type later? Just implement Checkout(). Nothing else changes."
+    "successMessage": "Three item types, one interface, one loop. Add a fourth type later? Just give it a Checkout method. Nothing else changes."
   }
 ]

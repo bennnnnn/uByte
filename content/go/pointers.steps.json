@@ -1,118 +1,124 @@
 [
   {
     "title": "What is a pointer",
-    "instruction": "Imagine a library. Every book has a shelf location — a call number like 005.133.GO. A pointer is that call number written on a slip of paper.\nIn Go: `&x` gives you the address of `x` (the call-number slip). `*p` reads the value at the address (retrieves the book from the shelf).\nRun this. Printing `p` gives a memory address. Printing `*p` gives the actual value — the book itself.",
+    "instruction": "Imagine a library. Every book has a shelf location, a call number like 005.133.GO. A pointer is that call number written on a slip of paper.\nIn Go, `&x` gives you the address of `x` (the call-number slip), and `*p` reads the value stored at that address (fetches the book from the shelf).\nRun this. Printing `p` shows a memory address. Printing `*p` shows the actual value.",
     "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tx := 42\n\tp := &x\n\tfmt.Println(\"Value:\", x)\n\tfmt.Println(\"Address:\", p)\n\tfmt.Println(\"Value via pointer:\", *p)\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tx := 42\n\tp := &x\n\tfmt.Println(\"Value:\", x)\n\tfmt.Println(\"Address:\", p)\n\tfmt.Println(\"Value via pointer:\", *p)\n}",
     "expectedOutput": ["Value: 42", "Value via pointer: 42"],
-    "codeChecks": [],
-    "successMessage": "The address will look different on every run — memory locations change like books being reshelved. But *p always gives 42. The pointer remembers where to find it.",
-    "carryForward": true
+    "successMessage": "The address is just a number like 0xc000012345, and it can differ between runs. But *p always gives 42: the pointer remembers where to find it."
   },
   {
     "title": "Declare a pointer",
-    "instruction": "The type of a pointer to an `int` is `*int`. A pointer to a `string` is `*string`.\nDeclare a variable `copies` with value `3`. Declare a pointer `cp` that points to it. Print both the address and the value via the pointer.",
-    "hint": "copies := 3  cp := &copies  fmt.Println(cp)  fmt.Println(*cp)",
-    "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\t// TODO: declare copies = 3, pointer cp = &copies\n\t// print cp (address) and *cp (value)\n}",
-    "expectedOutput": ["3"],
+    "instruction": "The type of a pointer to an `int` is `*int`. A pointer to a `string` is `*string`.\nDeclare a variable `copies` with the value `3`, and a pointer `cp` that points to it (`&copies`).\nPrint the address with `fmt.Println(\"Address:\", cp)`, then the value through the pointer with `fmt.Println(\"Value via pointer:\", *cp)`. You should see `Value via pointer: 3`.",
+    "hint": "copies := 3\ncp := &copies\nfmt.Println(\"Address:\", cp)\nfmt.Println(\"Value via pointer:\", *cp)",
+    "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\t// TODO: declare copies with the value 3 and a pointer cp to it\n\t// TODO: print the address, then the value read through the pointer\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tcopies := 3\n\tcp := &copies\n\tfmt.Println(\"Address:\", cp)\n\tfmt.Println(\"Value via pointer:\", *cp)\n}",
+    "expectedOutput": ["Value via pointer: 3"],
     "codeChecks": [
-      { "pattern": "copies\\s*:=\\s*3", "required": true, "message": "Declare: copies := 3" },
-      { "pattern": "cp\\s*:=\\s*&copies", "required": true, "message": "Declare the pointer: cp := &copies" },
-      { "pattern": "\\*cp", "required": true, "message": "Print the value via pointer: fmt.Println(*cp)" },
+      { "pattern": "\\bcopies(\\s+int)?\\s*:?=\\s*3\\b", "required": true, "message": "Declare copies with the value 3: copies := 3" },
+      { "pattern": "\\bcp(\\s+\\*int)?\\s*:?=\\s*&copies\\b", "required": true, "message": "Declare the pointer: cp := &copies" },
+      { "pattern": "\\*cp\\b", "required": true, "message": "Print the value through the pointer: *cp" },
       { "pattern": "TODO", "required": false, "message": "Replace the TODO comments with your code." }
     ],
-    "successMessage": "cp holds a shelf location, *cp holds the book at that location. Two different things — same data."
+    "successMessage": "cp holds a shelf location, *cp is the book at that location. Two different things, one piece of data."
   },
   {
-    "title": "aha — change a value through a pointer",
-    "instruction": "If you have a pointer `p` to a variable, you can change the variable's value by writing to `*p`.\n`*p = 99` — sets the value at that address to 99.\nRun this and notice that changing `*p` also changes `x` — because they point to the same place.",
+    "title": "Change a value through a pointer",
+    "instruction": "If `p` points to a variable, you can change that variable by writing to `*p`. `*p = 99` stores 99 at the address `p` holds.\nRun this and notice that writing to `*p` changes `x`, because `p` points at `x`.",
     "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tx := 10\n\tp := &x\n\n\tfmt.Println(\"Before:\", x)\n\t*p = 99\n\tfmt.Println(\"After:\", x)\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tx := 10\n\tp := &x\n\n\tfmt.Println(\"Before:\", x)\n\t*p = 99\n\tfmt.Println(\"After:\", x)\n}",
     "expectedOutput": ["Before: 10", "After: 99"],
-    "successMessage": "One change through the pointer, and x changed too. They are not two copies — they are the same memory location seen from two angles."
+    "successMessage": "One write through the pointer, and x changed. There aren't two copies here: x and *p are the same memory location seen from two angles."
   },
   {
     "title": "The nil pointer",
-    "instruction": "A pointer that has not been assigned an address has the value `nil`. Using a nil pointer crashes your program.\nRun this. It checks for nil before using the pointer. Add a line that assigns `p = &shelfCount` and prints `*p` after the check.",
-    "hint": "shelfCount := 25  p = &shelfCount  fmt.Println(*p)",
-    "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tvar p *int\n\tshelfCount := 25\n\n\tif p == nil {\n\t\tfmt.Println(\"p is nil — no shelf assigned yet\")\n\t}\n\n\t// TODO: assign p = &shelfCount, then print *p\n}",
-    "expectedOutput": ["p is nil — no shelf assigned yet", "25"],
+    "instruction": "A pointer that hasn't been given an address is `nil`. Reading through a nil pointer (`*p`) crashes the program with a panic, so check for `nil` when a pointer might not be set.\nAfter the check, point `p` at `shelfCount` with `p = &shelfCount` (plain `=`, since `p` already exists), then print `fmt.Println(\"Shelf count:\", *p)`. You should see `Shelf count: 25`.",
+    "hint": "p = &shelfCount\nfmt.Println(\"Shelf count:\", *p)",
+    "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tvar p *int\n\tshelfCount := 25\n\n\tif p == nil {\n\t\tfmt.Println(\"p is nil — no shelf assigned yet\")\n\t}\n\n\t// TODO: point p at shelfCount, then print \"Shelf count:\" and the value read through p\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tvar p *int\n\tshelfCount := 25\n\n\tif p == nil {\n\t\tfmt.Println(\"p is nil — no shelf assigned yet\")\n\t}\n\n\tp = &shelfCount\n\tfmt.Println(\"Shelf count:\", *p)\n}",
+    "expectedOutput": ["no shelf assigned yet", "Shelf count: 25"],
     "codeChecks": [
-      { "pattern": "p\\s*=\\s*&shelfCount", "required": true, "message": "Assign p = &shelfCount to make p point to shelfCount." },
-      { "pattern": "\\*p", "required": true, "message": "Print *p after assigning the pointer." },
-      { "pattern": "TODO", "required": false, "message": "Replace the TODO comment with your code." }
+      { "pattern": "\\bp\\s*=\\s*&shelfCount\\b", "required": true, "message": "Assign p = &shelfCount to make p point to shelfCount." },
+      { "pattern": "\\*p\\b", "required": true, "message": "Print the value through the pointer: *p" },
+      { "pattern": "TODO", "required": false, "message": "Replace the TODO comments with your code." }
     ],
-    "successMessage": "Always check for nil before dereferencing an unknown pointer — like checking that a shelf exists before reaching for a book."
+    "successMessage": "Always check for nil before dereferencing a pointer you didn't set yourself, like checking that a shelf exists before reaching for a book."
   },
   {
     "title": "Pointers and functions — the copy problem",
-    "instruction": "Here is the problem pointers solve. This function tries to increase the number of book copies, but it receives a copy — so the original count never changes.\nRun it. `copies` is still 5 after the call. The function doubled the copy, not the original.",
-    "starter": "package main\n\nimport \"fmt\"\n\nfunc doubleCopies(n int) {\n\tn = n * 2\n}\n\nfunc main() {\n\tcopies := 5\n\tdoubleCopies(copies)\n\tfmt.Println(copies)\n}",
-    "expectedOutput": ["5"],
+    "instruction": "Here is the problem pointers solve. Go always passes arguments by value: the function receives a copy.\n`doubleCopies` doubles its own copy of the number, so the original never changes. Run it: `copies` is still 5 after the call.",
+    "starter": "package main\n\nimport \"fmt\"\n\nfunc doubleCopies(n int) {\n\tn = n * 2\n}\n\nfunc main() {\n\tcopies := 5\n\tdoubleCopies(copies)\n\tfmt.Println(\"Copies:\", copies)\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc doubleCopies(n int) {\n\tn = n * 2\n}\n\nfunc main() {\n\tcopies := 5\n\tdoubleCopies(copies)\n\tfmt.Println(\"Copies:\", copies)\n}",
+    "expectedOutput": ["Copies: 5"],
     "successMessage": "Still 5. The function received a copy of 5, doubled the copy to 10, then threw the copy away. This is pass-by-value in action."
   },
   {
     "title": "Pointers and functions — the fix",
-    "instruction": "Fix the `doubleCopies` function so it actually modifies the original count.\nChange the parameter to `*int` and pass `&copies` when calling it.\nInside the function, write `*n = *n * 2` to update the value at the address.",
-    "hint": "func doubleCopies(n *int) { *n = *n * 2 }  then call: doubleCopies(&copies)",
-    "starter": "package main\n\nimport \"fmt\"\n\n// TODO: fix doubleCopies to accept *int and modify the value at the address\nfunc doubleCopies(n int) {\n\tn = n * 2\n}\n\nfunc main() {\n\tcopies := 5\n\tdoubleCopies(copies) // TODO: pass &copies\n\tfmt.Println(copies)\n}",
-    "expectedOutput": ["10"],
+    "instruction": "Fix `doubleCopies` so it changes the original count.\nChange the parameter to `n *int`, and inside the function write `*n = *n * 2` to update the value at that address. Then call it with `doubleCopies(&copies)`. You should see `Copies: 10`.\nGo still passes by value here: the function gets a copy of the address. But a copy of an address points to the same variable, so the change sticks.",
+    "hint": "func doubleCopies(n *int) {\n\t*n = *n * 2\n}\n\ndoubleCopies(&copies)",
+    "starter": "package main\n\nimport \"fmt\"\n\n// TODO: change doubleCopies to accept a pointer and double the value it points to\nfunc doubleCopies(n int) {\n\tn = n * 2\n}\n\nfunc main() {\n\tcopies := 5\n\t// TODO: pass the address of copies instead\n\tdoubleCopies(copies)\n\tfmt.Println(\"Copies:\", copies)\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc doubleCopies(n *int) {\n\t*n = *n * 2\n}\n\nfunc main() {\n\tcopies := 5\n\tdoubleCopies(&copies)\n\tfmt.Println(\"Copies:\", copies)\n}",
+    "expectedOutput": ["Copies: 10"],
     "codeChecks": [
       { "pattern": "func\\s+doubleCopies\\s*\\(\\s*\\w+\\s+\\*int\\s*\\)", "required": true, "message": "Change the parameter to *int: func doubleCopies(n *int)" },
-      { "pattern": "\\*n\\s*=\\s*\\*n\\s*\\*\\s*2|\\*n\\s*\\*=\\s*2", "required": true, "message": "Update the value: *n = *n * 2" },
-      { "pattern": "doubleCopies\\(&copies\\)", "required": true, "message": "Pass the address: doubleCopies(&copies)" },
-      { "pattern": "TODO", "required": false, "message": "Replace the TODO comments with your fixes." }
+      { "pattern": "\\*n\\s*=\\s*\\*n\\s*\\*\\s*2|\\*n\\s*\\*=\\s*2", "required": true, "message": "Update the value at the address: *n = *n * 2" },
+      { "pattern": "doubleCopies\\(\\s*&copies\\s*\\)", "required": true, "message": "Pass the address: doubleCopies(&copies)" },
+      { "pattern": "TODO", "required": false, "message": "Replace the TODO comments with your code." }
     ],
-    "successMessage": "Now it's 10. The function received the address of copies, walked to that address, and doubled the value there."
+    "successMessage": "Now it's 10. The function received the address of copies, went to that address, and doubled the value there."
   },
   {
     "title": "Pointer to a struct",
-    "instruction": "When you have a pointer to a struct, Go lets you use `.` to access fields directly — no need to write `(*book).Title`. Go auto-dereferences for you.\nRun this. Then update `p.Copies` to `15` through the pointer and print it.",
-    "hint": "p.Copies = 15  fmt.Println(p.Copies)",
-    "starter": "package main\n\nimport \"fmt\"\n\ntype Book struct {\n\tTitle  string\n\tCopies int\n}\n\nfunc main() {\n\tb := Book{Title: \"The Go Programming Language\", Copies: 8}\n\tp := &b\n\n\tfmt.Println(p.Title)\n\tfmt.Println((*p).Copies)\n\n\t// TODO: update p.Copies to 15 and print it\n}",
-    "expectedOutput": ["The Go Programming Language", "8", "15"],
+    "instruction": "With a pointer to a struct, Go lets you use `.` to reach fields directly: `p.Title` means `(*p).Title`. Go dereferences for you.\nSet `p.Copies = 15` through the pointer, then print the original struct's field with `fmt.Println(\"b.Copies:\", b.Copies)`. You should see `b.Copies: 15`.",
+    "hint": "p.Copies = 15\nfmt.Println(\"b.Copies:\", b.Copies)",
+    "starter": "package main\n\nimport \"fmt\"\n\ntype Book struct {\n\tTitle  string\n\tCopies int\n}\n\nfunc main() {\n\tb := Book{Title: \"The Go Programming Language\", Copies: 8}\n\tp := &b\n\n\tfmt.Println(p.Title)\n\tfmt.Println((*p).Copies)\n\n\t// TODO: set Copies to 15 through p, then print \"b.Copies:\" and the original b's Copies\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\ntype Book struct {\n\tTitle  string\n\tCopies int\n}\n\nfunc main() {\n\tb := Book{Title: \"The Go Programming Language\", Copies: 8}\n\tp := &b\n\n\tfmt.Println(p.Title)\n\tfmt.Println((*p).Copies)\n\n\tp.Copies = 15\n\tfmt.Println(\"b.Copies:\", b.Copies)\n}",
+    "expectedOutput": ["The Go Programming Language", "8", "b.Copies: 15"],
     "codeChecks": [
-      { "pattern": "p\\.Copies\\s*=\\s*15", "required": true, "message": "Update p.Copies = 15 through the pointer." },
-      { "pattern": "TODO", "required": false, "message": "Replace the TODO comment with your code." }
+      { "pattern": "p\\.Copies\\s*=\\s*15", "required": true, "message": "Update the field through the pointer: p.Copies = 15" },
+      { "pattern": "TODO", "required": false, "message": "Replace the TODO comments with your code." }
     ],
-    "successMessage": "p.Copies and (*p).Copies are identical — Go auto-dereferences for you. The dot operator on a pointer is syntactic sugar."
+    "successMessage": "p.Copies and (*p).Copies are identical, and changing it through p changed b. You'll use pointers to structs constantly, especially with methods in the next tutorial."
   },
   {
     "title": "new() — another way to create a pointer",
-    "instruction": "`new(T)` allocates memory for a value of type `T`, sets it to its zero value, and returns a pointer.\n`p := new(int)` — creates an int set to 0, returns a `*int`.\nRun this. Then use `new` to create a pointer to a `float64`, set it to `3.14`, and print it.",
-    "hint": "f := new(float64)  *f = 3.14  fmt.Println(*f)",
-    "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tp := new(int)\n\tfmt.Println(*p)\n\t*p = 42\n\tfmt.Println(*p)\n\t// TODO: create a float64 pointer with new, set it to 3.14, print it\n}",
+    "instruction": "`new(T)` creates a new zero-valued `T` and returns a pointer to it. `p := new(int)` gives you a `*int` pointing at a 0.\nUse `new(float64)` to create a float64 pointer, store `3.14` through it, and print the value it points to. You should see `3.14`.",
+    "hint": "f := new(float64)\n*f = 3.14\nfmt.Println(*f)",
+    "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tp := new(int)\n\tfmt.Println(*p)\n\t*p = 42\n\tfmt.Println(*p)\n\t// TODO: create a float64 pointer with new, set the value to 3.14 through it, and print the value\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tp := new(int)\n\tfmt.Println(*p)\n\t*p = 42\n\tfmt.Println(*p)\n\tf := new(float64)\n\t*f = 3.14\n\tfmt.Println(*f)\n}",
     "expectedOutput": ["0", "42", "3.14"],
     "codeChecks": [
-      { "pattern": "new\\(float64\\)", "required": true, "message": "Use new(float64) to create a float64 pointer." },
-      { "pattern": "3\\.14", "required": true, "message": "Set the value to 3.14 and print it." },
-      { "pattern": "TODO", "required": false, "message": "Replace the TODO comment with your code." }
+      { "pattern": "new\\(\\s*float64\\s*\\)", "required": true, "message": "Use new(float64) to create a float64 pointer." },
+      { "pattern": "TODO", "required": false, "message": "Replace the TODO comments with your code." }
     ],
-    "successMessage": "new() allocates and zeroes — like a reserved shelf with a blank label. Less common than &var but good to know."
+    "successMessage": "new() allocates and zeroes, like a reserved shelf with a blank label. It's less common than &T{...}, but good to recognise."
   },
   {
     "title": "Fix the broken function",
-    "instruction": "The `returnBook` function below is supposed to set a book's checked-out status back to false. But it does not work — the book stays checked out after the call.\nFix it so that calling `returnBook` actually changes the original struct.",
-    "hint": "Change the parameter to *Book and update the function body. Then pass &myBook in main.",
-    "starter": "package main\n\nimport \"fmt\"\n\ntype Book struct {\n\tTitle        string\n\tIsCheckedOut bool\n}\n\n// BUG: this receives a copy — fix it to use a pointer\nfunc returnBook(b Book) {\n\tb.IsCheckedOut = false\n}\n\nfunc main() {\n\tmyBook := Book{Title: \"The Art of Programming\", IsCheckedOut: true}\n\treturnBook(myBook)\n\tfmt.Println(myBook.IsCheckedOut)\n}",
-    "expectedOutput": ["false"],
+    "instruction": "`returnBook` is supposed to set a book's `IsCheckedOut` back to `false`. But it doesn't work: the program prints `Checked out: true`.\nFix it so `returnBook` changes the original struct: make the parameter a `*Book` and pass `&myBook`. You should see `Checked out: false`.",
+    "hint": "func returnBook(b *Book) {\n\tb.IsCheckedOut = false\n}\n\nreturnBook(&myBook)",
+    "starter": "package main\n\nimport \"fmt\"\n\ntype Book struct {\n\tTitle        string\n\tIsCheckedOut bool\n}\n\n// BUG: this receives a copy — fix it to use a pointer\nfunc returnBook(b Book) {\n\tb.IsCheckedOut = false\n}\n\nfunc main() {\n\tmyBook := Book{Title: \"The Art of Programming\", IsCheckedOut: true}\n\treturnBook(myBook)\n\tfmt.Println(\"Checked out:\", myBook.IsCheckedOut)\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\ntype Book struct {\n\tTitle        string\n\tIsCheckedOut bool\n}\n\nfunc returnBook(b *Book) {\n\tb.IsCheckedOut = false\n}\n\nfunc main() {\n\tmyBook := Book{Title: \"The Art of Programming\", IsCheckedOut: true}\n\treturnBook(&myBook)\n\tfmt.Println(\"Checked out:\", myBook.IsCheckedOut)\n}",
+    "expectedOutput": ["Checked out: false"],
     "codeChecks": [
       { "pattern": "func\\s+returnBook\\s*\\(\\s*\\w+\\s+\\*Book\\s*\\)", "required": true, "message": "Change the parameter to *Book: func returnBook(b *Book)" },
-      { "pattern": "returnBook\\(&myBook\\)", "required": true, "message": "Pass the address: returnBook(&myBook)" }
+      { "pattern": "returnBook\\(\\s*&myBook\\s*\\)", "required": true, "message": "Pass the address: returnBook(&myBook)" }
     ],
-    "successMessage": "IsCheckedOut is now false — the book is back on the shelf. You spotted the copy problem and fixed it with a pointer."
+    "successMessage": "IsCheckedOut is now false: the book is back on the shelf. You spotted the copy problem and fixed it with a pointer."
   },
   {
     "title": "Build a library catalog",
-    "instruction": "No starter code. Build a library catalog system:\n1. Define a `Book` struct with `Title` and `Copies` (int)\n2. Write `CheckOut(catalog *Book)` — decreases copies by 1 if available, else prints `\"No copies left\"`\n3. Write `Return(catalog *Book)` — increases copies by 1\n4. Create a book with 2 copies, check out 1, return 1, check out 2 more times, print final copies",
-    "hint": "func CheckOut(c *Book) { if c.Copies > 0 { c.Copies--; fmt.Printf(...) } else { fmt.Println(\"No copies left\") } }",
+    "instruction": "Build a small checkout system with pointers.\nDefine a `Book` struct with `Title` (string) and `Copies` (int).\nWrite `CheckOut(b *Book)`: if there are copies, take one away and print `Checked out. Copies left: N`. Otherwise print `No copies left`.\nWrite `Return(b *Book)`: add a copy back and print `Returned. Copies left: N`.\nIn `main`, create a book with 2 copies. Check out once, return once, then check out three more times. Finally print `Final copies: N`.",
+    "hint": "func CheckOut(b *Book) {\n\tif b.Copies > 0 {\n\t\tb.Copies--\n\t\tfmt.Println(\"Checked out. Copies left:\", b.Copies)\n\t} else {\n\t\tfmt.Println(\"No copies left\")\n\t}\n}",
     "starter": "package main\n\nimport \"fmt\"\n\n// Build your library catalog here\n\nfunc main() {\n}",
-    "expectedOutput": ["Checked out. Copies left: 1", "Returned. Copies left: 2", "Checked out. Copies left: 1", "No copies left", "Final copies: 0"],
+    "solution": "package main\n\nimport \"fmt\"\n\ntype Book struct {\n\tTitle  string\n\tCopies int\n}\n\nfunc CheckOut(b *Book) {\n\tif b.Copies > 0 {\n\t\tb.Copies--\n\t\tfmt.Println(\"Checked out. Copies left:\", b.Copies)\n\t} else {\n\t\tfmt.Println(\"No copies left\")\n\t}\n}\n\nfunc Return(b *Book) {\n\tb.Copies++\n\tfmt.Println(\"Returned. Copies left:\", b.Copies)\n}\n\nfunc main() {\n\tbook := Book{Title: \"Dune\", Copies: 2}\n\tCheckOut(&book)\n\tReturn(&book)\n\tCheckOut(&book)\n\tCheckOut(&book)\n\tCheckOut(&book)\n\tfmt.Println(\"Final copies:\", book.Copies)\n}",
+    "expectedOutput": ["Checked out. Copies left: 1", "Returned. Copies left: 2", "Checked out. Copies left: 0", "No copies left", "Final copies: 0"],
     "codeChecks": [
       { "pattern": "type\\s+Book\\s+struct\\s*\\{", "required": true, "message": "Define a Book struct." },
-      { "pattern": "Copies\\s+int", "required": true, "message": "Add a Copies int field to Book." },
-      { "pattern": "func\\s+CheckOut\\s*\\(\\w+\\s+\\*Book\\s*\\)", "required": true, "message": "Define a CheckOut function with *Book parameter." },
-      { "pattern": "func\\s+Return\\s*\\(\\w+\\s+\\*Book\\s*\\)", "required": true, "message": "Define a Return function with *Book parameter." },
-      { "pattern": "TODO", "required": false, "message": "Replace the starter comment with your code." }
+      { "pattern": "^\\s*Copies\\s+int\\b", "required": true, "message": "Add a Copies int field to Book." },
+      { "pattern": "func\\s+CheckOut\\s*\\(\\s*\\w+\\s+\\*Book\\s*\\)", "required": true, "message": "Define CheckOut with a *Book parameter." },
+      { "pattern": "func\\s+Return\\s*\\(\\s*\\w+\\s+\\*Book\\s*\\)", "required": true, "message": "Define Return with a *Book parameter." }
     ],
-    "successMessage": "A real library catalog built with pointers. CheckOut and Return modify the original book record because they receive the address — not a copy."
+    "successMessage": "A working checkout system. CheckOut and Return change the original book because they receive its address, not a copy of the struct."
   }
 ]

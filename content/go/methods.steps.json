@@ -1,17 +1,18 @@
 [
   {
     "title": "What is a method",
-    "instruction": "Think of a method as a behaviour that belongs to a specific type. A `Book` can `Describe()`. A `Member` can `Greet()`.\nIn Go, you attach a function to a type by adding a *receiver* between `func` and the name.\nRun this. The `Greet` method on `Member` prints a greeting with the member's name.",
+    "instruction": "Think of a method as a behaviour that belongs to a specific type. A `Book` can `Describe()`. A `Member` can `Greet()`.\nIn Go, you attach a function to a type by adding a receiver between `func` and the name: `func (m Member) Greet()`. Inside, `m` is the value the method was called on.\nRun this. The `Greet` method on `Member` prints a greeting with the member's name.",
     "starter": "package main\n\nimport \"fmt\"\n\ntype Member struct {\n\tName       string\n\tCardNumber int\n}\n\nfunc (m Member) Greet() {\n\tfmt.Println(\"Hi, I'm\", m.Name)\n}\n\nfunc main() {\n\tm := Member{Name: \"Alice\", CardNumber: 1001}\n\tm.Greet()\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\ntype Member struct {\n\tName       string\n\tCardNumber int\n}\n\nfunc (m Member) Greet() {\n\tfmt.Println(\"Hi, I'm\", m.Name)\n}\n\nfunc main() {\n\tm := Member{Name: \"Alice\", CardNumber: 1001}\n\tm.Greet()\n}",
     "expectedOutput": ["Hi, I'm Alice"],
-    "successMessage": "`m.Greet()` — the Member greets themselves. Clean, readable, and the method knows exactly who it belongs to.",
-    "carryForward": true
+    "successMessage": "m.Greet(): the Member greets you. Clean, readable, and the method knows exactly which value it belongs to."
   },
   {
     "title": "Define a method",
-    "instruction": "Write your own method. Add a `Describe()` method to `Book` that prints: `\"The Great Gatsby by F. Scott Fitzgerald (1925)\"`\nFormat: `Title by Author (Year)`. Then call it.",
-    "hint": "func (b Book) Describe() { fmt.Println(b.Title, \"by\", b.Author, \"(\" + strconv.Itoa(b.Year) + \")\") }",
-    "starter": "package main\n\nimport \"fmt\"\n\ntype Book struct {\n\tTitle  string\n\tAuthor string\n\tYear   int\n}\n\n// TODO: add a Describe() method to Book\n\nfunc main() {\n\tb := Book{Title: \"The Great Gatsby\", Author: \"F. Scott Fitzgerald\", Year: 1925}\n\t// TODO: call b.Describe()\n}",
+    "instruction": "Write your own method. Add a `Describe()` method to `Book` that prints the book as `Title by Author (Year)`.\nThen call `b.Describe()` in `main`. You should see `The Great Gatsby by F. Scott Fitzgerald (1925)`.",
+    "hint": "func (b Book) Describe() {\n\tfmt.Printf(\"%s by %s (%d)\\n\", b.Title, b.Author, b.Year)\n}",
+    "starter": "package main\n\nimport \"fmt\"\n\ntype Book struct {\n\tTitle  string\n\tAuthor string\n\tYear   int\n}\n\n// TODO: add a Describe() method to Book\n\nfunc main() {\n\tb := Book{Title: \"The Great Gatsby\", Author: \"F. Scott Fitzgerald\", Year: 1925}\n\t// TODO: call the Describe method on b\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\ntype Book struct {\n\tTitle  string\n\tAuthor string\n\tYear   int\n}\n\nfunc (b Book) Describe() {\n\tfmt.Printf(\"%s by %s (%d)\\n\", b.Title, b.Author, b.Year)\n}\n\nfunc main() {\n\tb := Book{Title: \"The Great Gatsby\", Author: \"F. Scott Fitzgerald\", Year: 1925}\n\tb.Describe()\n}",
     "expectedOutput": ["The Great Gatsby by F. Scott Fitzgerald (1925)"],
     "codeChecks": [
       { "pattern": "func\\s*\\(\\s*\\w+\\s+Book\\s*\\)\\s*Describe\\s*\\(", "required": true, "message": "Define a Describe() method on Book: func (b Book) Describe() { ... }" },
@@ -21,99 +22,106 @@
     "successMessage": "Your method, your type, your call. The Book now knows how to describe itself."
   },
   {
-    "title": "ahha — value receiver cannot change the original",
-    "instruction": "A value receiver receives a copy. Changes inside the method don't affect the original.\nRun this. Notice that calling `tryRename` does not change `b.Title` — because it got a copy.",
+    "title": "Value receiver cannot change the original",
+    "instruction": "A value receiver like `(b Book)` gets a copy of the struct, just like a regular function parameter. Changes inside the method don't affect the original.\nRun this. Calling `tryRename` does not change `b.Title` outside, because the method renamed its own copy.",
     "starter": "package main\n\nimport \"fmt\"\n\ntype Book struct {\n\tTitle string\n}\n\nfunc (b Book) tryRename(newTitle string) {\n\tb.Title = newTitle\n\tfmt.Println(\"Inside method:\", b.Title)\n}\n\nfunc main() {\n\tb := Book{Title: \"1984\"}\n\tb.tryRename(\"Brave New World\")\n\tfmt.Println(\"Outside method:\", b.Title)\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\ntype Book struct {\n\tTitle string\n}\n\nfunc (b Book) tryRename(newTitle string) {\n\tb.Title = newTitle\n\tfmt.Println(\"Inside method:\", b.Title)\n}\n\nfunc main() {\n\tb := Book{Title: \"1984\"}\n\tb.tryRename(\"Brave New World\")\n\tfmt.Println(\"Outside method:\", b.Title)\n}",
     "expectedOutput": ["Inside method: Brave New World", "Outside method: 1984"],
-    "successMessage": "Brave New World inside, 1984 outside. The method changed its copy, not the original. Value receivers are safe for read-only operations."
+    "successMessage": "Brave New World inside, 1984 outside. The method changed its copy, not the original. Value receivers are perfect for read-only methods."
   },
   {
     "title": "Pointer receiver — actually changes the struct",
-    "instruction": "To modify the original struct from a method, use a pointer receiver: `(b *Book)`.\nNow the method receives the address — not a copy — and changes stick.\nAdd a `CheckOut()` method with a pointer receiver that sets `b.IsCheckedOut` to `true`. Call it and print the status before and after.",
-    "hint": "func (b *Book) CheckOut() { b.IsCheckedOut = true }  then b.CheckOut()",
-    "starter": "package main\n\nimport \"fmt\"\n\ntype Book struct {\n\tTitle         string\n\tIsCheckedOut  bool\n}\n\n// TODO: add a CheckOut() method with a pointer receiver\n\nfunc main() {\n\tb := Book{Title: \"Dune\"}\n\tfmt.Println(\"Checked out before:\", b.IsCheckedOut)\n\t// TODO: call b.CheckOut() and print status again\n}",
+    "instruction": "To modify the original struct from a method, use a pointer receiver: `(b *Book)`. The method receives the address of the struct, so changes stick.\nAdd a `CheckOut()` method with a pointer receiver that sets `b.IsCheckedOut` to `true`. In `main`, call `b.CheckOut()`, then print `fmt.Println(\"Checked out after:\", b.IsCheckedOut)`. You should see `Checked out after: true`.",
+    "hint": "func (b *Book) CheckOut() {\n\tb.IsCheckedOut = true\n}",
+    "starter": "package main\n\nimport \"fmt\"\n\ntype Book struct {\n\tTitle        string\n\tIsCheckedOut bool\n}\n\n// TODO: add a CheckOut() method with a pointer receiver\n\nfunc main() {\n\tb := Book{Title: \"Dune\"}\n\tfmt.Println(\"Checked out before:\", b.IsCheckedOut)\n\t// TODO: check the book out, then print \"Checked out after:\" and the status\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\ntype Book struct {\n\tTitle        string\n\tIsCheckedOut bool\n}\n\nfunc (b *Book) CheckOut() {\n\tb.IsCheckedOut = true\n}\n\nfunc main() {\n\tb := Book{Title: \"Dune\"}\n\tfmt.Println(\"Checked out before:\", b.IsCheckedOut)\n\tb.CheckOut()\n\tfmt.Println(\"Checked out after:\", b.IsCheckedOut)\n}",
     "expectedOutput": ["Checked out before: false", "Checked out after: true"],
     "codeChecks": [
-      { "pattern": "func\\s*\\(\\s*\\w+\\s+\\*Book\\s*\\)\\s*CheckOut\\s*\\(", "required": true, "message": "Define CheckOut() with a pointer receiver: func (b *Book) CheckOut() { b.IsCheckedOut = true }" },
-      { "pattern": "b\\.CheckOut\\(\\)", "required": true, "message": "Call b.CheckOut() and print IsCheckedOut after." },
+      { "pattern": "func\\s*\\(\\s*\\w+\\s+\\*Book\\s*\\)\\s*CheckOut\\s*\\(", "required": true, "message": "Define CheckOut() with a pointer receiver: func (b *Book) CheckOut()" },
+      { "pattern": "b\\.CheckOut\\(\\)", "required": true, "message": "Call b.CheckOut() in main." },
       { "pattern": "TODO", "required": false, "message": "Replace the TODO comments with your code." }
     ],
-    "successMessage": "false before, true after. The pointer receiver method reached into the original struct and changed it."
+    "successMessage": "false before, true after. Notice you wrote b.CheckOut(), not (&b).CheckOut(): Go takes the address for you when b is a variable."
   },
   {
     "title": "Value vs pointer receiver — side by side",
-    "instruction": "Rule of thumb: reading only? Use a value receiver. Mutating the struct? Use a pointer receiver. Large struct? Use a pointer receiver to avoid copying.\nRun this. `Describe()` reads, `CheckOut()` mutates — both on `Book`.",
-    "starter": "package main\n\nimport \"fmt\"\n\ntype Book struct {\n\tTitle         string\n\tIsCheckedOut  bool\n}\n\nfunc (b Book) Describe() {\n\tstatus := \"available\"\n\tif b.IsCheckedOut {\n\t\tstatus = \"checked out\"\n\t}\n\tfmt.Printf(\"%s is %s\\n\", b.Title, status)\n}\n\nfunc (b *Book) CheckOut() {\n\tb.IsCheckedOut = true\n}\n\nfunc main() {\n\tb := Book{Title: \"The Hobbit\"}\n\tb.Describe()\n\tb.CheckOut()\n\tb.Describe()\n}",
+    "instruction": "Rule of thumb: if the method only reads, a value receiver is fine. If it changes the struct (or the struct is large), use a pointer receiver.\nRun this. `Describe()` reads and `CheckOut()` changes, both on `Book`.",
+    "starter": "package main\n\nimport \"fmt\"\n\ntype Book struct {\n\tTitle        string\n\tIsCheckedOut bool\n}\n\nfunc (b Book) Describe() {\n\tstatus := \"available\"\n\tif b.IsCheckedOut {\n\t\tstatus = \"checked out\"\n\t}\n\tfmt.Printf(\"%s is %s\\n\", b.Title, status)\n}\n\nfunc (b *Book) CheckOut() {\n\tb.IsCheckedOut = true\n}\n\nfunc main() {\n\tb := Book{Title: \"The Hobbit\"}\n\tb.Describe()\n\tb.CheckOut()\n\tb.Describe()\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\ntype Book struct {\n\tTitle        string\n\tIsCheckedOut bool\n}\n\nfunc (b Book) Describe() {\n\tstatus := \"available\"\n\tif b.IsCheckedOut {\n\t\tstatus = \"checked out\"\n\t}\n\tfmt.Printf(\"%s is %s\\n\", b.Title, status)\n}\n\nfunc (b *Book) CheckOut() {\n\tb.IsCheckedOut = true\n}\n\nfunc main() {\n\tb := Book{Title: \"The Hobbit\"}\n\tb.Describe()\n\tb.CheckOut()\n\tb.Describe()\n}",
     "expectedOutput": ["The Hobbit is available", "The Hobbit is checked out"],
-    "successMessage": "Describe uses a value receiver — it only reads. CheckOut uses a pointer receiver — it mutates. Mix both on the same type freely."
+    "successMessage": "Describe uses a value receiver because it only reads. CheckOut uses a pointer receiver because it changes the book. (In real code, once a type has any pointer-receiver methods, many Go developers make all its methods pointer receivers for consistency.)"
   },
   {
     "title": "Methods with parameters and return values",
-    "instruction": "Methods accept parameters and return values just like regular functions.\nAdd an `IsAvailable() bool` method that returns `true` if `IsCheckedOut == false`, and a `DaysOverdue(daysBorrowed int) int` method that returns `daysBorrowed - 14` if positive, else 0. Call both and print the results.",
-    "hint": "func (b Book) IsAvailable() bool { return !b.IsCheckedOut }",
-    "starter": "package main\n\nimport \"fmt\"\n\ntype Book struct {\n\tTitle        string\n\tIsCheckedOut bool\n}\n\n// TODO: add IsAvailable() bool method\n// TODO: add DaysOverdue(daysBorrowed int) int method\n\nfunc main() {\n\tb := Book{Title: \"Moby-Dick\", IsCheckedOut: true}\n\tfmt.Println(\"Available:\", b.IsAvailable())\n\tfmt.Println(\"Overdue days:\", b.DaysOverdue(20))\n}",
+    "instruction": "Methods take parameters and return values just like regular functions.\nAdd `IsAvailable() bool`, which returns `true` when the book is not checked out.\nAdd `DaysOverdue(daysBorrowed int) int`: the loan period is 14 days, so return `daysBorrowed - 14` when that is positive, otherwise `0`.\nBoth only read the book, so value receivers are fine. `main` already calls them: you should see `Available: false` and `Overdue days: 6`.",
+    "hint": "func (b Book) IsAvailable() bool {\n\treturn !b.IsCheckedOut\n}\n\nfunc (b Book) DaysOverdue(daysBorrowed int) int {\n\tif daysBorrowed > 14 {\n\t\treturn daysBorrowed - 14\n\t}\n\treturn 0\n}",
+    "starter": "package main\n\nimport \"fmt\"\n\ntype Book struct {\n\tTitle        string\n\tIsCheckedOut bool\n}\n\n// TODO: add the IsAvailable method\n// TODO: add the DaysOverdue method\n\nfunc main() {\n\tb := Book{Title: \"Moby-Dick\", IsCheckedOut: true}\n\tfmt.Println(\"Available:\", b.IsAvailable())\n\tfmt.Println(\"Overdue days:\", b.DaysOverdue(20))\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\ntype Book struct {\n\tTitle        string\n\tIsCheckedOut bool\n}\n\nfunc (b Book) IsAvailable() bool {\n\treturn !b.IsCheckedOut\n}\n\nfunc (b Book) DaysOverdue(daysBorrowed int) int {\n\tif daysBorrowed > 14 {\n\t\treturn daysBorrowed - 14\n\t}\n\treturn 0\n}\n\nfunc main() {\n\tb := Book{Title: \"Moby-Dick\", IsCheckedOut: true}\n\tfmt.Println(\"Available:\", b.IsAvailable())\n\tfmt.Println(\"Overdue days:\", b.DaysOverdue(20))\n}",
     "expectedOutput": ["Available: false", "Overdue days: 6"],
     "codeChecks": [
-      { "pattern": "func\\s*\\(\\s*\\w+\\s+Book\\s*\\)\\s*IsAvailable\\s*\\(\\s*\\)\\s*bool", "required": true, "message": "Add IsAvailable() bool method to Book." },
-      { "pattern": "func\\s*\\(\\s*\\w+\\s+Book\\s*\\)\\s*DaysOverdue\\s*\\(\\s*\\w+\\s+int\\s*\\)\\s*int", "required": true, "message": "Add DaysOverdue(daysBorrowed int) int method to Book." },
-      { "pattern": "TODO", "required": false, "message": "Replace the TODO comments with your methods." }
+      { "pattern": "func\\s*\\(\\s*\\w+\\s+\\*?Book\\s*\\)\\s*IsAvailable\\s*\\(\\s*\\)\\s*bool", "required": true, "message": "Add an IsAvailable() bool method to Book." },
+      { "pattern": "func\\s*\\(\\s*\\w+\\s+\\*?Book\\s*\\)\\s*DaysOverdue\\s*\\(\\s*\\w+\\s+int\\s*\\)\\s*int", "required": true, "message": "Add a DaysOverdue(daysBorrowed int) int method to Book." },
+      { "pattern": "TODO", "required": false, "message": "Replace the TODO comments with your code." }
     ],
-    "successMessage": "Moby-Dick is not available and is 6 days overdue. The Book type now knows how to answer real library questions."
+    "successMessage": "Moby-Dick is not available and is 6 days overdue. The Book type now answers real library questions."
   },
   {
     "title": "Methods on non-struct types",
-    "instruction": "You can add methods to any named type — not just structs.\n`type ISBN string` is a named type based on `string`. You can attach methods to it.\nAdd an `IsValid() bool` method to `ISBN` that returns `true` if the length is 13. Call it and print the result.",
-    "hint": "func (i ISBN) IsValid() bool { return len(i) == 13 }",
-    "starter": "package main\n\nimport \"fmt\"\n\ntype ISBN string\n\nfunc (i ISBN) Prefix() string {\n\treturn string(i[:3])\n}\n\n// TODO: add IsValid() bool method\n\nfunc main() {\n\tisbn := ISBN(\"9780141036144\")\n\tfmt.Printf(\"ISBN: %s | Prefix: %s\\n\", isbn, isbn.Prefix())\n\t// TODO: print IsValid result\n}",
+    "instruction": "You can add methods to any named type you define, not just structs. `type ISBN string` is a new type based on `string`, and it can have methods.\nAdd an `IsValid() bool` method to `ISBN` that returns `true` when `len(i) == 13`.\nThen print the result in this form: `ISBN 9780141036144 is valid: true`.",
+    "hint": "func (i ISBN) IsValid() bool {\n\treturn len(i) == 13\n}\n\nfmt.Printf(\"ISBN %s is valid: %t\\n\", isbn, isbn.IsValid())",
+    "starter": "package main\n\nimport \"fmt\"\n\ntype ISBN string\n\nfunc (i ISBN) Prefix() string {\n\treturn string(i[:3])\n}\n\n// TODO: add an IsValid method that reports whether the ISBN has 13 characters\n\nfunc main() {\n\tisbn := ISBN(\"9780141036144\")\n\tfmt.Printf(\"ISBN: %s | Prefix: %s\\n\", isbn, isbn.Prefix())\n\t// TODO: print whether isbn is valid\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\ntype ISBN string\n\nfunc (i ISBN) Prefix() string {\n\treturn string(i[:3])\n}\n\nfunc (i ISBN) IsValid() bool {\n\treturn len(i) == 13\n}\n\nfunc main() {\n\tisbn := ISBN(\"9780141036144\")\n\tfmt.Printf(\"ISBN: %s | Prefix: %s\\n\", isbn, isbn.Prefix())\n\tfmt.Printf(\"ISBN %s is valid: %t\\n\", isbn, isbn.IsValid())\n}",
     "expectedOutput": ["ISBN: 9780141036144 | Prefix: 978", "ISBN 9780141036144 is valid: true"],
     "codeChecks": [
       { "pattern": "func\\s*\\(\\s*\\w+\\s+ISBN\\s*\\)\\s*IsValid\\s*\\(\\s*\\)\\s*bool", "required": true, "message": "Add an IsValid() bool method to ISBN." },
-      { "pattern": "len\\(i\\)\\s*==\\s*13", "required": true, "message": "Check if len(i) == 13 to validate ISBN." },
-      { "pattern": "IsValid\\(\\)", "required": true, "message": "Call isbn.IsValid() and print the result." },
+      { "pattern": "len\\(\\s*\\w+\\s*\\)\\s*==\\s*13", "required": true, "message": "Check whether the length is 13: len(i) == 13" },
+      { "pattern": "\\.IsValid\\(\\)", "required": true, "message": "Call isbn.IsValid() and print the result." },
       { "pattern": "TODO", "required": false, "message": "Replace the TODO comments with your code." }
     ],
-    "successMessage": "Methods on a string-based type. You just made ISBN numbers smarter. This pattern is used for units, currencies, IDs."
+    "successMessage": "Methods on a string-based type. You just made ISBN numbers smarter. The same pattern is used for units, currencies and IDs."
   },
   {
     "title": "String() — fmt prints it automatically",
-    "instruction": "If you add a `String() string` method to your type, `fmt.Println` calls it automatically.\nThis is Go's way of letting your types control how they are printed.\nAdd `String() string` to `Member` that returns `\"Alice (Card: 1001)\"`. Then just call `fmt.Println(m)` and see it use your method.",
-    "hint": "func (m Member) String() string { return fmt.Sprintf(\"%s (Card: %d)\", m.Name, m.CardNumber) }",
-    "starter": "package main\n\nimport \"fmt\"\n\ntype Member struct {\n\tName       string\n\tCardNumber int\n}\n\n// TODO: add String() string method that returns \"Alice (Card: 1001)\" format\n\nfunc main() {\n\tm := Member{Name: \"Alice\", CardNumber: 1001}\n\tfmt.Println(m)\n}",
-    "expectedOutput": ["Alice (Card: 1001)"],
+    "instruction": "If your type has a `String() string` method, `fmt.Println` calls it automatically when printing a value of that type.\nAdd `String() string` to `Member` so a member prints as `Name (Card: N)`. Build the string with `fmt.Sprintf`.\nThen run it: you should see `Alice (Card: 1001)` and `Bob (Card: 1002)`.",
+    "hint": "func (m Member) String() string {\n\treturn fmt.Sprintf(\"%s (Card: %d)\", m.Name, m.CardNumber)\n}",
+    "starter": "package main\n\nimport \"fmt\"\n\ntype Member struct {\n\tName       string\n\tCardNumber int\n}\n\n// TODO: add a String() string method to Member\n\nfunc main() {\n\tm := Member{Name: \"Alice\", CardNumber: 1001}\n\tfmt.Println(m)\n\tfmt.Println(Member{Name: \"Bob\", CardNumber: 1002})\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\ntype Member struct {\n\tName       string\n\tCardNumber int\n}\n\nfunc (m Member) String() string {\n\treturn fmt.Sprintf(\"%s (Card: %d)\", m.Name, m.CardNumber)\n}\n\nfunc main() {\n\tm := Member{Name: \"Alice\", CardNumber: 1001}\n\tfmt.Println(m)\n\tfmt.Println(Member{Name: \"Bob\", CardNumber: 1002})\n}",
+    "expectedOutput": ["Alice (Card: 1001)", "Bob (Card: 1002)"],
     "codeChecks": [
-      { "pattern": "func\\s*\\(\\s*\\w+\\s+Member\\s*\\)\\s*String\\s*\\(\\s*\\)\\s*string", "required": true, "message": "Add String() string method to Member." },
-      { "pattern": "Sprintf|Printf", "required": true, "message": "Use fmt.Sprintf to format the string inside String()." },
-      { "pattern": "TODO", "required": false, "message": "Replace the TODO comment with your method." }
+      { "pattern": "func\\s*\\(\\s*\\w+\\s+\\*?Member\\s*\\)\\s*String\\s*\\(\\s*\\)\\s*string", "required": true, "message": "Add a String() string method to Member." },
+      { "pattern": "TODO", "required": false, "message": "Replace the TODO comments with your code." }
     ],
-    "successMessage": "fmt.Println called your String() method without you asking it to. This is Go's interface system at work — and you just used it without knowing."
+    "successMessage": "fmt.Println called your String() method without being asked. That's Go's interface system at work, and you'll learn how it works in the Interfaces tutorial."
   },
   {
     "title": "Fix the broken method",
-    "instruction": "The `ReturnBook` method below is supposed to mark a book as returned and clear who checked it out. But it does not work — the book stays checked out after the call.\nFind the bug and fix it.",
-    "hint": "The method uses a value receiver (b Book). Change it to a pointer receiver (b *Book) so it modifies the original.",
-    "starter": "package main\n\nimport \"fmt\"\n\ntype Book struct {\n\tTitle         string\n\tIsCheckedOut  bool\n\tCheckedOutTo  string\n}\n\n// BUG: this method does not modify the original\nfunc (b Book) ReturnBook() {\n\tb.IsCheckedOut = false\n\tb.CheckedOutTo = \"\"\n}\n\nfunc main() {\n\tb := Book{Title: \"Dune\", IsCheckedOut: true, CheckedOutTo: \"Alice\"}\n\tb.ReturnBook()\n\tfmt.Println(\"Checked out:\", b.IsCheckedOut)\n\tfmt.Println(\"Checked out to:\", b.CheckedOutTo)\n}",
-    "expectedOutput": ["Checked out: false", "Checked out to: "],
+    "instruction": "The `ReturnBook` method is supposed to mark a book as returned and clear who borrowed it. But it doesn't work: the book stays checked out to Alice after the call.\nFind the bug and fix it. You should see `Checked out: false` and `Checked out to: \"\"`.",
+    "hint": "The method uses a value receiver (b Book), so it changes a copy. Change it to a pointer receiver: func (b *Book) ReturnBook()",
+    "starter": "package main\n\nimport \"fmt\"\n\ntype Book struct {\n\tTitle        string\n\tIsCheckedOut bool\n\tCheckedOutTo string\n}\n\n// BUG: this method does not modify the original\nfunc (b Book) ReturnBook() {\n\tb.IsCheckedOut = false\n\tb.CheckedOutTo = \"\"\n}\n\nfunc main() {\n\tb := Book{Title: \"Dune\", IsCheckedOut: true, CheckedOutTo: \"Alice\"}\n\tb.ReturnBook()\n\tfmt.Println(\"Checked out:\", b.IsCheckedOut)\n\tfmt.Printf(\"Checked out to: %q\\n\", b.CheckedOutTo)\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\ntype Book struct {\n\tTitle        string\n\tIsCheckedOut bool\n\tCheckedOutTo string\n}\n\nfunc (b *Book) ReturnBook() {\n\tb.IsCheckedOut = false\n\tb.CheckedOutTo = \"\"\n}\n\nfunc main() {\n\tb := Book{Title: \"Dune\", IsCheckedOut: true, CheckedOutTo: \"Alice\"}\n\tb.ReturnBook()\n\tfmt.Println(\"Checked out:\", b.IsCheckedOut)\n\tfmt.Printf(\"Checked out to: %q\\n\", b.CheckedOutTo)\n}",
+    "expectedOutput": ["Checked out: false", "Checked out to: \"\""],
     "codeChecks": [
       { "pattern": "func\\s*\\(\\s*\\w+\\s+\\*Book\\s*\\)\\s*ReturnBook\\s*\\(", "required": true, "message": "Change the receiver to *Book: func (b *Book) ReturnBook()" }
     ],
-    "successMessage": "One character change — (b Book) to (b *Book) — and it works. The most common method bug in Go."
+    "successMessage": "One character, (b Book) to (b *Book), and it works. This is the most common method bug in Go."
   },
   {
     "title": "Build a library system",
-    "instruction": "No starter code. Build two types with methods:\n**Book** (Title, Author, IsCheckedOut bool) — CheckOut(), Return(), Describe()\n**LibraryMember** (Name, BooksBorrowed int) — BorrowBook(), ReturnBook(), Describe()\nCreate one of each, perform some transactions, and call Describe on both.",
-    "hint": "Use pointer receivers for CheckOut/Return since they mutate; value receiver for Describe.",
+    "instruction": "Build two types with methods from scratch.\n`Book` has `Title`, `Author` (strings) and `IsCheckedOut` (bool). Give it `CheckOut()` and `Return()` with pointer receivers, and a `Describe()` with a value receiver that prints `The Hobbit by J.R.R. Tolkien | Available: true`.\n`LibraryMember` has `Name` (string) and `BooksBorrowed` (int). Give it `BorrowBook()` and `ReturnBook()` with pointer receivers (adding or removing one book), and a `Describe()` with a value receiver that prints `Alice has borrowed 3 books`.\nIn `main`: create The Hobbit by J.R.R. Tolkien, check it out, return it, and describe it. Then create member Alice, borrow 4 books, return 1, and describe her.",
+    "hint": "func (b Book) Describe() {\n\tfmt.Printf(\"%s by %s | Available: %t\\n\", b.Title, b.Author, !b.IsCheckedOut)\n}\n\nfunc (m LibraryMember) Describe() {\n\tfmt.Printf(\"%s has borrowed %d books\\n\", m.Name, m.BooksBorrowed)\n}",
     "starter": "package main\n\nimport \"fmt\"\n\n// Build your types here\n\nfunc main() {\n}",
-    "expectedOutput": ["The Hobbit by J.R.R. Tolkien | Available: true", "Alice has borrowed 3 books this month"],
+    "solution": "package main\n\nimport \"fmt\"\n\ntype Book struct {\n\tTitle        string\n\tAuthor       string\n\tIsCheckedOut bool\n}\n\nfunc (b *Book) CheckOut() {\n\tb.IsCheckedOut = true\n}\n\nfunc (b *Book) Return() {\n\tb.IsCheckedOut = false\n}\n\nfunc (b Book) Describe() {\n\tfmt.Printf(\"%s by %s | Available: %t\\n\", b.Title, b.Author, !b.IsCheckedOut)\n}\n\ntype LibraryMember struct {\n\tName          string\n\tBooksBorrowed int\n}\n\nfunc (m *LibraryMember) BorrowBook() {\n\tm.BooksBorrowed++\n}\n\nfunc (m *LibraryMember) ReturnBook() {\n\tm.BooksBorrowed--\n}\n\nfunc (m LibraryMember) Describe() {\n\tfmt.Printf(\"%s has borrowed %d books\\n\", m.Name, m.BooksBorrowed)\n}\n\nfunc main() {\n\tb := Book{Title: \"The Hobbit\", Author: \"J.R.R. Tolkien\"}\n\tb.CheckOut()\n\tb.Return()\n\tb.Describe()\n\n\tm := LibraryMember{Name: \"Alice\"}\n\tm.BorrowBook()\n\tm.BorrowBook()\n\tm.BorrowBook()\n\tm.BorrowBook()\n\tm.ReturnBook()\n\tm.Describe()\n}",
+    "expectedOutput": ["The Hobbit by J.R.R. Tolkien | Available: true", "Alice has borrowed 3 books"],
     "codeChecks": [
       { "pattern": "type\\s+Book\\s+struct", "required": true, "message": "Define a Book struct." },
       { "pattern": "type\\s+LibraryMember\\s+struct", "required": true, "message": "Define a LibraryMember struct." },
-      { "pattern": "func\\s*\\(\\s*\\w+\\s+\\*?Book\\s*\\)\\s*CheckOut", "required": true, "message": "Add a CheckOut() method to Book." },
-      { "pattern": "func\\s*\\(\\s*\\w+\\s+\\*?Book\\s*\\)\\s*Return", "required": true, "message": "Add a Return() method to Book." },
-      { "pattern": "func\\s*\\(\\s*\\w+\\s+Book\\s*\\)\\s*Describe", "required": true, "message": "Add a Describe() method to Book." },
-      { "pattern": "func\\s*\\(\\s*\\w+\\s+\\*?LibraryMember\\s*\\)\\s*BorrowBook", "required": true, "message": "Add a BorrowBook() method to LibraryMember." },
-      { "pattern": "func\\s*\\(\\s*\\w+\\s+\\*?LibraryMember\\s*\\)\\s*ReturnBook", "required": true, "message": "Add a ReturnBook() method to LibraryMember." },
-      { "pattern": "func\\s*\\(\\s*\\w+\\s+LibraryMember\\s*\\)\\s*Describe", "required": true, "message": "Add a Describe() method to LibraryMember." }
+      { "pattern": "func\\s*\\(\\s*\\w+\\s+\\*Book\\s*\\)\\s*CheckOut\\s*\\(", "required": true, "message": "Add a CheckOut() method to Book with a pointer receiver." },
+      { "pattern": "func\\s*\\(\\s*\\w+\\s+\\*Book\\s*\\)\\s*Return\\s*\\(", "required": true, "message": "Add a Return() method to Book with a pointer receiver." },
+      { "pattern": "func\\s*\\(\\s*\\w+\\s+Book\\s*\\)\\s*Describe\\s*\\(", "required": true, "message": "Add a Describe() method to Book with a value receiver." },
+      { "pattern": "func\\s*\\(\\s*\\w+\\s+\\*LibraryMember\\s*\\)\\s*BorrowBook\\s*\\(", "required": true, "message": "Add a BorrowBook() method to LibraryMember with a pointer receiver." },
+      { "pattern": "func\\s*\\(\\s*\\w+\\s+\\*LibraryMember\\s*\\)\\s*ReturnBook\\s*\\(", "required": true, "message": "Add a ReturnBook() method to LibraryMember with a pointer receiver." },
+      { "pattern": "func\\s*\\(\\s*\\w+\\s+LibraryMember\\s*\\)\\s*Describe\\s*\\(", "required": true, "message": "Add a Describe() method to LibraryMember with a value receiver." }
     ],
-    "successMessage": "Two types. Six methods. One clean program. You just built a fully object-oriented library system in Go — without a single class keyword."
+    "successMessage": "Two types, six methods, one clean program. You just built a small object-oriented library system in Go without a single class keyword."
   }
 ]

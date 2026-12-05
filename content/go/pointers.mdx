@@ -1,10 +1,10 @@
 ---
 title: "Pointers"
 description: "Stop copying. Learn to work with the original. Pointers are simpler than they sound — and more powerful than you expect."
-order: 12
+order: 15
 difficulty: "beginner"
-estimatedMinutes: 20
-concepts: ["pointers", "&", "*", "nil", "new()", "pointer receivers", "pass by reference"]
+estimatedMinutes: 24
+concepts: ["pointers", "& (address-of)", "* (dereference)", "nil pointers", "new()", "pass by value", "pointer parameters", "pointers to structs"]
 ---
 
 ## The copy problem
@@ -17,4 +17,4 @@ That is where pointers come in.
 
 A pointer does not hold a value. It holds the **address** of a value — where it lives in memory. Change the value at that address and everyone who holds the same address sees the change.
 
-Twelve steps. No magic. Just addresses.
+Go still passes everything by value: when you pass a pointer, the function gets a copy of the address. But a copy of an address leads to the same original. No magic. Just addresses.
