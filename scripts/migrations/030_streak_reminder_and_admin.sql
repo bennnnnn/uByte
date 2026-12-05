@@ -28,10 +28,4 @@ CREATE TABLE IF NOT EXISTS step_checks (
 
 CREATE INDEX IF NOT EXISTS idx_step_checks_slug_step ON step_checks(tutorial_slug, step_index);
 
-CREATE TABLE IF NOT EXISTS subscription_events (
-  id         BIGSERIAL PRIMARY KEY,
-  user_id    INTEGER REFERENCES users(id) ON DELETE SET NULL,
-  event_type TEXT NOT NULL,
-  payload    JSONB,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
+-- (subscription_events removed: uByte is free; dropped in 031.)

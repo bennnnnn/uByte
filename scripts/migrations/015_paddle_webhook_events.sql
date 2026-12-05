@@ -1,7 +1,3 @@
--- Migration 015: Deduplicate Paddle webhooks
--- Stores every processed Paddle event_id so duplicate deliveries are a no-op.
-CREATE TABLE IF NOT EXISTS paddle_webhook_events (
-  event_id    TEXT PRIMARY KEY,
-  event_type  TEXT NOT NULL,
-  processed_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
+-- Migration 015 (retired): used to create paddle_webhook_events for Paddle
+-- webhook de-duplication. uByte no longer takes payments; the table is dropped
+-- in 031. Intentionally left empty so re-runs don't recreate it.

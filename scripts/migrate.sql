@@ -22,9 +22,7 @@ CREATE TABLE IF NOT EXISTS users (
   email_verification_expires_at TEXT,
   failed_login_attempts INTEGER DEFAULT 0,
   locked_until TEXT,
-  token_version INTEGER DEFAULT 0,
-  plan TEXT DEFAULT 'free',
-  paddle_customer_id TEXT
+  token_version INTEGER DEFAULT 0
 );
 
 CREATE TABLE IF NOT EXISTS progress (
@@ -75,20 +73,6 @@ CREATE TABLE IF NOT EXISTS password_reset_tokens (
   expires_at TEXT NOT NULL,
   used INTEGER DEFAULT 0,
   created_at TEXT DEFAULT (NOW()::text)
-);
-
-CREATE TABLE IF NOT EXISTS subscriptions (
-  id SERIAL PRIMARY KEY,
-  user_id INTEGER NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
-  stripe_customer_id TEXT,
-  stripe_subscription_id TEXT,
-  stripe_price_id TEXT,
-  status TEXT DEFAULT 'inactive',
-  current_period_start TEXT,
-  current_period_end TEXT,
-  cancel_at_period_end INTEGER DEFAULT 0,
-  created_at TEXT DEFAULT (NOW()::text),
-  updated_at TEXT DEFAULT (NOW()::text)
 );
 
 CREATE TABLE IF NOT EXISTS ratings (

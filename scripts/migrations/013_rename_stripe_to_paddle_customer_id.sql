@@ -17,7 +17,15 @@ BEGIN
 END;
 $$;
 
--- Index on paddle_customer_id for fast webhook lookups (created here, after the rename)
-CREATE INDEX IF NOT EXISTS idx_users_paddle_customer
-  ON users(paddle_customer_id)
-  WHERE paddle_customer_id IS NOT NULL;
+-- Index on paddle_customer_id (created here, after the rename). Guarded because
+-- migration 031 drops the column; this file is re-run on every `npm run migrate`.
+DO $$
+BEGIN
+  IF EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_name = 'users' AND column_name = 'paddle_customer_id'
+  ) THEN
+    EXECUTE 'CREATE INDEX IF NOT EXISTS idx_users_paddle_customer ON users(paddle_customer_id) WHERE paddle_customer_id IS NOT NULL';
+  END IF;
+END;
+$$;
