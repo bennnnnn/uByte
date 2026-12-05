@@ -9,7 +9,7 @@
  *   Day 0 (email signup) → sendWelcomeEmail(..., verifyToken) — one email: welcome + confirm link
  *   Day 0 (Google)       → sendWelcomeEmail — welcome only (Google already verified the address)
  *   Day 3           → sendDay3Email             — motivate, suggest first tutorial
- *   Day 7           → sendDay7Email             — one week in, reinforce the habit + AI hints reminder
+ *   Day 7           → sendDay7Email             — one week in, reinforce the habit
  */
 import { createHash } from "crypto";
 import { Resend } from "resend";
@@ -249,7 +249,7 @@ export async function sendWelcomeEmail(
             </td></tr>
             <tr><td style="padding:10px 0">
               <strong>💡 Help When You Want It</strong><br>
-              <span style="color:#6b7280;font-size:14px">Stuck on a step? Ask for an AI hint right inside the lesson — free for everyone.</span>
+              <span style="color:#6b7280;font-size:14px">Every step checks your code instantly, and tricky steps include a built-in hint.</span>
             </td></tr>
           </table>
           <div style="text-align:center;margin:24px 0">
@@ -293,7 +293,7 @@ export async function sendDay1Email(to: string, name: string): Promise<void> {
               </td></tr>
               <tr><td style="padding:8px 0">
                 <a href="${BASE_URL}/tutorial" style="color:#4f46e5;font-weight:600;text-decoration:none">💡 See how hints work</a>
-                <span style="color:#9ca3af;font-size:13px;display:block">Everything is free, including AI hints when you get stuck.</span>
+                <span style="color:#9ca3af;font-size:13px;display:block">Everything on uByte is free — every lesson, every language.</span>
               </td></tr>
             </table>
           </div>
@@ -331,7 +331,7 @@ export async function sendDay3Email(to: string, name: string): Promise<void> {
             <p style="color:#6b7280;margin:0 0 16px;font-size:14px">Pick a language, open the first tutorial step, and run your first piece of code. The feeling of seeing it work is addictive.</p>
             <a href="${BASE_URL}/tutorial/go" style="display:inline-block;padding:12px 24px;background:#4f46e5;color:#fff;border-radius:8px;text-decoration:none;font-weight:600;font-size:14px">Open tutorials →</a>
           </div>
-          <p style="color:#6b7280;font-size:14px">Every lesson is free, and if you ever get stuck you can ask for an AI hint without leaving the lesson.</p>
+          <p style="color:#6b7280;font-size:14px">Every lesson is free, and tricky steps include a built-in hint if you get stuck.</p>
           <a href="${BASE_URL}/tutorial" style="color:#4f46e5;font-size:14px">See how hints work →</a>
           <hr style="border:none;border-top:1px solid #e5e7eb;margin:24px 0">
           ${unsubFooter(to)}
@@ -366,7 +366,7 @@ export async function sendDay7Email(to: string, name: string): Promise<void> {
           </div>
           <div style="background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:20px;margin:16px 0">
             <p style="margin:0 0 4px;font-weight:700">💡 Want extra help?</p>
-            <p style="color:#6b7280;margin:0 0 16px;font-size:14px">Stuck on a step? Ask for an AI hint right inside the lesson — it's free, like everything else on uByte.</p>
+            <p style="color:#6b7280;margin:0 0 16px;font-size:14px">Stuck on a step? The feedback tells you what's off, and tricky steps include a hint — free, like everything else on uByte.</p>
             <a href="${BASE_URL}/tutorial" style="color:#4f46e5;font-size:14px;font-weight:600">Continue learning →</a>
           </div>
           <hr style="border:none;border-top:1px solid #e5e7eb;margin:24px 0">
@@ -443,9 +443,6 @@ export async function sendWeeklyDigestEmail(opts: {
               <tr>
                 <td style="padding:4px 0"><a href="${BASE_URL}/leaderboard" style="color:#4f46e5;text-decoration:none">🏆 See the leaderboard</a></td>
               </tr>
-              <tr>
-                <td style="padding:4px 0"><a href="${BASE_URL}/tutorial" style="color:#4f46e5;text-decoration:none">💡 Learn how AI hints work</a></td>
-              </tr>
             </table>
           </div>
 
@@ -479,7 +476,7 @@ export async function sendDay14WinBackEmail(to: string, name: string): Promise<v
             <p style="color:#6b7280;margin:0 0 16px;font-size:14px">Even 10 minutes a day adds up. Start with one lesson — that's all it takes to build momentum again.</p>
             <a href="${BASE_URL}/tutorial/go" style="display:inline-block;padding:12px 24px;background:#4f46e5;color:#fff;border-radius:8px;text-decoration:none;font-weight:600;font-size:14px">Resume my journey →</a>
           </div>
-          <p style="color:#6b7280;font-size:14px">Need a little help once you're back? Everything is free, and AI hints are there whenever you get stuck.</p>
+          <p style="color:#6b7280;font-size:14px">Need a little help once you're back? Everything is free, and instant feedback on every step helps you get unstuck.</p>
           <a href="${BASE_URL}/tutorial" style="color:#4f46e5;font-size:14px;font-weight:600">See how hints work →</a>
           <hr style="border:none;border-top:1px solid #e5e7eb;margin:24px 0">
           ${unsubFooter(to)}
@@ -513,7 +510,7 @@ export async function sendDay30WinBackEmail(to: string, name: string): Promise<v
             <table style="width:100%;border-collapse:collapse;font-size:14px;color:#6b7280">
               <tr><td style="padding:6px 0;border-bottom:1px solid #f3f4f6">📖 Interactive coding lessons in 9 languages</td></tr>
               <tr><td style="padding:6px 0;border-bottom:1px solid #f3f4f6">💾 Saved progress, bookmarks, and streaks</td></tr>
-              <tr><td style="padding:6px 0">💡 Free AI hints whenever you want extra help</td></tr>
+              <tr><td style="padding:6px 0">✅ Instant feedback on every step</td></tr>
             </table>
           </div>
           <div style="text-align:center;margin:24px 0">

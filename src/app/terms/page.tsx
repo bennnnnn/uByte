@@ -54,8 +54,8 @@ export default function TermsPage() {
       </Section>
 
       <Section title="Free Service">
-        <p>uByte is free. All tutorials, lesson content, AI-generated hints, saved progress, and other features are available to every user at no cost. There are no paid plans, subscriptions, or in-app purchases, and we do not collect payment information.</p>
-        <p>To keep the Service fast and affordable to run, some features (such as AI hints and code execution) are subject to reasonable usage limits that apply equally to all users.</p>
+        <p>uByte is free. All tutorials, lesson content, saved progress, and other features are available to every user at no cost. There are no paid plans, subscriptions, or in-app purchases, and we do not collect payment information.</p>
+        <p>To keep the Service fast and affordable to run, some features (such as the AI tutor and code execution) are subject to reasonable usage limits that apply equally to all users.</p>
       </Section>
 
       <Section title="Acceptable Use">
@@ -82,7 +82,7 @@ export default function TermsPage() {
       </Section>
 
       <Section title="Automated Code Feedback">
-        <p>All users may receive code feedback and hints generated with third-party AI services. Those responses are informational and may contain errors. We are not liable for actions taken based on automated feedback.</p>
+        <p>Signed-in users may ask the in-lesson AI tutor questions; its replies are generated with third-party AI services. Those responses are informational and may contain errors. We are not liable for actions taken based on automated feedback.</p>
       </Section>
 
       <Section title="Leaderboard and Public Profile Data">

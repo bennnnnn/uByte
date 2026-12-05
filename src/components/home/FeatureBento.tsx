@@ -110,15 +110,15 @@ export default function FeatureBento() {
           </ul>
         </Tile>
 
-        {/* C — AI hints */}
+        {/* C — step hints */}
         <Tile
           glow="rgba(217,70,239,0.25)"
-          eyebrow="AI hints · free"
+          eyebrow="Built-in hints"
           title="Never stay stuck"
-          desc="Get a nudge in the right direction — not the answer — exactly when you need it."
+          desc="Clear feedback shows what went wrong, and tricky steps include a hand-written hint that nudges you toward the fix."
         >
           <div className="rounded-2xl rounded-tl-sm bg-gradient-to-br from-fuchsia-500 to-indigo-500 p-3 text-xs leading-relaxed text-white shadow-lg shadow-fuchsia-500/20">
-            💡 Close! Your loop stops one early — check the end value of <code className="rounded bg-white/20 px-1">range()</code>.
+            💡 Hint: <code className="rounded bg-white/20 px-1">range(1, 4)</code> stops <em>before</em> 4 — so it counts 1, 2, 3.
           </div>
         </Tile>
 
@@ -171,7 +171,7 @@ export default function FeatureBento() {
           <div aria-hidden className="bg-grid-fade absolute inset-0 opacity-60" />
           <p className="relative text-xs font-bold uppercase tracking-[0.16em] text-white/70">No paywall. Ever.</p>
           <h3 className="relative mt-2 text-2xl font-black tracking-tight sm:text-3xl">
-            Every lesson, every hint, every feature — free.
+            Every lesson, every track, every feature — free.
           </h3>
           <p className="relative mt-2 max-w-md text-sm leading-relaxed text-white/80 sm:text-[15px]">
             No trials, no premium tier, no locked content. Just sign up (or don&apos;t) and start learning.

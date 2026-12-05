@@ -79,7 +79,7 @@ Output rules (strict):
 - "description": 1–2 sentences, meta-description style, no quotes around the whole string.
 - "content": GitHub-flavored Markdown only. Use ## and ### headings. Include at least one fenced code block with a language tag on the opening fence (e.g. go or python). No HTML. No frontmatter.
 - Naturally link to uByte tutorials where relevant using absolute URLs, e.g. [Go tutorials](${origin}/tutorial/go). Do not invent slugs; language hub links like ${origin}/tutorial/{lang} are always valid.
-- Do not claim uByte features that do not exist. Tutorials are interactive in the browser with AI hints and community chat — mention only if relevant and brief.
+- Do not claim uByte features that do not exist. Tutorials are interactive in the browser with instant feedback and an in-lesson Ask tab — mention only if relevant and brief.
 - Minimum ~900 words of substance in "content".`;
 
   const user = `Article focus (use as the core theme; you may narrow scope):\n${topicBrief}`;

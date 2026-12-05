@@ -5,7 +5,7 @@ export const HOME_FAQ: { question: string; answer: string }[] = [
   {
     question: "Is uByte really free?",
     answer:
-      "Yes — 100%. Every tutorial, lesson, exercise, AI hint, certificate and feature on uByte is free. There is no paid plan, no trial and no credit card required.",
+      "Yes — 100%. Every tutorial, lesson, exercise, certificate and feature on uByte is free. There is no paid plan, no trial and no credit card required.",
   },
   {
     question: "Do I need to install anything?",
@@ -30,7 +30,7 @@ export const HOME_FAQ: { question: string; answer: string }[] = [
   {
     question: "What happens when I get stuck?",
     answer:
-      "Every step gives instant feedback on your code, and you can ask for a free AI hint that nudges you in the right direction without just giving away the answer.",
+      "Every step checks your code instantly and tells you what's off. Tricky steps also include a built-in hint that points you in the right direction without giving away the answer.",
   },
 ];
 

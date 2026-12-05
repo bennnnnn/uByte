@@ -76,16 +76,6 @@ export const onboardingGoalBodySchema = z.object({
   lang: z.string().min(1).max(32).optional(),
 });
 
-export const tutorialHintBodySchema = z.object({
-  tutorialSlug: z.string().min(1).max(120),
-  stepIndex: z.number().int().min(0).max(500),
-  lang: z.string().min(1).max(32).optional(),
-  code: z.string().max(64 * 1024),
-  actualOutput: z.string().max(16_000).optional(),
-  isError: z.boolean().optional(),
-  failureKind: z.enum(["output", "task", "compile"]).nullable().optional(),
-});
-
 export const discussionReportBodySchema = z.object({
   reason: z.enum(["spam", "harassment", "inappropriate", "other"]),
 });

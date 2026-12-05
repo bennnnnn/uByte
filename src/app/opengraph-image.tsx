@@ -78,7 +78,7 @@ export default function OgImage() {
           </span>
         </div>
         <span style={{ fontSize: 30, color: "rgba(228,228,231,0.85)" }}>
-          Interactive lessons that run in your browser · No setup · Free AI hints
+          Interactive lessons that run in your browser · No setup · Instant feedback
         </span>
       </div>
 

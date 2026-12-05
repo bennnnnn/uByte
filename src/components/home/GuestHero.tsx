@@ -61,8 +61,8 @@ export default function GuestHero({ totalLessons }: { totalLessons: number }) {
             </h1>
 
             <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-zinc-300 sm:text-xl lg:mx-0">
-              Bite-sized, interactive lessons that run right in your browser. Instant feedback, AI hints,
-              streaks and XP&nbsp;— all free.
+              Bite-sized, interactive lessons that run right in your browser. Instant feedback, streaks
+              and XP&nbsp;— all free.
             </p>
             <p className="mt-4 text-base font-semibold text-zinc-400 sm:text-lg">
               Start with{" "}

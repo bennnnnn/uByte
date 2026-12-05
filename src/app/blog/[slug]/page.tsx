@@ -219,7 +219,7 @@ export default async function BlogPostPage({ params, searchParams }: Props) {
               Try it in interactive tutorials
             </h2>
             <p className="mb-4 text-sm text-zinc-600 dark:text-zinc-400">
-              Run real code in your browser — free lessons, plus free AI hints when you want extra help.
+              Run real code in your browser with instant feedback — every lesson is free.
             </p>
             <div className="flex flex-wrap gap-2">
               {langsForTutorials.map((lang) => {
@@ -287,7 +287,7 @@ export default async function BlogPostPage({ params, searchParams }: Props) {
             Keep learning in the tutorial app
           </h2>
           <p className="mb-5 text-sm text-zinc-600 dark:text-zinc-400">
-            uByte gives you free interactive tutorials that run in your browser, with AI hints inside the lesson whenever you get stuck.
+            uByte gives you free interactive tutorials that run in your browser, with instant feedback on every step.
           </p>
           <div className="flex flex-wrap gap-3">
             <Link

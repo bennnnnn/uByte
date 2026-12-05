@@ -313,7 +313,7 @@ export default function SiteSettingsTab() {
       >
         <SettingRow
           label="AI features"
-          hint="Master switch for AI-powered lesson help such as AI hints and in-context guidance."
+          hint="Master switch for AI features such as the in-lesson Ask tab (AI tutor)."
         >
           <Toggle id="ai_enabled" checked={bool("ai_enabled")} onChange={(v) => setBool("ai_enabled", v)} disabled={readOnly} />
         </SettingRow>
@@ -330,7 +330,7 @@ export default function SiteSettingsTab() {
       >
         <SettingRow
           label="Max AI calls per day (per user)"
-          hint="How many AI hint/help requests each user can make per calendar day."
+          hint="How many AI tutor messages each user can send per calendar day."
         >
           <NumericInput
             id="max_ai_calls_per_day"

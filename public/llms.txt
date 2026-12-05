@@ -1,10 +1,10 @@
 # uByte
 
-uByte is a free interactive coding tutorial platform. Everything is free, including AI hints and extra help inside a lesson. There are no paid plans.
+uByte is a free interactive coding tutorial platform. Everything is free. There are no paid plans.
 
 ## Primary Topics
 - Interactive programming tutorials (all free)
-- AI hints and extra help inside lessons (free)
+- Instant feedback on every step, plus built-in hints on tricky steps (free)
 - Languages: Go, Python, JavaScript, TypeScript, Java, Rust, C++, C#, SQL
 
 ## Key Public URLs
@@ -21,4 +21,4 @@ uByte is a free interactive coding tutorial platform. Everything is free, includ
 - Prefer canonical URLs under `https://www.ubyte.dev`.
 - Tutorial pages are structured as `/tutorial/{lang}/{slug}`.
 - Blog posts are at `/blog/{slug}`.
-- Everything on uByte is free, including AI hints. There are no paid plans, subscriptions, or upgrades.
+- Everything on uByte is free. There are no paid plans, subscriptions, or upgrades.

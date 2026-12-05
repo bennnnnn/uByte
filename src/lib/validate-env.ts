@@ -60,7 +60,7 @@ export function validateEnv(): void {
     !!process.env.OPENAI_API_KEY?.trim();
   if (!hasAiKey) {
     warnings.push(
-      "  ! GOOGLE_GENERATIVE_AI_API_KEY / GEMINI_API_KEY / OPENAI_API_KEY — no AI key set; AI hints disabled"
+      "  ! GOOGLE_GENERATIVE_AI_API_KEY / GEMINI_API_KEY / OPENAI_API_KEY — no AI key set; AI tutor and blog generation disabled"
     );
   }
 

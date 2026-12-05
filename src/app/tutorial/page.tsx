@@ -62,7 +62,7 @@ export default function TutorialsPage() {
     "@type": "CollectionPage",
     name: `${APP_NAME} Coding Tutorials`,
     description:
-      "Interactive coding tutorials across 9 languages with live code, saved progress, and free AI hints.",
+      "Interactive coding tutorials across 9 languages with live code, instant feedback, and saved progress.",
     url: absoluteUrl("/tutorial"),
     isPartOf: { "@type": "WebSite", name: APP_NAME, url: BASE_URL },
     about: buildOrganizationJsonLd(),

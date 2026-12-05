@@ -72,7 +72,7 @@ export const metadata: Metadata = {
     locale: "en_US",
     title: "uByte — Learn to Code Free with Interactive Tutorials",
     description:
-      "Free, interactive coding tutorials in 9 languages. Write and run real code in your browser — no setup, instant feedback, free AI hints.",
+      "Free, interactive coding tutorials in 9 languages. Write and run real code in your browser — no setup, instant feedback, 100% free.",
     images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "uByte — Learn to code for free" }],
   },
   twitter: {

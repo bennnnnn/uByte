@@ -15,8 +15,6 @@ export * from "./admin";
 export * from "./rate-limit";
 export * from "./notes";
 export * from "./snapshots";
-export * from "./ai-feedback-cache";
-export * from "./ai-feedback-responses";
 export * from "./ai-usage";
 export * from "./last-activity";
 export * from "./user-step-attempts";

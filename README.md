@@ -1,12 +1,12 @@
 # uByte — Learn to Code for Free
 
-uByte is a **100% free** interactive coding platform built with Next.js. Learners write and run real code in the browser across 9 languages, with instant feedback, free AI hints, progress tracking, XP, streaks, badges, a leaderboard and certificates. There are no paid plans, trials or paywalls.
+uByte is a **100% free** interactive coding platform built with Next.js. Learners write and run real code in the browser across 9 languages, with instant feedback, built-in hints on tricky steps, progress tracking, XP, streaks, badges, a leaderboard and certificates. There are no paid plans, trials or paywalls.
 
 ## Features
 
 - Interactive tutorials in **Python, JavaScript, Go, TypeScript, SQL, Java, Rust, C++ and C#**
 - Live in-browser code editor with automatic step checks
-- Free AI hints when a learner is stuck
+- Built-in hints on tricky steps, plus an AI tutor in the lesson Ask tab
 - Progress sync, XP, streaks, badges and a weekly/all-time leaderboard
 - Downloadable completion certificates
 - Bookmarks, notes & code snapshots

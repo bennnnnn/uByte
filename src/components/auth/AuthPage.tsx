@@ -25,7 +25,7 @@ const LOGIN_EYEBROW = "Welcome back";
 const SIGNUP_VALUE_POINTS = [
   "Free lessons across 9 languages",
   "Live code execution right in your browser",
-  "AI hints when you get stuck, always free",
+  "Instant feedback on every step",
 ];
 
 const LOGIN_VALUE_POINTS = [

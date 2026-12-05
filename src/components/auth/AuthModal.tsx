@@ -237,7 +237,7 @@ export default function AuthModal({ onClose, initialMode }: Props) {
                   : mode === "signup"
                     ? signupAwaitingLogin
                       ? "Sign in with the same email and password to continue."
-                      : "Every lesson is free, AI hints included."
+                      : "Every lesson is free. No credit card, no catch."
                     : "Sign in to continue to uByte."}
               </p>
             </div>

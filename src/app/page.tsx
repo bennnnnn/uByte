@@ -31,7 +31,7 @@ import FadeInSection from "@/components/home/FadeInSection";
 
 const HOME_TITLE = "uByte — Learn to Code Free with Interactive Tutorials";
 const HOME_SHARE_DESCRIPTION =
-  "Free, interactive coding tutorials in 9 languages. Write and run real code in your browser — no setup, instant feedback, free AI hints.";
+  "Free, interactive coding tutorials in 9 languages. Write and run real code in your browser — no setup, instant feedback, 100% free.";
 
 export const metadata: Metadata = {
   // `absolute` bypasses the "%s | uByte" template so the brand isn't repeated.

@@ -29,7 +29,7 @@ export async function getTodayAiUsageCount(userId: number): Promise<number> {
   }
 }
 
-/** Increment today's usage by 1. Call after a successful AI feedback request. */
+/** Increment today's usage by 1. Call after a successful AI call. */
 export async function incrementTodayAiUsage(userId: number): Promise<void> {
   const sql = getSql();
   async function doInsert() {
@@ -76,7 +76,7 @@ export async function getLastAiCallAt(userId: number): Promise<Date | null> {
   }
 }
 
-/** Set last AI call time (call after successful AI feedback). */
+/** Set last AI call time (call after a successful AI call). */
 export async function setLastAiCallAt(userId: number): Promise<void> {
   const sql = getSql();
   async function doUpsert() {

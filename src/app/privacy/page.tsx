@@ -58,7 +58,7 @@ export default function PrivacyPage() {
         <p><strong>Learning progress</strong> — tutorial step completions, bookmarks, XP points, streaks, and achievements.</p>
         <p><strong>Code submissions</strong> — code you write and run in tutorials is sent to third-party execution services (see &ldquo;Third-Party Services&rdquo; below) to produce output. We do not permanently store the code you run unless you explicitly share a snippet.</p>
         <p><strong>Shared snippets</strong> — if you click &ldquo;Share&rdquo; in the Playground, the snippet is stored on our servers and accessible via its unique link.</p>
-        <p><strong>Automated code feedback</strong> — signed-in users may request AI hints and code feedback generated with third-party AI services. Your code and the step context are sent to a third-party AI API to generate a response. We cache those responses briefly to reduce API costs.</p>
+        <p><strong>AI tutor messages</strong> — if you are signed in and ask a question in a lesson&apos;s Ask tab, your message, the step context and your current code are sent to a third-party AI API to generate a reply. The conversation is stored so it appears in the lesson&apos;s discussion.</p>
         <p><strong>Usage and analytics</strong> — we collect page views and product usage events via Vercel Analytics (privacy-friendly, no cross-site tracking, no cookies). Error reports are collected via Sentry.</p>
         <p><strong>Push notification subscriptions</strong> — if you consent to notifications, we store your browser push endpoint and encryption keys to deliver streak reminders.</p>
         <p><strong>Contact messages</strong> — if you contact us via the contact form or email, we retain your message to respond to it.</p>
@@ -67,7 +67,7 @@ export default function PrivacyPage() {
       <Section title="How We Use Your Data">
         <ul className="list-disc space-y-1 pl-5">
           <li>Provide and personalise the Service (progress tracking, XP, streaks, achievements)</li>
-          <li>Generate AI hints and code feedback when you request them</li>
+          <li>Generate AI tutor replies when you ask a question in a lesson</li>
           <li>Send transactional emails (email verification, welcome, streak reminders, password resets)</li>
           <li>Send push notifications if you have opted in (streak reminders only)</li>
           <li>Detect and prevent abuse, fraud, and security incidents</li>

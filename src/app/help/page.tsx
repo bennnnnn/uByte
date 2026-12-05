@@ -17,7 +17,7 @@ const FAQ_ITEMS = [
   {
     question: "Is uByte free?",
     answer:
-      "Yes — completely. Every tutorial, every language, AI hints, saved progress, bookmarks, and streaks are free for everyone. There are no paid plans, no upgrades, and no credit card required.",
+      "Yes — completely. Every tutorial, every language, saved progress, bookmarks, and streaks are free for everyone. There are no paid plans, no upgrades, and no credit card required.",
   },
   {
     question: "Do I need an account?",
@@ -45,9 +45,9 @@ const FAQ_ITEMS = [
       "Reset restores the starter code for the current step. It does not delete your saved bookmarks or account progress.",
   },
   {
-    question: "How do AI hints work?",
+    question: "What if I get stuck on a step?",
     answer:
-      "When a step check fails, you can ask for an AI hint that looks at your code and the lesson and nudges you toward the fix without giving away the answer. Hints are free for every signed-in learner, with a generous daily limit to keep the service fast for everyone.",
+      "When a step check fails, the output panel tells you what's off. After a couple of tries, steps that include a hint will offer it, and signed-in learners can also ask questions in the lesson's Ask tab.",
   },
   {
     question: "Is there a paid or Pro version?",
@@ -69,7 +69,7 @@ const FAQ_ITEMS = [
 export const metadata: Metadata = {
   title: "Help Center",
   description:
-    "Answers to common questions about uByte tutorials, accounts, AI hints, and progress tracking.",
+    "Answers to common questions about uByte tutorials, accounts, and progress tracking.",
   keywords: [
     ...SITE_KEYWORDS,
     "uByte help",
@@ -116,7 +116,7 @@ export default function HelpPage() {
             Answers for learners.
           </h1>
           <p className="mt-4 max-w-2xl text-base text-zinc-600 dark:text-zinc-400">
-            Quick guidance for tutorials, AI hints, saved progress, and account setup.
+            Quick guidance for tutorials, saved progress, and account setup.
           </p>
         </section>
 

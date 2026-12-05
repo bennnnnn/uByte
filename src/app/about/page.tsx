@@ -38,11 +38,11 @@ const VALUES = [
   },
   {
     title: "Free for everyone",
-    body: "Every lesson is free. No paywalls, no paid tiers — AI hints and guidance are included for every learner, right inside the lesson.",
+    body: "Every lesson is free. No paywalls, no paid tiers, no locked content — for every learner.",
   },
   {
     title: "Help when you want it",
-    body: "Stuck on a step? Ask for an AI hint at the exact point where you're stuck — without leaving the lesson.",
+    body: "Every step checks your code instantly and tells you what's off, and tricky steps include a built-in hint — so you can get unstuck without leaving the lesson.",
   },
 ];
 
@@ -69,7 +69,7 @@ export default function AboutPage() {
     "@type": "AboutPage",
     name: `About ${APP_NAME}`,
     description:
-      "Learn why uByte focuses on free interactive coding tutorials with built-in AI hints.",
+      "Learn why uByte focuses on free interactive coding tutorials with instant feedback.",
     url: absoluteUrl("/about"),
     mainEntity: buildOrganizationJsonLd(),
   };
@@ -111,7 +111,7 @@ export default function AboutPage() {
               the fastest path from zero to productive is hands on, in your browser, with immediate feedback.</strong>
             </p>
             <p>
-              That means live code execution, focused lessons, and free AI hints right inside the tutorial.
+              That means live code execution, focused lessons, and instant feedback right inside the tutorial.
               No setup required — open a browser, start writing code.
             </p>
           </div>

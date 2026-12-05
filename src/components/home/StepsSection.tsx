@@ -16,7 +16,7 @@ const STEPS = [
   {
     number: "03",
     label: "Pass the checks",
-    desc: "Short exercises with automatic checks and free AI hints whenever you get stuck.",
+    desc: "Short exercises with automatic checks that tell you exactly what to fix.",
     emoji: "✅",
   },
   {

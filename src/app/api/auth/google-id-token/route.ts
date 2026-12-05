@@ -112,7 +112,7 @@ export const POST = withErrorHandling("POST /api/auth/google-id-token", async (r
       user.id,
       "success",
       "Welcome to uByte! 🎉",
-      "Your account is ready. Start with a tutorial and ask for an AI hint whenever you want extra help.",
+      "Your account is ready. Start with a tutorial — your progress, XP and streak are saved automatically.",
       "/tutorial/go"
     ).catch(() => {});
   }

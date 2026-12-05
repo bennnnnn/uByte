@@ -286,7 +286,6 @@ export default function InteractiveTutorial({
               allTutorials={allTutorials}
               nextTutorial={next ? { slug: next.slug, title: next.title, steps: allTutorialSteps[next.slug] ?? [] } : null}
               onContinueAfterPass={continueAfterPass}
-              onRequestHint={() => stepProgress.requestHint(editor.code)}
             />
           )}
 
