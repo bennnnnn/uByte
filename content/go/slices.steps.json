@@ -39,11 +39,11 @@
   },
   {
     "title": "len and cap 🤯",
-    "instruction": "Every slice has a length (`len`, how many items it holds) and a capacity (`cap`, how much room is reserved behind it). When an append doesn't fit, Go reserves a bigger block and copies the items over. Run this to watch both numbers change.",
+    "instruction": "Every slice has a length (`len`, how many items it holds) and a capacity (`cap`, how much room is reserved behind it). When an append doesn't fit, Go reserves a bigger block and copies the items over. Run this to watch both numbers change.\nThe exact `cap` numbers depend on your Go version (the growth rule is an implementation detail), so only `len` is checked here — expect `len=0` up to `len=5`, with `cap` always at least `len`.",
     "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tbooks := []string{}\n\tfmt.Printf(\"len=%d cap=%d\\n\", len(books), cap(books))\n\tbooks = append(books, \"Dune\")\n\tfmt.Printf(\"len=%d cap=%d\\n\", len(books), cap(books))\n\tbooks = append(books, \"1984\")\n\tfmt.Printf(\"len=%d cap=%d\\n\", len(books), cap(books))\n\tbooks = append(books, \"Moby Dick\")\n\tfmt.Printf(\"len=%d cap=%d\\n\", len(books), cap(books))\n\tbooks = append(books, \"Neuromancer\")\n\tfmt.Printf(\"len=%d cap=%d\\n\", len(books), cap(books))\n\tbooks = append(books, \"Fahrenheit 451\")\n\tfmt.Printf(\"len=%d cap=%d\\n\", len(books), cap(books))\n}",
     "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tbooks := []string{}\n\tfmt.Printf(\"len=%d cap=%d\\n\", len(books), cap(books))\n\tbooks = append(books, \"Dune\")\n\tfmt.Printf(\"len=%d cap=%d\\n\", len(books), cap(books))\n\tbooks = append(books, \"1984\")\n\tfmt.Printf(\"len=%d cap=%d\\n\", len(books), cap(books))\n\tbooks = append(books, \"Moby Dick\")\n\tfmt.Printf(\"len=%d cap=%d\\n\", len(books), cap(books))\n\tbooks = append(books, \"Neuromancer\")\n\tfmt.Printf(\"len=%d cap=%d\\n\", len(books), cap(books))\n\tbooks = append(books, \"Fahrenheit 451\")\n\tfmt.Printf(\"len=%d cap=%d\\n\", len(books), cap(books))\n}",
-    "expectedOutput": ["len=0 cap=0", "len=1 cap=1", "len=2 cap=2", "len=3 cap=4", "len=4 cap=4", "len=5 cap=8"],
-    "successMessage": "len is what you have; cap is what Go reserved. For small slices like this, Go roughly doubles the capacity when it runs out — for big slices it grows by a smaller factor (around 1.25×), so never rely on exact cap values."
+    "expectedOutput": ["len=0 cap=", "len=1 cap=", "len=2 cap=", "len=3 cap=", "len=4 cap=", "len=5 cap="],
+    "successMessage": "len is what you have; cap is what Go reserved. Go grows capacity in jumps when an append doesn't fit — roughly doubling for small slices, by a smaller factor for big ones, and the exact numbers change between Go versions — so never rely on specific cap values."
   },
   {
     "title": "Access and update by index",

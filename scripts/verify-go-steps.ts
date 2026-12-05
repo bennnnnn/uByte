@@ -32,7 +32,9 @@ import type { CodeCheck } from "../src/lib/tutorial-steps/types";
 const run = promisify(execFile);
 const CONTENT_DIR = join(process.cwd(), "content", "go");
 const CONCURRENCY = 6;
-const TIMEOUT_MS = 30_000;
+// Generous: the first runs on a cold CI build cache compile parts of the
+// standard library (e.g. net/http) and can take well over 30s.
+const TIMEOUT_MS = 180_000;
 
 interface Step {
   title: string;
@@ -41,6 +43,13 @@ interface Step {
   solution?: string;
   expectedOutput: string[];
   codeChecks?: CodeCheck[];
+}
+
+/** Human-readable reason a go command failed (timeouts are reported explicitly). */
+function describe(err: unknown): string {
+  const e = err as { stdout?: string; stderr?: string; message: string; killed?: boolean; signal?: string };
+  if (e.killed || e.signal) return `timed out after ${TIMEOUT_MS / 1000}s (killed with ${e.signal ?? "signal"})`;
+  return [e.stderr?.trim(), e.stdout?.trim()].filter(Boolean).join("\n") || e.message;
 }
 
 let _goVersion: Promise<string> | null = null;
@@ -69,15 +78,13 @@ async function runGo(code: string): Promise<{ ok: boolean; stdout: string; stder
     try {
       await run("go", ["vet", "."], opts);
     } catch (err) {
-      const e = err as { stderr?: string; message: string };
-      return { ok: false, stdout: "", stderr: `go vet failed (the playground would refuse to run it):\n${e.stderr || e.message}` };
+      return { ok: false, stdout: "", stderr: `go vet failed (the playground would refuse to run it):\n${describe(err)}` };
     }
     const args = isTestOnly ? ["test", "-v", "-count=1", "."] : ["run", "."];
     const { stdout, stderr } = await run("go", args, opts);
     return { ok: true, stdout, stderr };
   } catch (err) {
-    const e = err as { stdout?: string; stderr?: string; message: string };
-    return { ok: false, stdout: e.stdout ?? "", stderr: e.stderr || e.message };
+    return { ok: false, stdout: (err as { stdout?: string }).stdout ?? "", stderr: describe(err) };
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
