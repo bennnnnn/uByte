@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { unstable_rethrow } from "next/navigation";
 import { getTotalLessonCount } from "@/lib/tutorial-steps";
 import { ALL_LANGUAGE_KEYS } from "@/lib/languages/registry";
 import { getPopularLanguages, getFallbackPopularLanguages } from "@/lib/db/home-popular";
@@ -68,6 +69,7 @@ export default async function Home() {
     // getCurrentUser() hits the DB for signed-in visitors (token-version check).
     // If the DB is down, render the guest homepage instead of a 500.
     getCurrentUser().catch((err) => {
+      unstable_rethrow(err); // never swallow Next.js dynamic-rendering signals (cookies())
       console.error("[home] getCurrentUser failed; rendering guest view", err);
       return null;
     }),
@@ -88,6 +90,7 @@ export default async function Home() {
       continueTutorialList = resolved.continueTutorialList;
       struggleCards = resolved.struggleCards;
     } catch (err) {
+      unstable_rethrow(err);
       // "Continue where you left off" is a nicety — skip it if the DB is unavailable.
       console.error("[home] resolveHomeContinue failed; omitting continue section", err);
     }

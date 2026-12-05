@@ -46,6 +46,15 @@ jobs:
     name: Playwright E2E
     runs-on: ubuntu-24.04
     needs: build
+    # Job-level so both the build and the `npm run start` server Playwright
+    # launches see them (the app validates required env vars at startup).
+    env:
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
+      JWT_SECRET: ci-secret-at-least-32-characters-long
+      NEXT_PUBLIC_GOOGLE_CLIENT_ID: 000000000000-ci.apps.googleusercontent.com
+      NEXT_PUBLIC_BASE_URL: http://127.0.0.1:3000
+      GOOGLE_CLIENT_ID: 000000000000-ci.apps.googleusercontent.com
+      GOOGLE_CLIENT_SECRET: ci-google-secret
 
     steps:
       - uses: actions/checkout@v4
@@ -64,13 +73,6 @@ jobs:
 
       - name: Build
         run: npm run build
-        env:
-          DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
-          JWT_SECRET: ci-secret-at-least-32-characters-long
-          NEXT_PUBLIC_GOOGLE_CLIENT_ID: 000000000000-ci.apps.googleusercontent.com
-          NEXT_PUBLIC_BASE_URL: http://127.0.0.1:3000
-          GOOGLE_CLIENT_ID: 000000000000-ci.apps.googleusercontent.com
-          GOOGLE_CLIENT_SECRET: ci-google-secret
 
       # No database runs in this job (the app uses the Neon HTTP driver, so a
       # plain Postgres service container isn't enough). The app must degrade

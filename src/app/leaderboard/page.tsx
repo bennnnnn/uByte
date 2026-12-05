@@ -4,6 +4,7 @@ import { absoluteUrl, SITE_KEYWORDS } from "@/lib/seo";
 import { APP_NAME, BASE_URL } from "@/lib/constants";
 import { getLeaderboard } from "@/lib/db";
 import LeaderboardClient from "./LeaderboardClient";
+import { unstable_rethrow } from "next/navigation";
 
 /** Needs DB at request time — do not prerender at build (e.g. CI without DATABASE_URL). */
 export const dynamic = "force-dynamic";
@@ -38,6 +39,7 @@ export default async function LeaderboardPage() {
   try {
     initialUsers = await getLeaderboard(20, "all");
   } catch (err) {
+    unstable_rethrow(err);
     console.error("[leaderboard] getLeaderboard failed; rendering without data", err);
     initialError = "Couldn't load the leaderboard right now. Please try again.";
   }
