@@ -65,7 +65,12 @@ export const metadata: Metadata = {
 
 export default async function Home() {
   const [user, popularLanguages] = await Promise.all([
-    getCurrentUser(),
+    // getCurrentUser() hits the DB for signed-in visitors (token-version check).
+    // If the DB is down, render the guest homepage instead of a 500.
+    getCurrentUser().catch((err) => {
+      console.error("[home] getCurrentUser failed; rendering guest view", err);
+      return null;
+    }),
     // Learner counts only affect ordering — never let a DB hiccup take down the homepage.
     getPopularLanguages().catch(() => []),
   ]);
@@ -76,11 +81,16 @@ export default async function Home() {
   let struggleCards: { href: string; langLabel: string; line1: string }[] = [];
 
   if (user) {
-    const resolved = await resolveHomeContinue(user.userId);
-    leftOff = resolved.leftOff;
-    continueLang = resolved.continueLang;
-    continueTutorialList = resolved.continueTutorialList;
-    struggleCards = resolved.struggleCards;
+    try {
+      const resolved = await resolveHomeContinue(user.userId);
+      leftOff = resolved.leftOff;
+      continueLang = resolved.continueLang;
+      continueTutorialList = resolved.continueTutorialList;
+      struggleCards = resolved.struggleCards;
+    } catch (err) {
+      // "Continue where you left off" is a nicety — skip it if the DB is unavailable.
+      console.error("[home] resolveHomeContinue failed; omitting continue section", err);
+    }
   }
 
   const totalLessonCount = ALL_LANGUAGE_KEYS.reduce(

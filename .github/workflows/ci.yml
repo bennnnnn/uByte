@@ -9,7 +9,7 @@ on:
 jobs:
   build:
     name: Type-check, lint & test
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
       - uses: actions/checkout@v4
@@ -44,7 +44,7 @@ jobs:
 
   e2e:
     name: Playwright E2E
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: build
 
     steps:
@@ -72,7 +72,12 @@ jobs:
           GOOGLE_CLIENT_ID: 000000000000-ci.apps.googleusercontent.com
           GOOGLE_CLIENT_SECRET: ci-google-secret
 
+      # No database runs in this job (the app uses the Neon HTTP driver, so a
+      # plain Postgres service container isn't enough). The app must degrade
+      # gracefully without one; specs that inherently need a DB skip unless
+      # E2E_DATABASE_URL_AVAILABLE is set (see e2e/db-availability.ts).
       - name: Run E2E tests
         run: npm run test:e2e -- --project=chromium
         env:
           CI: true
+          PLAYWRIGHT_BASE_URL: http://127.0.0.1:3000

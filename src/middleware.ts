@@ -50,12 +50,19 @@ export async function middleware(request: NextRequest) {
     pathname.startsWith("/api/") ||
     pathname.startsWith("/login") ||
     pathname.startsWith("/signup") ||
-    pathname.startsWith("/forgot-password") ||
     pathname.startsWith("/auth/") ||
     pathname.startsWith("/maintenance");
 
   if (!bypassMaintenance) {
-    const inMaintenance = await getMaintenanceModeStatus();
+    // getMaintenanceModeStatus() is already fail-safe (returns false when the DB
+    // is unreachable); the extra guard ensures the middleware can never 500 —
+    // and take down every page — because of the settings lookup.
+    let inMaintenance = false;
+    try {
+      inMaintenance = await getMaintenanceModeStatus();
+    } catch (err) {
+      console.error("[middleware] maintenance check failed; serving normally", err);
+    }
     if (inMaintenance) {
       const token = request.cookies.get("auth_token")?.value;
       if (!token) {

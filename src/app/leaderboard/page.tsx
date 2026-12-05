@@ -31,7 +31,16 @@ export const metadata: Metadata = {
 };
 
 export default async function LeaderboardPage() {
-  const initialUsers = await getLeaderboard(20, "all");
+  // Degrade instead of 500ing when the DB is unavailable: the static page
+  // content still renders and the client shows a retry prompt.
+  let initialUsers: Awaited<ReturnType<typeof getLeaderboard>> = [];
+  let initialError: string | undefined;
+  try {
+    initialUsers = await getLeaderboard(20, "all");
+  } catch (err) {
+    console.error("[leaderboard] getLeaderboard failed; rendering without data", err);
+    initialError = "Couldn't load the leaderboard right now. Please try again.";
+  }
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -50,7 +59,7 @@ export default async function LeaderboardPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <LeaderboardClient initialUsers={initialUsers} />
+      <LeaderboardClient initialUsers={initialUsers} initialError={initialError} />
 
       {/* Server-rendered content for search engine crawlers */}
       <article className="sr-only">
