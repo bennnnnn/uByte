@@ -3,53 +3,59 @@
     "title": "Your first Go program 🐹",
     "instruction": "Every Go program has a `func main()` — that's where it starts running. Click **Run & check** to see it in action.",
     "starter": "package main\n// This file is a runnable program (not a library).\n\nimport \"fmt\"\n// fmt is the format package — Println sends text to the output you see below.\n\nfunc main() {\n\t// main is the entry point: Go runs whatever is inside this block first.\n\tfmt.Println(\"Hello, Library!\")\n}",
+    "solution": "package main\n// This file is a runnable program (not a library).\n\nimport \"fmt\"\n// fmt is the format package — Println sends text to the output you see below.\n\nfunc main() {\n\t// main is the entry point: Go runs whatever is inside this block first.\n\tfmt.Println(\"Hello, Library!\")\n}",
     "expectedOutput": ["Hello, Library!"],
-    "successMessage": "Boom — you just ran a Go program. No setup, no config files, no drama.",
-    "carryForward": true
+    "successMessage": "Boom — you just ran a Go program. No setup, no config files, no drama."
   },
   {
     "title": "Announce Your Library",
-    "instruction": "Change the message to `\"Welcome to my library!\"` and add a second Println for the hours: `\"Open daily from 9 AM to 8 PM\"`.",
-    "hint": "Change the first Println and add a second one below it.",
+    "instruction": "Change the message to `Welcome to my library!` and add a second `fmt.Println` below it that prints the hours: `Open daily from 9 AM to 8 PM`.",
+    "hint": "fmt.Println(\"Welcome to my library!\") on one line, then fmt.Println(\"Open daily from 9 AM to 8 PM\") on the next.",
     "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\t// Each Println prints one line, in order from top to bottom.\n\tfmt.Println(\"Hello, Library!\")\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfmt.Println(\"Welcome to my library!\")\n\tfmt.Println(\"Open daily from 9 AM to 8 PM\")\n}",
     "expectedOutput": ["Welcome to my library!", "Open daily from 9 AM to 8 PM"],
     "successMessage": "Your library has a name and hours. The computer reads your code top-to-bottom, like a recipe."
   },
   {
     "title": "Print the Book Count",
-    "instruction": "Use `:=` to create a variable named `books` with value `1200`, then print a sentence using that variable.",
+    "instruction": "A variable is a named box that holds a value. Use `:=` to create a variable named `books` with the value `1200`, then print a sentence that uses the variable, for example `We have 1200 books!`.",
     "hint": "books := 1200 — then fmt.Println(\"We have\", books, \"books!\")",
-    "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\t// books will hold how many books the library has (a whole number).\n\t// TODO: create a variable books := 1200\n\t// TODO: print a sentence that includes the book count\n}",
+    "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\t// books will hold how many books the library has (a whole number).\n\t// TODO: create a variable named books with the value 1200\n\t// TODO: print a sentence that includes the book count\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tbooks := 1200\n\tfmt.Println(\"We have\", books, \"books!\")\n}",
     "expectedOutput": ["1200"],
     "codeChecks": [
-      { "pattern": "books\\s*:=\\s*1200", "required": true, "message": "Create books: books := 1200" },
-      { "pattern": "TODO", "required": false, "message": "Replace the TODO lines with actual code." }
+      { "pattern": "^[^/\\n]*(\\bbooks\\s*:=|\\bvar\\s+books(\\s+int)?\\s*=)\\s*1200\\b", "required": true, "message": "Create the variable: books := 1200" },
+      { "pattern": "^[^/\\n]*\\bPrint\\w*\\(.*\\bbooks\\b", "required": true, "message": "Print a sentence that uses the books variable (not the number typed in by hand), e.g. fmt.Println(\"We have\", books, \"books!\")" },
+      { "pattern": "TODO", "required": false, "message": "Replace the TODO lines with your code." }
     ],
     "successMessage": "A variable holds a value so you can reuse it. The box has a label and a number inside."
   },
   {
     "title": "Meet the Librarian",
-    "instruction": "Create `name := \"Alice\"` and `books := 5000`, then print each on its own line.",
+    "instruction": "Create `name := \"Alice\"` and `books := 5000`, then print each one on its own line — one `fmt.Println` for `name` and another for `books`.",
     "hint": "name := \"Alice\" — books := 5000 — fmt.Println(name) — fmt.Println(books)",
     "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\t// name: the librarian's name (text, so it uses double quotes).\n\t// books: how many books this branch holds (a number — no quotes).\n\t// TODO: create variables for name and books\n\t// TODO: print them on separate lines\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tname := \"Alice\"\n\tbooks := 5000\n\tfmt.Println(name)\n\tfmt.Println(books)\n}",
     "expectedOutput": ["Alice", "5000"],
     "codeChecks": [
-      { "pattern": "name\\s*:=\\s*\"Alice\"", "required": true, "message": "Create name := \"Alice\"" },
-      { "pattern": "books\\s*:=\\s*5000", "required": true, "message": "Create books := 5000" },
-      { "pattern": "Println\\(name\\)", "required": true, "message": "Print name" },
-      { "pattern": "Println\\(books\\)", "required": true, "message": "Print books on a separate line" },
-      { "pattern": "TODO", "required": false, "message": "Replace the TODO lines with actual code." }
+      { "pattern": "^[^/\\n]*(\\bname\\s*:=|\\bvar\\s+name(\\s+string)?\\s*=)\\s*\\\"Alice\\\"", "required": true, "message": "Create name := \"Alice\"" },
+      { "pattern": "^[^/\\n]*(\\bbooks\\s*:=|\\bvar\\s+books(\\s+int)?\\s*=)\\s*5000\\b", "required": true, "message": "Create books := 5000" },
+      { "pattern": "^[^/\\n]*\\bPrint\\w*\\(.*\\bname\\b", "required": true, "message": "Print the name variable with fmt.Println." },
+      { "pattern": "^[^/\\n]*\\bPrint\\w*\\(.*\\bbooks\\b", "required": true, "message": "Print the books variable with fmt.Println." },
+      { "pattern": "^[^/\\n]*\\bPrint\\w*\\(.*(\\bname\\b.*\\bbooks\\b|\\bbooks\\b.*\\bname\\b)", "required": false, "message": "Print name and books with two separate fmt.Println calls so each gets its own line." },
+      { "pattern": "TODO", "required": false, "message": "Replace the TODO lines with your code." }
     ],
     "successMessage": "Two variables, two lines. Strings get quotes, numbers don't. Go knows the difference."
   },
   {
     "title": "Comments are for humans 🤯",
-    "instruction": "Lines starting with `//` are comments — Go ignores them. Add a `//` comment above the Println, then change the message to print `\"Tomorrow at 9 AM\"`.",
-    "hint": "Add a // comment on its own line, then change the message.",
-    "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\t// Replace PLACEHOLDER with your real message on the next line.\n\tfmt.Println(\"PLACEHOLDER\")\n}",
+    "instruction": "Lines starting with `//` are comments — Go ignores them, people read them. Add a `//` comment on its own line above the `fmt.Println` saying what it does, then change the message so the program prints `Tomorrow at 9 AM`.",
+    "hint": "// Tell patrons when we open — then fmt.Println(\"Tomorrow at 9 AM\") on the next line.",
+    "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfmt.Println(\"PLACEHOLDER\")\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\t// Tell patrons when we open next.\n\tfmt.Println(\"Tomorrow at 9 AM\")\n}",
     "expectedOutput": ["Tomorrow at 9 AM"],
     "codeChecks": [
-      { "pattern": "^\\s*//(?!\\s*TODO)", "flags": "m", "required": true, "message": "Add a // comment on its own line above the fmt.Println call." }
+      { "pattern": "^\\s*//\\s*\\S", "flags": "m", "required": true, "message": "Add a // comment with some text on its own line above the fmt.Println call." }
     ],
     "successMessage": "Comments are free text — Go ignores them, humans read them. They explain why, not what."
   }

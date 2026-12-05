@@ -1,90 +1,110 @@
 [
   {
     "title": "Your first loop",
-    "instruction": "A loop repeats an action. Write the action once, tell it how many times.\n\nRun this to print five shelf numbers without writing five Println lines.",
+    "instruction": "A loop repeats an action. Write the action once, tell it how many times.\n\nThis is the classic three-part `for` loop: start (`i := 1`), keep going while (`i <= 5`), and step (`i++` adds 1). Run this to print five shelf numbers without writing five Println lines.",
     "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfor i := 1; i <= 5; i++ {\n\t\tfmt.Println(i)\n\t}\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfor i := 1; i <= 5; i++ {\n\t\tfmt.Println(i)\n\t}\n}",
     "expectedOutput": ["1", "2", "3", "4", "5"],
-    "successMessage": "5 lines from 3 lines of loop code. That's the power of repetition.",
-    "carryForward": true
+    "successMessage": "5 lines from 3 lines of loop code. That's the power of repetition."
   },
   {
-    "title": "Loop over a slice with range",
-    "instruction": "Use `for i, book := range books` to loop over every item in a slice. `i` is the index, `book` is the value.\n\nAdd \"The Hobbit\" and \"Neuromancer\" to the `books` slice, then print each one.",
-    "hint": "books := []string{\"Dune\", \"1984\", \"The Hobbit\", \"Neuromancer\"}",
-    "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tbooks := []string{\"Dune\", \"1984\"}\n\t// TODO: add two more books\n\tfor i, book := range books {\n\t\tfmt.Println(i, book)\n\t}\n}",
-    "expectedOutput": ["0 Dune", "1 1984", "2 The Hobbit", "3 Neuromancer"],
+    "title": "Count with range",
+    "instruction": "Since Go 1.22 there's a shorter way to count: `for i := range 3` runs with `i` = 0, 1, 2 — it always starts at 0 and stops before the number.\n\nThe starter labels three shelves starting from `Shelf 0`. Change it so it prints four shelves numbered from one: `Shelf 1`, `Shelf 2`, `Shelf 3`, `Shelf 4`. Keep using `range`.",
+    "hint": "for i := range 4 { fmt.Println(\"Shelf\", i+1) } — range 4 gives 0 to 3, and i+1 shifts that to 1 to 4.",
+    "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfor i := range 3 {\n\t\tfmt.Println(\"Shelf\", i)\n\t}\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfor i := range 4 {\n\t\tfmt.Println(\"Shelf\", i+1)\n\t}\n}",
+    "expectedOutput": ["Shelf 1", "Shelf 2", "Shelf 3", "Shelf 4"],
     "codeChecks": [
-      { "pattern": "The Hobbit", "required": true, "message": "Add \"The Hobbit\" to the books slice." },
-      { "pattern": "range", "required": true, "message": "Use for i, book := range books to loop." },
-      { "pattern": "TODO", "required": false, "message": "Replace the TODO comment with your books." }
+      { "pattern": "^\\s*for\\s+\\w+\\s*:=\\s*range\\s+\\d+\\s*\\{", "required": true, "message": "Keep the range form: for i := range 4 { ... }" }
     ],
-    "successMessage": "range gives you both the position and the value — no manual indexing needed."
+    "successMessage": "range 4 means \"4 times, counting from 0\". Use i+1 whenever humans need to see numbers starting at 1."
+  },
+  {
+    "title": "Loop over a string 🤯",
+    "instruction": "`range` also works on a string. Each turn gives you two things: the position `i` and the character `ch` (a rune, from the Data Types lesson). Run this and look closely at the positions.",
+    "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ttitle := \"Café\"\n\tfor i, ch := range title {\n\t\tfmt.Printf(\"%d: %c\\n\", i, ch)\n\t}\n\tfmt.Println(\"len:\", len(title))\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ttitle := \"Café\"\n\tfor i, ch := range title {\n\t\tfmt.Printf(\"%d: %c\\n\", i, ch)\n\t}\n\tfmt.Println(\"len:\", len(title))\n}",
+    "expectedOutput": ["0: C", "1: a", "2: f", "3: é", "len: 5"],
+    "successMessage": "Four characters but len says 5! Strings are stored as bytes, and é takes two of them. range walks character by character (rune by rune), and i is the byte position where each one starts."
   },
   {
     "title": "Skip the index with _",
-    "instruction": "Sometimes you only want the value, not the index. Use `_` to ignore it.\n\nPrint just the book titles (no index numbers).",
-    "hint": "for _, book := range books",
-    "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tbooks := []string{\"Dune\", \"1984\", \"The Hobbit\", \"Neuromancer\"}\n\tfor i, book := range books {\n\t\tfmt.Println(i, book)\n\t}\n}",
-    "expectedOutput": ["Dune", "1984", "The Hobbit", "Neuromancer"],
+    "instruction": "Sometimes you only want the value, not the index. Go won't let you leave a variable unused, so you write `_` (the blank identifier) to say \"ignore this\".\n\nLoop over `title` with `for _, ch := range title` and print each character on its own line as `Letter: D`, `Letter: u`, `Letter: n`, `Letter: e`.",
+    "hint": "for _, ch := range title { fmt.Printf(\"Letter: %c\\n\", ch) }",
+    "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ttitle := \"Dune\"\n\t// TODO: loop over title, ignore the index with _, print \"Letter: X\" for each character\n\tfmt.Println(title)\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ttitle := \"Dune\"\n\tfor _, ch := range title {\n\t\tfmt.Printf(\"Letter: %c\\n\", ch)\n\t}\n}",
+    "expectedOutput": ["Letter: D", "Letter: u", "Letter: n", "Letter: e"],
     "codeChecks": [
-      { "pattern": "for _,", "required": true, "message": "Use for _, book := range books to skip the index." },
-      { "pattern": "Println\\(book\\)", "required": true, "message": "Print only the book variable, not the index." }
+      { "pattern": "^\\s*for\\s+_\\s*,\\s*\\w+\\s*:=\\s*range\\s+title\\b", "required": true, "message": "Loop with for _, ch := range title" },
+      { "pattern": "TODO", "required": false, "message": "Replace the TODO lines with your code." }
     ],
-    "successMessage": "_ tells Go \"ignore this.\" Cleaner output, clearer intent."
+    "successMessage": "_ tells Go \"ignore this.\" Cleaner code, clearer intent."
   },
   {
-    "title": "Loop over a map",
-    "instruction": "Maps and range work together. `for isbn, title := range catalog` gives you every key-value pair.\n\nPrint each ISBN and title from the catalog.",
-    "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tcatalog := map[string]string{\n\t\t\"978-0140449136\": \"The Odyssey\",\n\t\t\"978-0061120084\": \"To Kill a Mockingbird\",\n\t}\n\tfor isbn, title := range catalog {\n\t\tfmt.Println(isbn, title)\n\t}\n}",
-    "expectedOutput": ["978-0140449136 The Odyssey", "978-0061120084 To Kill a Mockingbird"],
-    "successMessage": "range works on maps too. One loop, all entries."
+    "title": "A while-style loop",
+    "instruction": "Go has no `while` keyword — a `for` with just a condition does the same job: `for copies > 0 { ... }` keeps going as long as the condition is true.\n\nWrite that loop: each time round, print `Copies left: ` followed by the count, then lend one out with `copies--`. After the loop, print `Out of stock`. The output should be `Copies left: 3`, `Copies left: 2`, `Copies left: 1`, `Out of stock`.",
+    "hint": "for copies > 0 {\n\tfmt.Println(\"Copies left:\", copies)\n\tcopies--\n}\nfmt.Println(\"Out of stock\")",
+    "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tcopies := 3\n\t// TODO: loop while copies > 0 — print the count, then copies--\n\t// TODO: after the loop, print \"Out of stock\"\n\tfmt.Println(copies)\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tcopies := 3\n\tfor copies > 0 {\n\t\tfmt.Println(\"Copies left:\", copies)\n\t\tcopies--\n\t}\n\tfmt.Println(\"Out of stock\")\n}",
+    "expectedOutput": ["Copies left: 3", "Copies left: 2", "Copies left: 1", "Out of stock"],
+    "codeChecks": [
+      { "pattern": "^\\s*for\\s+(copies\\s*(>\\s*0|>=\\s*1|!=\\s*0)|(0\\s*<|1\\s*<=)\\s*copies)\\s*\\{", "required": true, "message": "Use a condition-only loop: for copies > 0 { ... }" },
+      { "pattern": "^[^/\\n]*\\bcopies\\s*(--|-=\\s*1\\b|=\\s*copies\\s*-\\s*1\\b)", "required": true, "message": "Decrease copies inside the loop with copies-- so it eventually stops." },
+      { "pattern": "TODO", "required": false, "message": "Replace the TODO lines with your code." }
+    ],
+    "successMessage": "A condition-only for is Go's while loop. Forget the copies-- and it would run forever — always make sure the condition can become false."
   },
   {
     "title": "Break out early",
-    "instruction": "Use `break` to exit a loop immediately. When you find what you need, stop searching.\n\nThis loop processes 5 \"requests.\" After the loop, print \"All requests processed\" to confirm you exited cleanly.",
+    "instruction": "A bare `for { }` loops forever — until `break` exits it immediately. That's handy when you only know when to stop once you're inside the loop.\n\nThis loop processes 5 requests and then breaks. After the loop, print `All requests processed` to confirm you exited cleanly.",
     "hint": "Add fmt.Println(\"All requests processed\") after the closing brace of the for loop.",
     "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ti := 1\n\tfor {\n\t\tfmt.Println(i)\n\t\tif i == 5 {\n\t\t\tbreak\n\t\t}\n\t\ti++\n\t}\n\t// TODO: After the loop ends, print \"All requests processed\"\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ti := 1\n\tfor {\n\t\tfmt.Println(i)\n\t\tif i == 5 {\n\t\t\tbreak\n\t\t}\n\t\ti++\n\t}\n\tfmt.Println(\"All requests processed\")\n}",
     "expectedOutput": ["1", "2", "3", "4", "5", "All requests processed"],
     "codeChecks": [
-      { "pattern": "Println\\(\"All requests processed\"\\)", "required": true, "message": "Add fmt.Println(\"All requests processed\") after the loop." },
+      { "pattern": "^[^/\\n]*\\bbreak\\b", "required": true, "message": "Keep the break — it's what stops the endless for loop." },
       { "pattern": "TODO", "required": false, "message": "Replace the TODO comment with your Println line." }
     ],
     "successMessage": "break jumps out. Code after the loop keeps running normally."
   },
   {
-    "title": "Running total 🤯",
-    "instruction": "A loop can accumulate a result. This is called a running total.\n\nMake this loop sum 1 through 100. The result should be 5050 — the famous Gauss total.",
-    "hint": "sum := 0\nfor i := 1; i <= 100; i++ {\n\tsum += i\n}",
-    "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\t// TODO: Write a loop that sums 1 to 100\n\t// TODO: Print the result\n}",
+    "title": "Running total",
+    "instruction": "A loop can accumulate a result. This is called a running total.\n\nCreate `sum := 0`, then write a loop over the numbers 1 through 100 that adds each one to `sum` (`sum += i`). After the loop, print `sum`. The result should be `5050` — the famous Gauss total. Let the loop do the math; don't type 5050 yourself.",
+    "hint": "sum := 0\nfor i := 1; i <= 100; i++ {\n\tsum += i\n}\nfmt.Println(sum)",
+    "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\t// TODO: create sum := 0\n\t// TODO: write a loop that adds 1, 2, 3 ... 100 to sum\n\t// TODO: print sum after the loop\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tsum := 0\n\tfor i := 1; i <= 100; i++ {\n\t\tsum += i\n\t}\n\tfmt.Println(sum)\n}",
     "expectedOutput": ["5050"],
     "codeChecks": [
-      { "pattern": "for i := 1; i <= 100; i\\+\\+", "required": true, "message": "Use for i := 1; i <= 100; i++" },
-      { "pattern": "sum \\+= i|sum = sum \\+ i", "required": true, "message": "Accumulate with sum += i" },
-      { "pattern": "TODO", "required": false, "message": "Replace the TODO comments with your code." }
+      { "pattern": "^\\s*for\\b", "required": true, "message": "Write a for loop that goes through the numbers 1 to 100." },
+      { "pattern": "^[^/\\n]*\\bsum\\s*(\\+=|=\\s*sum\\s*\\+)", "required": true, "message": "Accumulate inside the loop with sum += i" },
+      { "pattern": "^[^/\\n]*\\b5050\\b", "required": false, "message": "Don't type 5050 — let the loop calculate it." },
+      { "pattern": "^[^/\\n]*\\bPrint\\w*\\(.*\\bsum\\b", "required": true, "message": "Print sum after the loop." },
+      { "pattern": "TODO", "required": false, "message": "Replace the TODO lines with your code." }
     ],
-    "successMessage": "5050. A loop that adds. Running totals are the foundation of stats, counters, and aggregations."
+    "successMessage": "5050. A loop that adds. Running totals are the foundation of stats, counters, and aggregations. (for i := range 101 works too — it just adds an extra 0.)"
   },
   {
     "title": "Continue — skip the rest of this iteration",
-    "instruction": "`continue` skips the current iteration and moves to the next one. Use it to filter.\n\nPrint only the book titles longer than 4 characters. Skip shorter ones with `continue`.",
-    "hint": "if len(book) <= 4 { continue }",
-    "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tbooks := []string{\"Dune\", \"1984\", \"The Hobbit\", \"Go\", \"Neuromancer\"}\n\tfor _, book := range books {\n\t\t// TODO: skip books with 4 or fewer characters\n\t\tfmt.Println(book)\n\t}\n}",
-    "expectedOutput": ["Dune", "1984", "The Hobbit", "Neuromancer"],
+    "instruction": "`continue` skips the rest of the current iteration and jumps to the next one. Use it to filter.\n\nShelf codes can't contain spaces. Loop over `title`, and when the character is a space (`ch == ' '`) use `continue` to skip it. Print every other character with `fmt.Printf(\"%c\", ch)` so they all land on one line. The output should be `TheLordoftheRings`.",
+    "hint": "for _, ch := range title {\n\tif ch == ' ' {\n\t\tcontinue\n\t}\n\tfmt.Printf(\"%c\", ch)\n}",
+    "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ttitle := \"The Lord of the Rings\"\n\tfor _, ch := range title {\n\t\t// TODO: skip spaces with continue\n\t\tfmt.Printf(\"%c\", ch)\n\t}\n\tfmt.Println()\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ttitle := \"The Lord of the Rings\"\n\tfor _, ch := range title {\n\t\tif ch == ' ' {\n\t\t\tcontinue\n\t\t}\n\t\tfmt.Printf(\"%c\", ch)\n\t}\n\tfmt.Println()\n}",
+    "expectedOutput": ["TheLordoftheRings"],
     "codeChecks": [
-      { "pattern": "continue", "required": true, "message": "Use continue to skip books with short titles." },
-      { "pattern": "len\\(book\\)", "required": true, "message": "Use len(book) to check the title length." },
+      { "pattern": "^\\s*continue\\b", "required": true, "message": "Use continue to skip the spaces." },
       { "pattern": "TODO", "required": false, "message": "Replace the TODO comment with your continue condition." }
     ],
     "successMessage": "continue says \"not this one, move on.\" Perfect for filtering inside a loop."
   },
   {
     "title": "Nested loops — loop inside a loop",
-    "instruction": "A loop inside another loop creates combinations. For each shelf, print 3 books.\n\nThe outer loop runs 3 times, the inner loop runs 3 times each. That's 9 total iterations.\n\nMake the inner loop print each book number on a shelf.",
+    "instruction": "A loop inside another loop creates combinations. The outer loop runs once per shelf; for each shelf, an inner loop should run 3 times — 9 inner runs in total.\n\nInside the outer loop, add an inner loop with a variable called `book` that counts 1 to 3 and prints lines like `Shelf 1 - Book 1`, `Shelf 1 - Book 2`, and so on.",
     "hint": "for book := 1; book <= 3; book++ {\n\tfmt.Printf(\"Shelf %d - Book %d\\n\", shelf, book)\n}",
     "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfor shelf := 1; shelf <= 3; shelf++ {\n\t\tfmt.Printf(\"Shelf %d:\\n\", shelf)\n\t\t// TODO: inner loop that prints 3 books per shelf\n\t}\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfor shelf := 1; shelf <= 3; shelf++ {\n\t\tfmt.Printf(\"Shelf %d:\\n\", shelf)\n\t\tfor book := 1; book <= 3; book++ {\n\t\t\tfmt.Printf(\"Shelf %d - Book %d\\n\", shelf, book)\n\t\t}\n\t}\n}",
     "expectedOutput": ["Shelf 1:", "Shelf 1 - Book 1", "Shelf 1 - Book 2", "Shelf 1 - Book 3", "Shelf 2:", "Shelf 2 - Book 1", "Shelf 2 - Book 2", "Shelf 2 - Book 3", "Shelf 3:", "Shelf 3 - Book 1", "Shelf 3 - Book 2", "Shelf 3 - Book 3"],
     "codeChecks": [
-      { "pattern": "for book", "required": true, "message": "Create an inner loop with for book := 1; book <= 3; book++" },
+      { "pattern": "^\\s*for\\s+book\\b", "required": true, "message": "Create an inner loop with a book variable, e.g. for book := 1; book <= 3; book++" },
       { "pattern": "TODO", "required": false, "message": "Replace the TODO comment with your inner loop." }
     ],
     "successMessage": "Nested loops: for each X, do every Y. Powerful for grids, combinations, and multi-level data."

@@ -3,28 +3,31 @@
     "title": "Declare an empty slice",
     "instruction": "A slice is like an array but with no fixed size — the brackets are empty. Run this to see an empty slice ready to receive books.",
     "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tvar books []string\n\tvar pages []int\n\tfmt.Println(books)\n\tfmt.Println(pages)\n\tfmt.Println(len(books))\n\tfmt.Println(len(pages))\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tvar books []string\n\tvar pages []int\n\tfmt.Println(books)\n\tfmt.Println(pages)\n\tfmt.Println(len(books))\n\tfmt.Println(len(pages))\n}",
     "expectedOutput": ["[]", "[]", "0", "0"],
-    "successMessage": "Empty slices print as []. Length is 0. No panic, just ready and waiting.",
-    "carryForward": true
+    "successMessage": "Empty slices print as []. Length is 0. No panic, just ready and waiting."
   },
   {
     "title": "Declare with values",
-    "instruction": "`books := []string{\"Dune\", \"1984\", \"Moby Dick\"}` — no size number needed. Go counts for you. Create an `authors` slice with 4 names and print it.",
-    "hint": "authors := []string{\"Herbert\", \"Orwell\", \"Melville\", \"Gibson\"} then fmt.Println(authors)",
-    "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tbooks := []string{\"Dune\", \"1984\", \"Moby Dick\"}\n\tfmt.Println(books)\n\t// TODO: create an authors slice with 4 author names\n\t// TODO: print authors\n}",
-    "expectedOutput": [],
+    "instruction": "`books := []string{\"Dune\", \"1984\", \"Moby Dick\"}` — no size number needed. Go counts for you. Create an `authors` slice with 4 names, print it, then print how many there are with `fmt.Println(\"Authors:\", len(authors))` — it should say `Authors: 4`.",
+    "hint": "authors := []string{\"Herbert\", \"Orwell\", \"Melville\", \"Gibson\"} then fmt.Println(authors) and fmt.Println(\"Authors:\", len(authors))",
+    "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tbooks := []string{\"Dune\", \"1984\", \"Moby Dick\"}\n\tfmt.Println(books)\n\t// TODO: create an authors slice with 4 author names\n\t// TODO: print authors, then print \"Authors:\" and len(authors)\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tbooks := []string{\"Dune\", \"1984\", \"Moby Dick\"}\n\tfmt.Println(books)\n\tauthors := []string{\"Herbert\", \"Orwell\", \"Melville\", \"Gibson\"}\n\tfmt.Println(authors)\n\tfmt.Println(\"Authors:\", len(authors))\n}",
+    "expectedOutput": ["Authors: 4"],
     "codeChecks": [
-      { "pattern": "authors\\s*:=\\s*\\[\\]string\\{", "required": true, "message": "Create an authors slice: authors := []string{...}" },
-      { "pattern": "Println\\(authors\\)", "required": true, "message": "Print it: fmt.Println(authors)" },
+      { "pattern": "^[^/\\n]*(\\bauthors\\s*:=|\\bvar\\s+authors(\\s+\\[\\]string)?\\s*=)\\s*\\[\\]string\\{", "required": true, "message": "Create an authors slice: authors := []string{...}" },
+      { "pattern": "^[^/\\n]*\\bPrint\\w*\\(\\s*authors\\s*\\)", "required": true, "message": "Print it: fmt.Println(authors)" },
+      { "pattern": "^[^/\\n]*\\blen\\(\\s*authors\\s*\\)", "required": true, "message": "Print the count with len(authors)." },
       { "pattern": "TODO", "required": false, "message": "Replace the TODO lines with your code." }
     ],
-    "successMessage": "[]type{values} — no size needed. Go counts for you."
+    "successMessage": "[]type{values} — no size needed. Go counts for you, and len tells you the count."
   },
   {
     "title": "append — add to the end",
-    "instruction": "`books = append(books, \"Neuromancer\")` adds a book. Critical: you must reassign the result. Append three books one at a time, printing after each.",
-    "hint": "books = append(books, \"Neuromancer\") then fmt.Println(books). Repeat.",
+    "instruction": "`books = append(books, \"Neuromancer\")` adds a book to the end. Critical: append returns the updated slice, so you must assign the result back. Append `Neuromancer`, `Fahrenheit 451` and `Brave New World` one at a time, printing `books` after each.",
+    "hint": "books = append(books, \"Neuromancer\") then fmt.Println(books). Repeat for the other two.",
     "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tbooks := []string{\"Dune\", \"1984\", \"Moby Dick\"}\n\tfmt.Println(books)\n\t// TODO: append \"Neuromancer\", print\n\t// TODO: append \"Fahrenheit 451\", print\n\t// TODO: append \"Brave New World\", print\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tbooks := []string{\"Dune\", \"1984\", \"Moby Dick\"}\n\tfmt.Println(books)\n\tbooks = append(books, \"Neuromancer\")\n\tfmt.Println(books)\n\tbooks = append(books, \"Fahrenheit 451\")\n\tfmt.Println(books)\n\tbooks = append(books, \"Brave New World\")\n\tfmt.Println(books)\n}",
     "expectedOutput": ["[Dune 1984 Moby Dick Neuromancer]", "[Dune 1984 Moby Dick Neuromancer Fahrenheit 451]", "[Dune 1984 Moby Dick Neuromancer Fahrenheit 451 Brave New World]"],
     "codeChecks": [
       { "pattern": "books\\s*=\\s*append\\(books,\\s*\"Neuromancer\"\\)", "required": true, "message": "Append Neuromancer: books = append(books, \"Neuromancer\")" },
@@ -32,74 +35,93 @@
       { "pattern": "books\\s*=\\s*append\\(books,\\s*\"Brave New World\"\\)", "required": true, "message": "Append Brave New World: books = append(books, \"Brave New World\")" },
       { "pattern": "TODO", "required": false, "message": "Replace the TODO lines with your append calls." }
     ],
-    "successMessage": "append returns a new slice — always reassign. That's the one rule beginners forget."
+    "successMessage": "append returns the updated slice — always assign it back. That's the one rule beginners forget."
   },
   {
     "title": "len and cap 🤯",
-    "instruction": "Every slice has a length (`len`) and a capacity (`cap`). When you append and run out of space, Go doubles the capacity. Run this to watch them change.",
+    "instruction": "Every slice has a length (`len`, how many items it holds) and a capacity (`cap`, how much room is reserved behind it). When an append doesn't fit, Go reserves a bigger block and copies the items over. Run this to watch both numbers change.",
     "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tbooks := []string{}\n\tfmt.Printf(\"len=%d cap=%d\\n\", len(books), cap(books))\n\tbooks = append(books, \"Dune\")\n\tfmt.Printf(\"len=%d cap=%d\\n\", len(books), cap(books))\n\tbooks = append(books, \"1984\")\n\tfmt.Printf(\"len=%d cap=%d\\n\", len(books), cap(books))\n\tbooks = append(books, \"Moby Dick\")\n\tfmt.Printf(\"len=%d cap=%d\\n\", len(books), cap(books))\n\tbooks = append(books, \"Neuromancer\")\n\tfmt.Printf(\"len=%d cap=%d\\n\", len(books), cap(books))\n\tbooks = append(books, \"Fahrenheit 451\")\n\tfmt.Printf(\"len=%d cap=%d\\n\", len(books), cap(books))\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tbooks := []string{}\n\tfmt.Printf(\"len=%d cap=%d\\n\", len(books), cap(books))\n\tbooks = append(books, \"Dune\")\n\tfmt.Printf(\"len=%d cap=%d\\n\", len(books), cap(books))\n\tbooks = append(books, \"1984\")\n\tfmt.Printf(\"len=%d cap=%d\\n\", len(books), cap(books))\n\tbooks = append(books, \"Moby Dick\")\n\tfmt.Printf(\"len=%d cap=%d\\n\", len(books), cap(books))\n\tbooks = append(books, \"Neuromancer\")\n\tfmt.Printf(\"len=%d cap=%d\\n\", len(books), cap(books))\n\tbooks = append(books, \"Fahrenheit 451\")\n\tfmt.Printf(\"len=%d cap=%d\\n\", len(books), cap(books))\n}",
     "expectedOutput": ["len=0 cap=0", "len=1 cap=1", "len=2 cap=2", "len=3 cap=4", "len=4 cap=4", "len=5 cap=8"],
-    "successMessage": "When the slice fills up, Go doubles the capacity. len is what you have. cap is what Go reserved."
+    "successMessage": "len is what you have; cap is what Go reserved. For small slices like this, Go roughly doubles the capacity when it runs out — for big slices it grows by a smaller factor (around 1.25×), so never rely on exact cap values."
   },
   {
     "title": "Access and update by index",
-    "instruction": "Slices use the same zero-indexed syntax as arrays. A patron returned a damaged book — replace the book at index 2 with \"The Great Gatsby\".",
-    "hint": "books[2] = \"The Great Gatsby\" then fmt.Println(books)",
+    "instruction": "Slices use the same zero-indexed syntax as arrays. A patron returned a damaged book — replace the book at index 2 with `\"The Great Gatsby\"`.",
+    "hint": "books[2] = \"The Great Gatsby\" — between the two Println calls.",
     "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tbooks := []string{\"Dune\", \"1984\", \"Moby Dick\", \"Neuromancer\"}\n\tfmt.Println(books)\n\t// TODO: change books[2] to \"The Great Gatsby\"\n\tfmt.Println(books)\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tbooks := []string{\"Dune\", \"1984\", \"Moby Dick\", \"Neuromancer\"}\n\tfmt.Println(books)\n\tbooks[2] = \"The Great Gatsby\"\n\tfmt.Println(books)\n}",
     "expectedOutput": ["[Dune 1984 Moby Dick Neuromancer]", "[Dune 1984 The Great Gatsby Neuromancer]"],
     "codeChecks": [
-      { "pattern": "books\\[2\\]\\s*=\\s*\"The Great Gatsby\"", "required": true, "message": "Update index 2: books[2] = \"The Great Gatsby\"" },
+      { "pattern": "^[^/\\n]*\\bbooks\\[2\\]\\s*=\\s*\\\"The Great Gatsby\\\"", "required": true, "message": "Update index 2: books[2] = \"The Great Gatsby\"" },
       { "pattern": "TODO", "required": false, "message": "Replace the TODO comment with your assignment." }
     ],
     "successMessage": "Reading and writing by index works exactly like arrays. The flexible part is the size."
   },
   {
     "title": "Loop with range",
-    "instruction": "`for i, v := range books` gives you index and value. Loop through and print each as `\"Book 1: Dune\"`, `\"Book 2: 1984\"`, etc.",
+    "instruction": "`for i, v := range books` gives you index and value, just like with arrays. Loop through and print each book as `Book 1: Dune`, `Book 2: 1984`, and so on — use `i+1` so the numbers start at 1.",
     "hint": "for i, v := range books { fmt.Printf(\"Book %d: %s\\n\", i+1, v) }",
     "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tbooks := []string{\"Dune\", \"1984\", \"Moby Dick\", \"Neuromancer\", \"Fahrenheit 451\"}\n\t// TODO: loop and print \"Book 1: Dune\", \"Book 2: 1984\" etc.\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tbooks := []string{\"Dune\", \"1984\", \"Moby Dick\", \"Neuromancer\", \"Fahrenheit 451\"}\n\tfor i, v := range books {\n\t\tfmt.Printf(\"Book %d: %s\\n\", i+1, v)\n\t}\n}",
     "expectedOutput": ["Book 1: Dune", "Book 2: 1984", "Book 3: Moby Dick", "Book 4: Neuromancer", "Book 5: Fahrenheit 451"],
     "codeChecks": [
-      { "pattern": "range\\s+books", "required": true, "message": "Use range to loop: for i, v := range books" },
-      { "pattern": "i\\s*\\+\\s*1", "required": true, "message": "Use i+1 so the number starts at 1 not 0." },
+      { "pattern": "^\\s*for\\b.*\\brange\\s+books\\b", "required": true, "message": "Use range to loop: for i, v := range books" },
+      { "pattern": "^[^/\\n]*\\bi\\s*\\+\\s*1\\b", "required": true, "message": "Use i+1 so the number starts at 1 not 0." },
       { "pattern": "TODO", "required": false, "message": "Replace the TODO comment with your loop." }
     ],
     "successMessage": "Same range syntax as arrays. Slices just don't have a fixed size."
   },
   {
     "title": "Slicing a slice",
-    "instruction": "`books[1:3]` gives you indexes 1 and 2 (high end is exclusive). Print just the middle three books from the collection.",
+    "instruction": "`books[low:high]` gives you a piece of the slice: from index `low` up to, but not including, `high`. Leave one out and it means \"from the start\" or \"to the end\". Print just the middle three books (index 1, 2 and 3) with a slice expression.",
     "hint": "fmt.Println(books[1:4]) — indexes 1, 2, and 3.",
     "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tbooks := []string{\"Dune\", \"1984\", \"Moby Dick\", \"Neuromancer\", \"Fahrenheit 451\"}\n\tfmt.Println(books[:2])\n\tfmt.Println(books[3:])\n\t// TODO: print just the middle three books (index 1, 2, 3)\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tbooks := []string{\"Dune\", \"1984\", \"Moby Dick\", \"Neuromancer\", \"Fahrenheit 451\"}\n\tfmt.Println(books[:2])\n\tfmt.Println(books[3:])\n\tfmt.Println(books[1:4])\n}",
     "expectedOutput": ["[Dune 1984]", "[Neuromancer Fahrenheit 451]", "[1984 Moby Dick Neuromancer]"],
     "codeChecks": [
-      { "pattern": "books\\[1:4\\]", "required": true, "message": "Print the middle three with books[1:4] — index 1, 2, and 3." },
+      { "pattern": "^[^/\\n]*\\bbooks\\[\\s*1\\s*:\\s*4\\s*\\]", "required": true, "message": "Print the middle three with books[1:4] — index 1, 2, and 3." },
       { "pattern": "TODO", "required": false, "message": "Replace the TODO comment with your slice expression." }
     ],
     "successMessage": "Low is inclusive, high is exclusive. That rule applies everywhere in Go."
   },
   {
+    "title": "Remove a book",
+    "instruction": "Slices have no remove method, but slicing plus append does the job: `append(books[:2], books[3:]...)` glues everything before index 2 to everything after it (the `...` spreads the second slice into separate values). Moby Dick (index 2) was withdrawn — remove it so the program prints `[Dune 1984 Neuromancer Fahrenheit 451]`.",
+    "hint": "books = append(books[:2], books[3:]...) — or import \"slices\" and use books = slices.Delete(books, 2, 3).",
+    "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tbooks := []string{\"Dune\", \"1984\", \"Moby Dick\", \"Neuromancer\", \"Fahrenheit 451\"}\n\t// TODO: remove \"Moby Dick\" (index 2)\n\tfmt.Println(books)\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tbooks := []string{\"Dune\", \"1984\", \"Moby Dick\", \"Neuromancer\", \"Fahrenheit 451\"}\n\tbooks = append(books[:2], books[3:]...)\n\tfmt.Println(books)\n}",
+    "expectedOutput": ["[Dune 1984 Neuromancer Fahrenheit 451]"],
+    "codeChecks": [
+      { "pattern": "^[^/\\n]*(\\bappend\\(\\s*books\\[\\s*:\\s*\\w+\\s*\\]\\s*,\\s*books\\[\\s*[\\w+ ]+:\\s*\\]\\.\\.\\.\\s*\\)|\\bslices\\.Delete\\(\\s*books\\b)", "required": true, "message": "Remove it with books = append(books[:2], books[3:]...)" },
+      { "pattern": "TODO", "required": false, "message": "Replace the TODO comment with your code." }
+    ],
+    "successMessage": "Slice around the item, then append the two halves. Since Go 1.21 the slices package also has slices.Delete(books, 2, 3), which does the same thing."
+  },
+  {
     "title": "copy() — the real duplicate 🤯",
-    "instruction": "Here's a trap: `b := a` does NOT copy a slice. Both point to the same data. Use `copy(dst, src)` for a genuine separate copy. Fix the code so changing b doesn't change a.",
+    "instruction": "Here's a trap: `b := a` does NOT copy a slice's items. Both variables share the same underlying data, so changing `b` changes `a` too. Run it and see. Then fix it: make `b` a separate slice of the same length with `make([]string, len(a))` and fill it with `copy(b, a)`, so changing b leaves a alone.",
     "hint": "b := make([]string, len(a)) then copy(b, a) — two lines replace the one assignment.",
     "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ta := []string{\"Dune\", \"1984\", \"Moby Dick\"}\n\tb := a\n\tb[0] = \"Neuromancer\"\n\tfmt.Println(\"a:\", a)\n\tfmt.Println(\"b:\", b)\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ta := []string{\"Dune\", \"1984\", \"Moby Dick\"}\n\tb := make([]string, len(a))\n\tcopy(b, a)\n\tb[0] = \"Neuromancer\"\n\tfmt.Println(\"a:\", a)\n\tfmt.Println(\"b:\", b)\n}",
     "expectedOutput": ["a: [Dune 1984 Moby Dick]", "b: [Neuromancer 1984 Moby Dick]"],
     "codeChecks": [
-      { "pattern": "make\\(\\[\\]string,\\s*len\\(a\\)\\)", "required": true, "message": "Create b with make: b := make([]string, len(a))" },
-      { "pattern": "copy\\(b,\\s*a\\)", "required": true, "message": "Copy a into b: copy(b, a)" }
+      { "pattern": "^[^/\\n]*(\\bcopy\\(\\s*b\\s*,\\s*a\\s*\\)|\\bslices\\.Clone\\(\\s*a\\s*\\)|\\bappend\\(\\s*\\[\\]string(\\{\\}|\\(nil\\))\\s*,\\s*a\\.\\.\\.\\s*\\))", "required": true, "message": "Make a real copy: b := make([]string, len(a)) then copy(b, a)" },
+      { "pattern": "^\\s*b\\s*:=\\s*a\\s*$", "required": false, "message": "b := a still shares a's data — replace it with a real copy." }
     ],
-    "successMessage": "b := a shares the data. copy() separates it. This is one of the most important slice concepts in Go."
+    "successMessage": "b := a shares the data. copy() separates it. (slices.Clone(a) is a one-line shortcut for the same thing.) This is one of the most important slice concepts in Go."
   },
   {
     "title": "Build a library catalog",
-    "instruction": "Start with 4 books, append \"Brave New World\", then print a numbered catalog from 1 to 5.",
-    "hint": "Append, then range loop with i+1.",
+    "instruction": "Put it together. Append `\"Brave New World\"` to `books`, then use a `range` loop to print a numbered catalog in the form `1. Dune`, `2. Moby Dick`, ... up to `5. Brave New World`.",
+    "hint": "books = append(books, \"Brave New World\") then for i, b := range books { fmt.Printf(\"%d. %s\\n\", i+1, b) }",
     "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tbooks := []string{\"Dune\", \"Moby Dick\", \"Neuromancer\", \"Fahrenheit 451\"}\n\t// TODO: append \"Brave New World\"\n\t// TODO: print the numbered catalog using a range loop\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tbooks := []string{\"Dune\", \"Moby Dick\", \"Neuromancer\", \"Fahrenheit 451\"}\n\tbooks = append(books, \"Brave New World\")\n\tfor i, b := range books {\n\t\tfmt.Printf(\"%d. %s\\n\", i+1, b)\n\t}\n}",
     "expectedOutput": ["1. Dune", "2. Moby Dick", "3. Neuromancer", "4. Fahrenheit 451", "5. Brave New World"],
     "codeChecks": [
-      { "pattern": "append\\(books,\\s*\"Brave New World\"\\)", "required": true, "message": "Append the new book: books = append(books, \"Brave New World\")" },
-      { "pattern": "range\\s+books", "required": true, "message": "Use range to loop through books." },
-      { "pattern": "i\\s*\\+\\s*1", "required": true, "message": "Use i+1 so the numbering starts at 1." },
+      { "pattern": "^[^/\\n]*\\bbooks\\s*=\\s*append\\(\\s*books\\s*,\\s*\\\"Brave New World\\\"\\s*\\)", "required": true, "message": "Append the new book: books = append(books, \"Brave New World\")" },
+      { "pattern": "^\\s*for\\b.*\\brange\\s+books\\b", "required": true, "message": "Use range to loop through books." },
+      { "pattern": "^[^/\\n]*\\bi\\s*\\+\\s*1\\b", "required": true, "message": "Use i+1 so the numbering starts at 1." },
       { "pattern": "TODO", "required": false, "message": "Replace the TODO lines with your code." }
     ],
     "successMessage": "A working library catalog. You created it, added to it, and printed it cleanly."

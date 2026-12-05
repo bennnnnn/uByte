@@ -3,18 +3,20 @@
     "title": "What is a variable",
     "instruction": "A variable is a labeled slot that holds a value — like a shelf slot labeled with a book title. Run this to see one in action.",
     "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\t// title holds the book name; := creates the variable and assigns in one step.\n\ttitle := \"The Hobbit\"\n\tfmt.Println(title)\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\t// title holds the book name; := creates the variable and assigns in one step.\n\ttitle := \"The Hobbit\"\n\tfmt.Println(title)\n}",
     "expectedOutput": ["The Hobbit"],
-    "successMessage": "You stored a book title and retrieved it. That's what every variable in every library system does.",
-    "carryForward": true
+    "successMessage": "You stored a book title and retrieved it. That's what every variable in every library system does."
   },
   {
     "title": "Create your own with :=",
-    "instruction": "`:=` creates a variable and gives it a value in one shot. Change the title to your favorite book and run it.",
+    "instruction": "`:=` creates a variable and gives it a value in one shot. Change the title to your favorite book (anything except The Hobbit) and run it.",
     "hint": "Replace \"The Hobbit\" with your favorite book title. Keep the quotes.",
     "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\t// title is your string variable — change the text in quotes to any book you like.\n\ttitle := \"The Hobbit\"\n\tfmt.Println(title)\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ttitle := \"Dune\"\n\tfmt.Println(title)\n}",
     "expectedOutput": [],
     "codeChecks": [
-      { "pattern": "title\\s*:=\\s*\"The Hobbit\"", "required": false, "message": "Change the value from \"The Hobbit\" to your own favorite book title." }
+      { "pattern": "^[^/\\n]*\\btitle\\s*:=\\s*\\\"", "required": true, "message": "Keep creating the variable with title := \"...\"" },
+      { "pattern": "^[^/\\n]*\\btitle\\s*:=\\s*\\\"The Hobbit\\\"", "required": false, "message": "Change the value from \"The Hobbit\" to your own favorite book title." }
     ],
     "successMessage": "Your first original variable. := creates it and fills it in one shot."
   },
@@ -22,54 +24,61 @@
     "title": "Declare first, assign later",
     "instruction": "`var title string` creates an empty slot. `title = \"The Hobbit\"` puts a book in it. Note: filling later uses `=`, not `:=`. Run this.",
     "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tvar title string // reserves a string variable (starts as \"\" until you assign)\n\ttitle = \"The Hobbit\"\n\tfmt.Println(title)\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tvar title string // reserves a string variable (starts as \"\" until you assign)\n\ttitle = \"The Hobbit\"\n\tfmt.Println(title)\n}",
     "expectedOutput": ["The Hobbit"],
     "successMessage": "Two separate steps: create the shelf slot, then put the book on it."
   },
   {
-    "title": "Update a variable — the aha 🤯",
-    "instruction": "Variables can change. `:=` creates, `=` updates. The count starts at 60. A shipment arrives — update it to 95 and print both values.",
+    "title": "Update a variable 🤯",
+    "instruction": "Variables can change. `:=` creates, `=` updates. The count starts at 60. A shipment arrives — set `copies` to `95` with `=`, then print it again so you see `60` and then `95`.",
     "hint": "After the first Println, write: copies = 95 then fmt.Println(copies) again.",
     "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\t// copies tracks how many book copies are on the shelf right now.\n\tcopies := 60\n\tfmt.Println(copies)\n\t// TODO: update copies to 95 using =\n\t// TODO: print copies again\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tcopies := 60\n\tfmt.Println(copies)\n\tcopies = 95\n\tfmt.Println(copies)\n}",
     "expectedOutput": ["60", "95"],
     "codeChecks": [
-      { "pattern": "copies\\s*=\\s*95", "required": true, "message": "Update copies using a single = : copies = 95" },
-      { "pattern": "TODO", "required": false, "message": "Replace the TODO lines with actual code." }
+      { "pattern": "^[^/\\n]*\\bcopies\\s*=\\s*95\\b", "required": true, "message": "Update copies using a single = : copies = 95" },
+      { "pattern": "TODO", "required": false, "message": "Replace the TODO lines with your code." }
     ],
     "successMessage": "Same shelf slot, new count. = refills. := creates. Never mix them up."
   },
   {
     "title": "Two variables in one line",
-    "instruction": "Go lets you declare multiple variables at once: `title, author := \"The Hobbit\", \"Tolkien\"`. Change the book and author to your own.",
-    "hint": "Replace the values with your own book title and author.",
+    "instruction": "Go lets you declare multiple variables at once: `title, author := \"The Hobbit\", \"Tolkien\"`. Keep that one-line form, but change the book and author to your own.",
+    "hint": "title, author := \"Dune\", \"Frank Herbert\"",
     "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\t// title and author are declared together: first value goes to title, second to author.\n\ttitle, author := \"The Hobbit\", \"Tolkien\"\n\tfmt.Println(title)\n\tfmt.Println(author)\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ttitle, author := \"Dune\", \"Frank Herbert\"\n\tfmt.Println(title)\n\tfmt.Println(author)\n}",
     "expectedOutput": [],
     "codeChecks": [
-      { "pattern": "title,\\s*author\\s*:=", "required": true, "message": "Keep the multi-assignment format: title, author := ..." },
-      { "pattern": "title,\\s*author\\s*:=\\s*\"The Hobbit\",", "required": false, "message": "Change the book title and author to your own." }
+      { "pattern": "^[^/\\n]*\\btitle\\s*,\\s*author\\s*:=", "required": true, "message": "Keep the multi-assignment format: title, author := ..." },
+      { "pattern": "^[^/\\n]*\\btitle\\s*,\\s*author\\s*:=\\s*\\\"The Hobbit\\\"\\s*,\\s*\\\"Tolkien\\\"", "required": false, "message": "Change the book title and author to your own." }
     ],
     "successMessage": "One line, two variables. Left to right: title gets first, author gets second."
   },
   {
     "title": "Zero values",
-    "instruction": "What happens if you create a shelf slot but never put a book in? Go gives it a default called a zero value. Run this to see them.",
+    "instruction": "What happens if you create a shelf slot but never put a book in? Go gives it a default called a zero value. Run this to see them (the first line is empty — that's the empty string).",
     "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tvar title string   // zero value for string is \"\" (empty text)\n\tvar copies int     // zero value for int is 0\n\tvar available bool // zero value for bool is false\n\tfmt.Println(title)\n\tfmt.Println(copies)\n\tfmt.Println(available)\n}",
-    "expectedOutput": ["", "0", "false"],
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tvar title string   // zero value for string is \"\" (empty text)\n\tvar copies int     // zero value for int is 0\n\tvar available bool // zero value for bool is false\n\tfmt.Println(title)\n\tfmt.Println(copies)\n\tfmt.Println(available)\n}",
+    "expectedOutput": ["0", "false"],
     "successMessage": "No surprises in Go. Every variable always has a value, even before you catalog a single book."
   },
   {
     "title": "Build a library profile",
-    "instruction": "Use everything you learned: create `title` and `copies` with `:=`, declare `section` with `var` and assign it separately, then print all three.",
-    "hint": "title := \"...\", copies := 10, var section string then section = \"...\". Then print them.",
+    "instruction": "Use everything you learned: create `title` and `copies` with `:=`. Declare `section` with `var section string` on its own line, then fill it on a later line with `section = ...`. Print all three.",
+    "hint": "title := \"Dune\" and copies := 10, then var section string and section = \"Sci-Fi\". Then print each one with fmt.Println.",
     "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\t// title: book or shelf label (string, use :=)\n\t// copies: how many copies (int, use :=)\n\t// section: area of the library (string, use var then assign with =)\n\t// TODO: Build your library profile here\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ttitle := \"Dune\"\n\tcopies := 10\n\tvar section string\n\tsection = \"Sci-Fi\"\n\tfmt.Println(title)\n\tfmt.Println(copies)\n\tfmt.Println(section)\n}",
     "expectedOutput": [],
     "codeChecks": [
-      { "pattern": "title\\s*:=", "required": true, "message": "Declare title using :=" },
-      { "pattern": "copies\\s*:=", "required": true, "message": "Declare copies using :=" },
-      { "pattern": "var\\s+section", "required": true, "message": "Declare section using the var keyword" },
-      { "pattern": "Println\\(title\\)", "required": true, "message": "Print title" },
-      { "pattern": "Println\\(copies\\)", "required": true, "message": "Print copies" },
-      { "pattern": "Println\\(section\\)", "required": true, "message": "Print section" }
+      { "pattern": "^[^/\\n]*\\btitle\\s*:=", "required": true, "message": "Declare title using :=" },
+      { "pattern": "^[^/\\n]*\\bcopies\\s*:=", "required": true, "message": "Declare copies using :=" },
+      { "pattern": "^\\s*var\\s+section\\s+string\\s*(//.*)?$", "required": true, "message": "Declare section on its own line with: var section string" },
+      { "pattern": "^\\s*section\\s*=[^=]", "required": true, "message": "Assign section on a later line with = (for example section = \"Sci-Fi\")." },
+      { "pattern": "^[^/\\n]*\\bPrint\\w*\\(.*\\btitle\\b", "required": true, "message": "Print title" },
+      { "pattern": "^[^/\\n]*\\bPrint\\w*\\(.*\\bcopies\\b", "required": true, "message": "Print copies" },
+      { "pattern": "^[^/\\n]*\\bPrint\\w*\\(.*\\bsection\\b", "required": true, "message": "Print section" },
+      { "pattern": "TODO", "required": false, "message": "Replace the TODO lines with your code." }
     ],
-    "successMessage": "You used every form of variable declaration in Go. Next up: the fmt package."
+    "successMessage": "You used every form of variable declaration in Go. Next up: a mini-project."
   }
 ]

@@ -1,84 +1,103 @@
 [
   {
     "title": "Your first decision",
-    "instruction": "An `if` statement runs code only when a condition is true. Run this, then change `age` to 15 and run again to see what changes.",
+    "instruction": "An `if` statement runs code only when a condition is true. Run this and see which lines print.",
     "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tage := 20\n\tif age >= 18 {\n\t\tfmt.Println(\"Adult section access granted\")\n\t}\n\tfmt.Println(\"Done\")\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tage := 20\n\tif age >= 18 {\n\t\tfmt.Println(\"Adult section access granted\")\n\t}\n\tfmt.Println(\"Done\")\n}",
     "expectedOutput": ["Adult section access granted", "Done"],
-    "successMessage": "When the condition is true, the code inside runs. When false, Go skips it entirely.",
-    "carryForward": true
+    "successMessage": "When the condition is true, the code inside runs. When false, Go skips it entirely. Try it: change age to 15 and run again — only Done prints."
   },
   {
     "title": "Comparison operators",
-    "instruction": "`==`, `!=`, `<`, `>`, `<=`, `>=` — six operators. Change `age` to different values and see which lines print.",
+    "instruction": "`==`, `!=`, `<`, `>`, `<=`, `>=` — six operators. Right now only one line prints. Change the value of `age` so that exactly these three lines print: `Storytime age`, `You have an age` and `Preschool corner only`.",
+    "hint": "Look at the first if: which single age makes age == 5 true? That age is also below 6 and not 0.",
     "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tage := 12\n\tif age == 5 {\n\t\tfmt.Println(\"Storytime age\")\n\t}\n\tif age != 0 {\n\t\tfmt.Println(\"You have an age\")\n\t}\n\tif age >= 13 {\n\t\tfmt.Println(\"Teen section available\")\n\t}\n\tif age < 6 {\n\t\tfmt.Println(\"Preschool corner only\")\n\t}\n}",
-    "expectedOutput": ["You have an age"],
-    "successMessage": "Six operators. Every condition you'll ever write uses at least one."
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tage := 5\n\tif age == 5 {\n\t\tfmt.Println(\"Storytime age\")\n\t}\n\tif age != 0 {\n\t\tfmt.Println(\"You have an age\")\n\t}\n\tif age >= 13 {\n\t\tfmt.Println(\"Teen section available\")\n\t}\n\tif age < 6 {\n\t\tfmt.Println(\"Preschool corner only\")\n\t}\n}",
+    "expectedOutput": ["Storytime age", "You have an age", "Preschool corner only"],
+    "successMessage": "Six operators. Every condition you'll ever write uses at least one. Try other ages afterwards — 13 unlocks the teen line."
   },
   {
     "title": "if-else — two paths",
-    "instruction": "`if` runs one path, `else` runs the other. Change `age` to 10, then to 25, and watch which branch runs each time.",
-    "hint": "Try age := 10 first, then age := 25.",
+    "instruction": "`if` runs one path, `else` runs the other. The patron below is 10, so the `else` branch runs. Change `age` to `25` so the program prints `Can borrow adult books` instead.",
+    "hint": "Change the first line inside main to age := 25.",
     "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tage := 10\n\tif age >= 18 {\n\t\tfmt.Println(\"Can borrow adult books\")\n\t} else {\n\t\tfmt.Println(\"Children's section only\")\n\t}\n}",
-    "expectedOutput": ["Children's section only"],
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tage := 25\n\tif age >= 18 {\n\t\tfmt.Println(\"Can borrow adult books\")\n\t} else {\n\t\tfmt.Println(\"Children's section only\")\n\t}\n}",
+    "expectedOutput": ["Can borrow adult books"],
     "successMessage": "Two paths. One condition. Go picks the right one every time."
   },
   {
     "title": "else if — more than two paths",
-    "instruction": "`else if` adds more branches. Change `age` to 4, 9, 14, or 25 — each lands in a different library section.",
-    "hint": "Change the age value and hit Run. Each age lands in a different branch.",
+    "instruction": "`else if` adds more branches. Go checks them top to bottom and runs only the first one that is true. Change `age` to `14` so the patron lands in `Section: Young Adult`.",
+    "hint": "Change age := 4 to age := 14. 14 is not <= 5 and not <= 12, but it is <= 17.",
     "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tage := 4\n\tif age <= 5 {\n\t\tfmt.Println(\"Section: Picture Books\")\n\t} else if age <= 12 {\n\t\tfmt.Println(\"Section: Middle Grade\")\n\t} else if age <= 17 {\n\t\tfmt.Println(\"Section: Young Adult\")\n\t} else {\n\t\tfmt.Println(\"Section: Adult\")\n\t}\n}",
-    "expectedOutput": ["Section: Picture Books"],
-    "successMessage": "Go checks conditions in order and stops at the first true one. Order matters."
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tage := 14\n\tif age <= 5 {\n\t\tfmt.Println(\"Section: Picture Books\")\n\t} else if age <= 12 {\n\t\tfmt.Println(\"Section: Middle Grade\")\n\t} else if age <= 17 {\n\t\tfmt.Println(\"Section: Young Adult\")\n\t} else {\n\t\tfmt.Println(\"Section: Adult\")\n\t}\n}",
+    "expectedOutput": ["Section: Young Adult"],
+    "successMessage": "Go checks conditions in order and stops at the first true one. Order matters. Try 9 and 25 too."
   },
   {
     "title": "Logical operators — combine conditions",
-    "instruction": "`&&` means AND (both must be true), `||` means OR (at least one). Try changing `hasLibraryCard` to `false` and run again.",
-    "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tage := 20\n\thasLibraryCard := true\n\tisStaff := false\n\n\tif age >= 18 && hasLibraryCard {\n\t\tfmt.Println(\"Borrowing approved\")\n\t}\n\tif age >= 18 || hasLibraryCard {\n\t\tfmt.Println(\"Meets one requirement\")\n\t}\n\tif !isStaff {\n\t\tfmt.Println(\"Visit the front desk for assistance\")\n\t}\n}",
-    "expectedOutput": ["Borrowing approved", "Meets one requirement", "Visit the front desk for assistance"],
-    "successMessage": "&& needs both. || needs one. ! flips it."
+    "instruction": "`&&` means AND (both must be true), `||` means OR (at least one), `!` means NOT. Run the starter to see the three existing checks.\n\nThen add one more `if`: when the patron is staff OR has a library card (`isStaff || hasLibraryCard`), print `Can use the study rooms`.",
+    "hint": "if isStaff || hasLibraryCard { fmt.Println(\"Can use the study rooms\") }",
+    "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tage := 20\n\thasLibraryCard := true\n\tisStaff := false\n\n\tif age >= 18 && hasLibraryCard {\n\t\tfmt.Println(\"Borrowing approved\")\n\t}\n\tif age >= 18 || hasLibraryCard {\n\t\tfmt.Println(\"Meets one requirement\")\n\t}\n\tif !isStaff {\n\t\tfmt.Println(\"Visit the front desk for assistance\")\n\t}\n\t// TODO: if isStaff OR hasLibraryCard, print \"Can use the study rooms\"\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tage := 20\n\thasLibraryCard := true\n\tisStaff := false\n\n\tif age >= 18 && hasLibraryCard {\n\t\tfmt.Println(\"Borrowing approved\")\n\t}\n\tif age >= 18 || hasLibraryCard {\n\t\tfmt.Println(\"Meets one requirement\")\n\t}\n\tif !isStaff {\n\t\tfmt.Println(\"Visit the front desk for assistance\")\n\t}\n\tif isStaff || hasLibraryCard {\n\t\tfmt.Println(\"Can use the study rooms\")\n\t}\n}",
+    "expectedOutput": ["Borrowing approved", "Meets one requirement", "Visit the front desk for assistance", "Can use the study rooms"],
+    "codeChecks": [
+      { "pattern": "^\\s*if\\s+.*(\\bisStaff\\s*\\|\\|\\s*hasLibraryCard\\b|\\bhasLibraryCard\\s*\\|\\|\\s*isStaff\\b)", "required": true, "message": "Add an if that combines the two with OR: if isStaff || hasLibraryCard { ... }" },
+      { "pattern": "TODO", "required": false, "message": "Replace the TODO lines with your code." }
+    ],
+    "successMessage": "&& needs both. || needs one. ! flips it. Experiment: set hasLibraryCard to false and see which lines disappear."
   },
   {
     "title": "switch — membership tiers",
-    "instruction": "`switch` checks one variable against many cases. Change `tier` to \"Gold\", \"Silver\", or \"Bronze\" and run each time.",
-    "hint": "Change the tier := value to see different cases run.",
-    "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ttier := \"Gold\"\n\tswitch tier {\n\tcase \"Gold\":\n\t\tfmt.Println(\"Unlimited books. No late fees.\")\n\tcase \"Silver\":\n\t\tfmt.Println(\"10 books at a time.\")\n\tcase \"Bronze\":\n\t\tfmt.Println(\"5 books at a time.\")\n\tdefault:\n\t\tfmt.Println(\"Basic membership — 2 books at a time.\")\n\t}\n}",
-    "expectedOutput": ["Unlimited books. No late fees."],
-    "successMessage": "switch is if-else but readable. The default case catches anything that didn't match."
+    "instruction": "`switch` checks one variable against many cases and runs the first match. Change `tier` to `\"Silver\"` so the program prints `10 books at a time.`",
+    "hint": "Change the first line to tier := \"Silver\" — capital S, it must match the case exactly.",
+    "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ttier := \"Gold\"\n\tswitch tier {\n\tcase \"Gold\":\n\t\tfmt.Println(\"Unlimited books. No late fees.\")\n\tcase \"Silver\":\n\t\tfmt.Println(\"10 books at a time.\")\n\tcase \"Bronze\":\n\t\tfmt.Println(\"5 books at a time.\")\n\tdefault:\n\t\tfmt.Println(\"Basic membership: 2 books at a time.\")\n\t}\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ttier := \"Silver\"\n\tswitch tier {\n\tcase \"Gold\":\n\t\tfmt.Println(\"Unlimited books. No late fees.\")\n\tcase \"Silver\":\n\t\tfmt.Println(\"10 books at a time.\")\n\tcase \"Bronze\":\n\t\tfmt.Println(\"5 books at a time.\")\n\tdefault:\n\t\tfmt.Println(\"Basic membership: 2 books at a time.\")\n\t}\n}",
+    "expectedOutput": ["10 books at a time."],
+    "successMessage": "switch is if-else but readable. Unlike some languages, Go never falls through to the next case. Try \"Platinum\" to see the default case catch anything that didn't match."
   },
   {
     "title": "Multiple values in one case",
-    "instruction": "Several values can share one case: `case \"Overdue\", \"Lost\":`. Add a case that matches both and prints a fine message.",
-    "hint": "case \"Overdue\", \"Lost\": — comma-separated values in one case line.",
+    "instruction": "Several values can share one case: `case \"Available\", \"On Shelf\":`. Add a case that matches both `\"Overdue\"` and `\"Lost\"` and prints `Fine applies: visit the front desk`.",
+    "hint": "case \"Overdue\", \"Lost\": followed by fmt.Println(\"Fine applies: visit the front desk\") on the next line.",
     "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tstatus := \"Overdue\"\n\tswitch status {\n\tcase \"Available\", \"On Shelf\":\n\t\tfmt.Println(\"You can borrow this book\")\n\t// TODO: add a case for Overdue and Lost\n\tdefault:\n\t\tfmt.Println(\"Check with the librarian\")\n\t}\n}",
-    "expectedOutput": ["Fine applies — visit the front desk"],
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tstatus := \"Overdue\"\n\tswitch status {\n\tcase \"Available\", \"On Shelf\":\n\t\tfmt.Println(\"You can borrow this book\")\n\tcase \"Overdue\", \"Lost\":\n\t\tfmt.Println(\"Fine applies: visit the front desk\")\n\tdefault:\n\t\tfmt.Println(\"Check with the librarian\")\n\t}\n}",
+    "expectedOutput": ["Fine applies: visit the front desk"],
     "codeChecks": [
-      { "pattern": "case\\s+\"Overdue\",\\s*\"Lost\"", "required": true, "message": "Add a case that matches both \"Overdue\" and \"Lost\" using a comma." },
-      { "pattern": "Fine|fee", "required": true, "message": "Print something about a fine or fee in your new case." },
-      { "pattern": "TODO", "required": false, "message": "Replace the TODO comment with your case." }
+      { "pattern": "^\\s*case\\s+(\\\"Overdue\\\"\\s*,\\s*\\\"Lost\\\"|\\\"Lost\\\"\\s*,\\s*\\\"Overdue\\\")\\s*:", "required": true, "message": "Add one case that matches both values, separated by a comma: case \"Overdue\", \"Lost\":" },
+      { "pattern": "TODO", "required": false, "message": "Replace the TODO lines with your code." }
     ],
     "successMessage": "One case, multiple values. No repetition. Go is sensible like that."
   },
   {
     "title": "switch with no condition 🤯",
-    "instruction": "A `switch` without a variable acts like a clean `if-else` chain. Run this, then try `daysOverdue := 7`.",
-    "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tdaysOverdue := 45\n\tswitch {\n\tcase daysOverdue >= 30:\n\t\tfmt.Println(\"Suspended borrowing privileges\")\n\tcase daysOverdue >= 14:\n\t\tfmt.Println(\"Overdue notice sent\")\n\tcase daysOverdue >= 1:\n\t\tfmt.Println(\"Gentle reminder — please return soon\")\n\tdefault:\n\t\tfmt.Println(\"No overdue items. Thank you!\")\n\t}\n}",
-    "expectedOutput": ["Suspended borrowing privileges"],
-    "successMessage": "switch without a variable is just a cleaner if-else. Same logic, easier to read."
+    "instruction": "A `switch` without a variable acts like a clean `if-else` chain: each `case` is its own condition, checked top to bottom. This book is 7 days overdue, but no case catches it yet.\n\nAdd a case for 1 or more days overdue (`case daysOverdue >= 1:`) that prints `Gentle reminder: please return soon`.",
+    "hint": "case daysOverdue >= 1: then fmt.Println(\"Gentle reminder: please return soon\") — put it after the >= 14 case.",
+    "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tdaysOverdue := 7\n\tswitch {\n\tcase daysOverdue >= 30:\n\t\tfmt.Println(\"Suspended borrowing privileges\")\n\tcase daysOverdue >= 14:\n\t\tfmt.Println(\"Overdue notice sent\")\n\t// TODO: add a case for 1 or more days overdue\n\tdefault:\n\t\tfmt.Println(\"No overdue items. Thank you!\")\n\t}\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tdaysOverdue := 7\n\tswitch {\n\tcase daysOverdue >= 30:\n\t\tfmt.Println(\"Suspended borrowing privileges\")\n\tcase daysOverdue >= 14:\n\t\tfmt.Println(\"Overdue notice sent\")\n\tcase daysOverdue >= 1:\n\t\tfmt.Println(\"Gentle reminder: please return soon\")\n\tdefault:\n\t\tfmt.Println(\"No overdue items. Thank you!\")\n\t}\n}",
+    "expectedOutput": ["Gentle reminder: please return soon"],
+    "codeChecks": [
+      { "pattern": "^\\s*case\\s+(daysOverdue\\s*(>=\\s*1|>\\s*0)|(1\\s*<=|0\\s*<)\\s*daysOverdue)\\s*:", "required": true, "message": "Add a case for one or more days: case daysOverdue >= 1:" },
+      { "pattern": "TODO", "required": false, "message": "Replace the TODO lines with your code." }
+    ],
+    "successMessage": "switch without a variable is just a cleaner if-else. Same logic, easier to read. Try daysOverdue := 45 and 0 afterwards."
   },
   {
     "title": "Build a decision machine",
-    "instruction": "Write a program with `age`, `itemsBorrowed`, and `hasMembership`. Print \"Premium\" if items >= 20 AND hasMembership, else \"Regular\" if items >= 5, else \"Newcomer\".",
-    "hint": "Start with the strictest condition first (Premium requires both items AND membership).",
+    "instruction": "Write it yourself. Create `itemsBorrowed := 25` and `hasMembership := false`. Then use `if` / `else if` / `else` to print `Premium` if itemsBorrowed is at least 20 AND hasMembership is true, otherwise `Regular` if itemsBorrowed is at least 5, otherwise `Newcomer`.\n\nWith these values the program should print `Regular` — lots of books, but no membership.",
+    "hint": "Put the strictest check first: if itemsBorrowed >= 20 && hasMembership { ... } else if itemsBorrowed >= 5 { ... } else { ... }",
     "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\t// Create your variables and decision logic here\n}",
-    "expectedOutput": [],
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\titemsBorrowed := 25\n\thasMembership := false\n\tif itemsBorrowed >= 20 && hasMembership {\n\t\tfmt.Println(\"Premium\")\n\t} else if itemsBorrowed >= 5 {\n\t\tfmt.Println(\"Regular\")\n\t} else {\n\t\tfmt.Println(\"Newcomer\")\n\t}\n}",
+    "expectedOutput": ["Regular"],
     "codeChecks": [
-      { "pattern": "age\\s*:=", "required": true, "message": "Create an age variable." },
-      { "pattern": "itemsBorrowed\\s*:=", "required": true, "message": "Create an itemsBorrowed variable." },
-      { "pattern": "hasMembership\\s*:=", "required": true, "message": "Create a hasMembership bool variable." },
-      { "pattern": "&&", "required": true, "message": "Use && to combine two conditions." },
-      { "pattern": "else if", "required": true, "message": "Use at least one else if." },
-      { "pattern": "Premium|Regular|Newcomer", "required": true, "message": "Print at least one of: Premium, Regular, or Newcomer." }
+      { "pattern": "^[^/\\n]*(\\bitemsBorrowed\\s*:=|\\bvar\\s+itemsBorrowed(\\s+int)?\\s*=)\\s*25\\b", "required": true, "message": "Create itemsBorrowed := 25" },
+      { "pattern": "^[^/\\n]*(\\bhasMembership\\s*:=|\\bvar\\s+hasMembership(\\s+bool)?\\s*=)\\s*false\\b", "required": true, "message": "Create hasMembership := false" },
+      { "pattern": "^[^/\\n]*&&", "required": true, "message": "Use && to combine the two Premium conditions." },
+      { "pattern": "^[^/\\n]*\\belse\\s+if\\b", "required": true, "message": "Use else if for the Regular check." },
+      { "pattern": "^[^/\\n]*\\belse\\s*\\{", "required": true, "message": "Use a final else for Newcomer." },
+      { "pattern": "^[^/\\n]*\\\"Premium\\\"", "required": true, "message": "Print \"Premium\" in the first branch." },
+      { "pattern": "^[^/\\n]*\\\"Newcomer\\\"", "required": true, "message": "Print \"Newcomer\" in the else branch." }
     ],
-    "successMessage": "You built a program that thinks. Every app you've ever used is full of logic like this."
+    "successMessage": "You built a program that thinks. Every app you've ever used is full of logic like this. Try hasMembership := true — now it's Premium."
   }
 ]
