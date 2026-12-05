@@ -1,31 +1,66 @@
 [
   {
     "title": "Set an age",
-    "instruction": "Create a variable `age` with `:=` and pick any whole number (for example `28`). Print **one** line that includes that number and the word `years` so it reads like a real sentence.",
-    "hint": "age := 28 — then fmt.Println(\"I am\", age, \"years old\") or similar.",
-    "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\t// age will hold how many years old someone is (you choose the number).\n\t// TODO: use := to create age with a number you like\n\t// TODO: fmt.Println a single sentence that includes age and \"years\"\n}",
-    "expectedOutput": [],
-    "codeChecks": [
-      { "pattern": "age\\s*:=\\s*\\d+", "required": true, "message": "Create age with := and a number, e.g. age := 28" },
-      { "pattern": "Println\\(", "required": true, "message": "Print a line with fmt.Println" },
-      { "pattern": "years", "flags": "i", "required": true, "message": "Include the word \"years\" in your output string(s)." },
-      { "pattern": "TODO", "required": false, "message": "Replace the TODO lines with real code." }
+    "instruction": "Create a variable `age` with `:=` and give it any whole number you like (for example `age := 28`).\nThen print **one** sentence that uses the `age` variable and contains the word `years`, such as `I am 28 years old`.",
+    "hint": "age := 28 then fmt.Println(\"I am\", age, \"years old\")",
+    "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\t// age will hold how many years old someone is (you choose the number).\n\t// TODO: create age with := and a whole number you like\n\t// TODO: print one sentence that uses age and the word \"years\"\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tage := 28\n\tfmt.Println(\"I am\", age, \"years old\")\n}",
+    "expectedOutput": [
+      "years"
     ],
-    "successMessage": "You stored a number in `age` and showed it in a sentence — same idea as every profile or score in an app.",
-    "carryForward": true
+    "codeChecks": [
+      { "pattern": "^\\s*(age\\s*:=|var\\s+age(\\s+int)?\\s*=)\\s*\\d+", "required": true, "message": "Create age with := and a whole number, e.g. age := 28" },
+      { "pattern": "^\\s*fmt\\.Print(ln|f)?\\(.*[(,]\\s*age\\b", "required": true, "message": "Pass the age variable to fmt.Println, e.g. fmt.Println(\"I am\", age, \"years old\")" }
+    ],
+    "successMessage": "You stored a number in `age` and used it in a sentence. Next step, your code stays right where it is and the program grows."
   },
   {
     "title": "Jump ten years ahead",
-    "instruction": "Keep your `age` value as-is. Add a **new** variable `futureAge` with `:=` set to `age + 10`. Print `age` on one line and `futureAge` on the next (or two clear lines so both numbers appear).",
-    "hint": "futureAge := age + 10 — then two Println calls.",
-    "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tage := 28 // your age from the last step (change the number if you like)\n\tfmt.Println(\"Current age:\", age)\n\n\t// futureAge will be age plus 10 — a second variable so both values stay visible.\n\t// TODO: futureAge := age + 10\n\t// TODO: print futureAge on its own line\n}",
-    "expectedOutput": [],
-    "codeChecks": [
-      { "pattern": "futureAge\\s*:=\\s*age\\s*\\+\\s*10", "required": true, "message": "Add futureAge := age + 10" },
-      { "pattern": "Println\\(.*age", "required": true, "message": "Print the current age" },
-      { "pattern": "Println\\(.*futureAge", "required": true, "message": "Print futureAge on another line" },
-      { "pattern": "TODO", "required": false, "message": "Replace the TODO lines with real code." }
+    "instruction": "Your code from the last step is still here. Keep your `age` as it is.\nUnder it, create a **new** variable `futureAge` with `:=` set to `age + 10`, then print `In 10 years I will be` followed by `futureAge`.",
+    "hint": "futureAge := age + 10 then fmt.Println(\"In 10 years I will be\", futureAge)",
+    "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tage := 28\n\tfmt.Println(\"I am\", age, \"years old\")\n\n\t// TODO: create futureAge := age + 10\n\t// TODO: print \"In 10 years I will be\" followed by futureAge\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tage := 28\n\tfmt.Println(\"I am\", age, \"years old\")\n\n\tfutureAge := age + 10\n\tfmt.Println(\"In 10 years I will be\", futureAge)\n}",
+    "expectedOutput": [
+      "In 10 years I will be"
     ],
-    "successMessage": "Same program, more story: you reused `age` and expressed a new value without throwing away the old one. That is how small programs grow."
+    "codeChecks": [
+      { "pattern": "^\\s*(futureAge\\s*:=|var\\s+futureAge(\\s+int)?\\s*=)\\s*age\\s*\\+\\s*10\\b", "required": true, "message": "Create futureAge := age + 10" },
+      { "pattern": "^\\s*fmt\\.Print(ln|f)?\\(.*[(,]\\s*futureAge\\b", "required": true, "message": "Print futureAge, e.g. fmt.Println(\"In 10 years I will be\", futureAge)" }
+    ],
+    "successMessage": "Same program, more story: `futureAge` was calculated from `age`, and both values are still around.",
+    "carryForward": true
+  },
+  {
+    "title": "Have a birthday",
+    "instruction": "Variables can change. It's your birthday: **update** `age` so it becomes one bigger. Use `=` (not `:=`), because `age` already exists, e.g. `age = age + 1`.\nThen print `After my birthday I am` followed by `age`.",
+    "hint": "age = age + 1 then fmt.Println(\"After my birthday I am\", age)",
+    "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tage := 28\n\tfmt.Println(\"I am\", age, \"years old\")\n\n\tfutureAge := age + 10\n\tfmt.Println(\"In 10 years I will be\", futureAge)\n\n\t// TODO: it's your birthday! Update age with = so it grows by 1\n\t// TODO: print \"After my birthday I am\" followed by age\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tage := 28\n\tfmt.Println(\"I am\", age, \"years old\")\n\n\tfutureAge := age + 10\n\tfmt.Println(\"In 10 years I will be\", futureAge)\n\n\tage = age + 1\n\tfmt.Println(\"After my birthday I am\", age)\n}",
+    "expectedOutput": [
+      "After my birthday I am"
+    ],
+    "codeChecks": [
+      { "pattern": "^\\s*age\\s*(=\\s*age\\s*\\+\\s*1\\b|\\+=\\s*1\\b|\\+\\+)", "required": true, "message": "Update the existing variable with = : age = age + 1" },
+      { "pattern": "^\\s*fmt\\.Print(ln|f)?\\(\\s*\\\"After my birthday I am.*[(,]\\s*age\\b", "required": true, "message": "Print \"After my birthday I am\" followed by age" }
+    ],
+    "successMessage": "`:=` creates a variable, `=` changes one that already exists. Notice `futureAge` did not change: it was calculated before the birthday and keeps its old value.",
+    "carryForward": true
+  },
+  {
+    "title": "Finish with a profile line",
+    "instruction": "Last piece. Create a variable `name` that holds your name as a string (for example `name := \"Sam\"`).\nThen print a final line that starts with `Profile:` and shows both `name` and `age`, such as `Profile: Sam 29`.",
+    "hint": "name := \"Sam\" then fmt.Println(\"Profile:\", name, age)",
+    "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tage := 28\n\tfmt.Println(\"I am\", age, \"years old\")\n\n\tfutureAge := age + 10\n\tfmt.Println(\"In 10 years I will be\", futureAge)\n\n\tage = age + 1\n\tfmt.Println(\"After my birthday I am\", age)\n\n\t// TODO: create a name variable holding your name (a string)\n\t// TODO: print \"Profile:\" followed by name and age\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tage := 28\n\tfmt.Println(\"I am\", age, \"years old\")\n\n\tfutureAge := age + 10\n\tfmt.Println(\"In 10 years I will be\", futureAge)\n\n\tage = age + 1\n\tfmt.Println(\"After my birthday I am\", age)\n\n\tname := \"Sam\"\n\tfmt.Println(\"Profile:\", name, age)\n}",
+    "expectedOutput": [
+      "Profile:"
+    ],
+    "codeChecks": [
+      { "pattern": "^\\s*(name\\s*:=|var\\s+name(\\s+string)?\\s*=)\\s*\\\"", "required": true, "message": "Create name with a string value, e.g. name := \"Sam\"" },
+      { "pattern": "^\\s*fmt\\.Print(ln|f)?\\(\\s*\\\"Profile:.*[(,]\\s*name\\b", "required": true, "message": "Print \"Profile:\" followed by name (and age)" },
+      { "pattern": "^\\s*fmt\\.Print(ln|f)?\\(\\s*\\\"Profile:.*[(,]\\s*age\\b", "required": true, "message": "Include age in the Profile: line too" }
+    ],
+    "successMessage": "One program, grown piece by piece: a number, a calculation, an update and a text value, all printed with fmt. That's how real programs get built.",
+    "carryForward": true
   }
 ]

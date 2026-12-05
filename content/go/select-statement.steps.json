@@ -1,42 +1,122 @@
 [
   {
     "title": "Your first select",
-    "instruction": "`select` waits on multiple channels and runs whichever one is ready first. A fiction channel has \"Dune\" ready. Run this and see select pick the ready channel.",
+    "instruction": "`select` is like a `switch` for channels: it waits until one of its cases can proceed and runs that one. If several are ready, it picks one at random.\nThe fiction channel already holds `Dune` and non-fiction is empty. Run this and see `select` pick the ready channel.",
     "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfiction := make(chan string, 1)\n\tnonFiction := make(chan string, 1)\n\n\tfiction <- \"Dune\"\n\n\tselect {\n\tcase book := <-fiction:\n\t\tfmt.Println(\"Found in fiction:\", book)\n\tcase book := <-nonFiction:\n\t\tfmt.Println(\"Found in non-fiction:\", book)\n\t}\n}",
-    "expectedOutput": ["Found in fiction: Dune"],
-    "successMessage": "Select picked fiction because it had data ready. Non-fiction was empty — so select ignored it.",
-    "carryForward": true
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfiction := make(chan string, 1)\n\tnonFiction := make(chan string, 1)\n\n\tfiction <- \"Dune\"\n\n\tselect {\n\tcase book := <-fiction:\n\t\tfmt.Println(\"Found in fiction:\", book)\n\tcase book := <-nonFiction:\n\t\tfmt.Println(\"Found in non-fiction:\", book)\n\t}\n}",
+    "expectedOutput": [
+      "Found in fiction: Dune"
+    ],
+    "successMessage": "Non-fiction had nothing, so select took the only case that could run. Every pattern in this tutorial is built from this one statement."
   },
   {
-    "title": "select with default — non-blocking",
-    "instruction": "Add a `default` case to make select non-blocking. If no channel has data, default runs immediately. The holds shelf is empty — add a default branch that prints \"No holds available\".",
-    "hint": "Add default: fmt.Println(\"No holds available\") to the select block.",
-    "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tholds := make(chan string, 1)\n\t// No books on the holds shelf\n\n\tselect {\n\tcase book := <-holds:\n\t\tfmt.Println(\"Pick up:\", book)\n\tdefault:\n\t\tfmt.Println(\"No holds available\")\n\t}\n}",
-    "expectedOutput": ["No holds available"],
-    "successMessage": "The holds shelf was empty, so default ran immediately. Non-blocking checks prevent your program from freezing."
+    "title": "default: don't block",
+    "instruction": "A `select` with no ready case waits. Run this first: the holds shelf is empty and nothing will ever fill it, so Go stops with a deadlock error.\nAdd a `default:` case that prints `No holds available`. `default` runs immediately when no other case is ready, so the program moves on.",
+    "hint": "Inside the select, after the case: default: fmt.Println(\"No holds available\")",
+    "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tholds := make(chan string, 1)\n\t// Nobody has put a book on the holds shelf.\n\n\tselect {\n\tcase book := <-holds:\n\t\tfmt.Println(\"Pick up:\", book)\n\t// TODO: add a default case that prints \"No holds available\"\n\t}\n\tfmt.Println(\"Moving on to the next patron\")\n}",
+    "solution": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tholds := make(chan string, 1)\n\t// Nobody has put a book on the holds shelf.\n\n\tselect {\n\tcase book := <-holds:\n\t\tfmt.Println(\"Pick up:\", book)\n\tdefault:\n\t\tfmt.Println(\"No holds available\")\n\t}\n\tfmt.Println(\"Moving on to the next patron\")\n}",
+    "expectedOutput": [
+      "No holds available",
+      "Moving on to the next patron"
+    ],
+    "codeChecks": [
+      { "pattern": "^\\s*default\\s*:", "required": true, "message": "Add a default: case to the select." }
+    ],
+    "successMessage": "`select` with `default` is a non-blocking check: \"anything there? No? Fine, carry on.\""
   },
   {
-    "title": "Timeout — don't wait forever",
-    "instruction": "`time.After(d)` returns a channel that fires after duration `d`. The catalog search takes 200ms but you want to wait max 50ms. The timeout should fire first.",
-    "hint": "Add case <-time.After(50 * time.Millisecond): fmt.Println(\"Search timed out\") — the timer wins before the search finishes.",
-    "starter": "package main\n\nimport (\n\t\"fmt\"\n\t\"time\"\n)\n\nfunc searchCatalog() <-chan string {\n\tch := make(chan string, 1)\n\tgo func() {\n\t\ttime.Sleep(200 * time.Millisecond)\n\t\tch <- \"The Art of Computer Programming\"\n\t}()\n\treturn ch\n}\n\nfunc main() {\n\tresult := searchCatalog()\n\n\tselect {\n\tcase book := <-result:\n\t\tfmt.Println(\"Found:\", book)\n\tcase <-time.After(50 * time.Millisecond):\n\t\tfmt.Println(\"Search timed out — try again later\")\n\t}\n}",
-    "expectedOutput": ["Search timed out"],
-    "successMessage": "50ms timer fired before the 200ms search finished. Timeouts prevent your program from hanging forever."
+    "title": "Timeouts with time.After",
+    "instruction": "`time.After(d)` returns a channel that receives a value once `d` has passed, which is perfect as a timeout case.\nThe search takes 200ms but you only want to wait 50ms. Add `case <-time.After(50 * time.Millisecond):` that prints `Search timed out`.",
+    "hint": "case <-time.After(50 * time.Millisecond): fmt.Println(\"Search timed out\")",
+    "starter": "package main\n\nimport (\n\t\"fmt\"\n\t\"time\"\n)\n\nfunc searchCatalog() <-chan string {\n\tch := make(chan string, 1)\n\tgo func() {\n\t\ttime.Sleep(200 * time.Millisecond) // a slow search\n\t\tch <- \"The Art of Computer Programming\"\n\t}()\n\treturn ch\n}\n\nfunc main() {\n\tresult := searchCatalog()\n\n\tselect {\n\tcase book := <-result:\n\t\tfmt.Println(\"Found:\", book)\n\t// TODO: add a case for <-time.After(50 * time.Millisecond) that prints \"Search timed out\"\n\t}\n}",
+    "solution": "package main\n\nimport (\n\t\"fmt\"\n\t\"time\"\n)\n\nfunc searchCatalog() <-chan string {\n\tch := make(chan string, 1)\n\tgo func() {\n\t\ttime.Sleep(200 * time.Millisecond) // a slow search\n\t\tch <- \"The Art of Computer Programming\"\n\t}()\n\treturn ch\n}\n\nfunc main() {\n\tresult := searchCatalog()\n\n\tselect {\n\tcase book := <-result:\n\t\tfmt.Println(\"Found:\", book)\n\tcase <-time.After(50 * time.Millisecond):\n\t\tfmt.Println(\"Search timed out\")\n\t}\n}",
+    "expectedOutput": [
+      "Search timed out"
+    ],
+    "codeChecks": [
+      { "pattern": "^\\s*case\\s*<-\\s*time\\.After\\(", "required": true, "message": "Add a case <-time.After(50 * time.Millisecond) to the select." }
+    ],
+    "successMessage": "The 50ms timer won the race against the 200ms search. Any blocking channel operation can be given a deadline this way."
   },
   {
-    "title": "Done channel — stop gracefully",
-    "instruction": "A `done` channel signals a goroutine to stop. The librarian processes returns until the library closes. Sleep 100ms, then `close(done)` to stop her gracefully.",
-    "hint": "Change time.Sleep(0) to time.Sleep(100 * time.Millisecond). Then add close(done) on the next line.",
-    "starter": "package main\n\nimport (\n\t\"fmt\"\n\t\"time\"\n)\n\nfunc librarian(done <-chan struct{}) {\n\tfor i := 1; ; i++ {\n\t\tselect {\n\t\tcase <-done:\n\t\t\tfmt.Println(\"Librarian went home after processing\", i-1, \"returns\")\n\t\t\treturn\n\t\tdefault:\n\t\t\tfmt.Println(\"Processing return #\", i)\n\t\t\ttime.Sleep(30 * time.Millisecond)\n\t\t}\n\t}\n}\n\nfunc main() {\n\tdone := make(chan struct{})\n\tgo librarian(done)\n\ttime.Sleep(0)\n\ttime.Sleep(50 * time.Millisecond)\n\tfmt.Println(\"Library closed\")\n}",
-    "expectedOutput": ["Processing return #", "Librarian went home", "Library closed"],
-    "successMessage": "The librarian processed books until done was closed, then exited gracefully. The done channel pattern stops goroutines cleanly."
+    "title": "Repeat on a schedule with time.Ticker",
+    "instruction": "`time.NewTicker(d)` delivers a value on its channel `ticker.C` every `d`, until you call `ticker.Stop()`. Mixed with `select` in a loop, it runs a job on a schedule until something else happens.\nAdd `case <-ticker.C:` that adds 1 to `rounds` and prints `Checking the return bin, round` followed by `rounds`. With ticks every 100ms and closing at 350ms, you should get three rounds.",
+    "hint": "case <-ticker.C: rounds++; fmt.Println(\"Checking the return bin, round\", rounds)",
+    "starter": "package main\n\nimport (\n\t\"fmt\"\n\t\"time\"\n)\n\nfunc main() {\n\tticker := time.NewTicker(100 * time.Millisecond)\n\tdefer ticker.Stop()\n\tclosing := time.After(350 * time.Millisecond)\n\n\trounds := 0\n\tfor {\n\t\tselect {\n\t\t// TODO: add a case for <-ticker.C that adds 1 to rounds and prints\n\t\t// \"Checking the return bin, round\" followed by rounds\n\t\tcase <-closing:\n\t\t\tfmt.Println(\"Closing time after\", rounds, \"rounds\")\n\t\t\treturn\n\t\t}\n\t}\n}",
+    "solution": "package main\n\nimport (\n\t\"fmt\"\n\t\"time\"\n)\n\nfunc main() {\n\tticker := time.NewTicker(100 * time.Millisecond)\n\tdefer ticker.Stop()\n\tclosing := time.After(350 * time.Millisecond)\n\n\trounds := 0\n\tfor {\n\t\tselect {\n\t\tcase <-ticker.C:\n\t\t\trounds++\n\t\t\tfmt.Println(\"Checking the return bin, round\", rounds)\n\t\tcase <-closing:\n\t\t\tfmt.Println(\"Closing time after\", rounds, \"rounds\")\n\t\t\treturn\n\t\t}\n\t}\n}",
+    "expectedOutput": [
+      "Checking the return bin, round 1",
+      "Checking the return bin, round 3",
+      "Closing time after 3 rounds"
+    ],
+    "codeChecks": [
+      { "pattern": "^\\s*case\\s*<-\\s*ticker\\.C\\s*:", "required": true, "message": "Add a case <-ticker.C: to the select." }
+    ],
+    "successMessage": "Tick, tick, tick, closed. Always `defer ticker.Stop()` so a ticker you no longer need doesn't keep firing."
   },
   {
-    "title": "Fan-in — merge two catalog searches",
-    "instruction": "Fan-in merges multiple channels into one. The `merge` function launches forwarding goroutines but they are missing. Add `go forward(fiction)` and `go forward(nonFiction)` inside merge before the wait goroutine.",
-    "hint": "Add go forward(fiction) and go forward(nonFiction) inside merge, before the wait goroutine.",
-    "starter": "package main\n\nimport (\n\t\"fmt\"\n\t\"sync\"\n)\n\nfunc merge(fiction, nonFiction <-chan string) <-chan string {\n\tout := make(chan string)\n\tvar wg sync.WaitGroup\n\n\tforward := func(ch <-chan string) {\n\t\tdefer wg.Done()\n\t\tfor v := range ch {\n\t\t\tout <- v\n\t\t}\n\t}\n\n\twg.Add(2)\n\tgo func() {\n\t\twg.Wait()\n\t\tclose(out)\n\t}()\n\n\treturn out\n}\n\nfunc catalog(vals ...string) <-chan string {\n\tch := make(chan string, len(vals))\n\tfor _, v := range vals {\n\t\tch <- v\n\t}\n\tclose(ch)\n\treturn ch\n}\n\nfunc main() {\n\tfiction := catalog(\"Dune\", \"1984\", \"Moby Dick\")\n\tnonFiction := catalog(\"Sapiens\", \"Homo Deus\", \"The Lean Startup\")\n\tmerged := merge(fiction, nonFiction)\n\n\tcount := 0\n\tfor book := range merged {\n\t\tfmt.Println(\"Merged:\", book)\n\t\tcount++\n\t}\n\tfmt.Println(\"Total books found:\", count)\n}",
-    "expectedOutput": ["Merged:", "Total books found: 6"],
-    "successMessage": "Two catalog channels merged into one. Both forward goroutines dump their results onto the same output channel. Fan-in combines multiple data sources."
+    "title": "Fan-in: merge two channels",
+    "instruction": "**Fan-in** merges several channels into one. `merge` starts one forwarding goroutine per input; a WaitGroup closes `out` once both are done. But the forwarders are never started, so the program deadlocks.\nStart them: add `go forward(fiction)` and `go forward(nonFiction)` where the TODO is.",
+    "hint": "go forward(fiction)\ngo forward(nonFiction)",
+    "starter": "package main\n\nimport (\n\t\"fmt\"\n\t\"sync\"\n)\n\n// merge forwards every value from both inputs onto one output channel.\nfunc merge(fiction, nonFiction <-chan string) <-chan string {\n\tout := make(chan string)\n\tvar wg sync.WaitGroup\n\n\tforward := func(ch <-chan string) {\n\t\tdefer wg.Done()\n\t\tfor v := range ch {\n\t\t\tout <- v\n\t\t}\n\t}\n\n\twg.Add(2)\n\t// TODO: start forward(fiction) and forward(nonFiction) as goroutines\n\n\tgo func() {\n\t\twg.Wait() // when both forwarders are done...\n\t\tclose(out) // ...nothing more will be sent\n\t}()\n\treturn out\n}\n\nfunc shelf(titles ...string) <-chan string {\n\tch := make(chan string, len(titles))\n\tfor _, t := range titles {\n\t\tch <- t\n\t}\n\tclose(ch)\n\treturn ch\n}\n\nfunc main() {\n\tfiction := shelf(\"Dune\", \"1984\", \"Moby Dick\")\n\tnonFiction := shelf(\"Sapiens\", \"Educated\", \"The Lean Startup\")\n\n\tcount := 0\n\tfor book := range merge(fiction, nonFiction) {\n\t\tfmt.Println(\"Merged:\", book)\n\t\tcount++\n\t}\n\tfmt.Println(\"Total books found:\", count)\n}",
+    "solution": "package main\n\nimport (\n\t\"fmt\"\n\t\"sync\"\n)\n\n// merge forwards every value from both inputs onto one output channel.\nfunc merge(fiction, nonFiction <-chan string) <-chan string {\n\tout := make(chan string)\n\tvar wg sync.WaitGroup\n\n\tforward := func(ch <-chan string) {\n\t\tdefer wg.Done()\n\t\tfor v := range ch {\n\t\t\tout <- v\n\t\t}\n\t}\n\n\twg.Add(2)\n\tgo forward(fiction)\n\tgo forward(nonFiction)\n\n\tgo func() {\n\t\twg.Wait() // when both forwarders are done...\n\t\tclose(out) // ...nothing more will be sent\n\t}()\n\treturn out\n}\n\nfunc shelf(titles ...string) <-chan string {\n\tch := make(chan string, len(titles))\n\tfor _, t := range titles {\n\t\tch <- t\n\t}\n\tclose(ch)\n\treturn ch\n}\n\nfunc main() {\n\tfiction := shelf(\"Dune\", \"1984\", \"Moby Dick\")\n\tnonFiction := shelf(\"Sapiens\", \"Educated\", \"The Lean Startup\")\n\n\tcount := 0\n\tfor book := range merge(fiction, nonFiction) {\n\t\tfmt.Println(\"Merged:\", book)\n\t\tcount++\n\t}\n\tfmt.Println(\"Total books found:\", count)\n}",
+    "expectedOutput": [
+      "Merged: Dune",
+      "Merged: Sapiens",
+      "Merged: The Lean Startup",
+      "Total books found: 6"
+    ],
+    "codeChecks": [
+      { "pattern": "^\\s*go\\s+forward\\(\\s*fiction\\s*\\)", "required": true, "message": "Start go forward(fiction)." },
+      { "pattern": "^\\s*go\\s+forward\\(\\s*nonFiction\\s*\\)", "required": true, "message": "Start go forward(nonFiction)." }
+    ],
+    "successMessage": "Six books from two sources on one channel, in whatever order they arrived. The consumer doesn't need to know how many inputs there were."
+  },
+  {
+    "title": "context.WithTimeout: a deadline for a whole job",
+    "instruction": "A `context.Context` carries a deadline or a cancel signal through your program. `context.WithTimeout(parent, 100*time.Millisecond)` creates one whose `ctx.Done()` channel closes after 100ms; `ctx.Err()` then says why.\nRight now `search` ignores the context. Replace the sleep with a `select`: `case <-time.After(work):` returns `\"Found: \" + title, nil`, and `case <-ctx.Done():` returns `\"\", ctx.Err()`.",
+    "hint": "select { case <-time.After(work): return \"Found: \" + title, nil; case <-ctx.Done(): return \"\", ctx.Err() }",
+    "starter": "package main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"time\"\n)\n\n// search pretends to look up a title, taking `work` time to finish.\nfunc search(ctx context.Context, title string, work time.Duration) (string, error) {\n\t// TODO: instead of always sleeping, select between\n\t//   <-time.After(work)  -> return \"Found: \" + title, nil\n\t//   <-ctx.Done()        -> return \"\", ctx.Err()\n\ttime.Sleep(work)\n\treturn \"Found: \" + title, nil\n}\n\nfunc main() {\n\tctx, cancel := context.WithTimeout(context.Background(), 100*time.Millisecond)\n\tdefer cancel()\n\n\tfor _, job := range []struct {\n\t\ttitle string\n\t\twork  time.Duration\n\t}{\n\t\t{\"Dune\", 30 * time.Millisecond},\n\t\t{\"War and Peace\", 500 * time.Millisecond},\n\t} {\n\t\tresult, err := search(ctx, job.title, job.work)\n\t\tif err != nil {\n\t\t\tfmt.Println(\"Search for\", job.title, \"failed:\", err)\n\t\t\tcontinue\n\t\t}\n\t\tfmt.Println(result)\n\t}\n}",
+    "solution": "package main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"time\"\n)\n\n// search pretends to look up a title, taking `work` time to finish.\nfunc search(ctx context.Context, title string, work time.Duration) (string, error) {\n\tselect {\n\tcase <-time.After(work):\n\t\treturn \"Found: \" + title, nil\n\tcase <-ctx.Done():\n\t\treturn \"\", ctx.Err()\n\t}\n}\n\nfunc main() {\n\tctx, cancel := context.WithTimeout(context.Background(), 100*time.Millisecond)\n\tdefer cancel()\n\n\tfor _, job := range []struct {\n\t\ttitle string\n\t\twork  time.Duration\n\t}{\n\t\t{\"Dune\", 30 * time.Millisecond},\n\t\t{\"War and Peace\", 500 * time.Millisecond},\n\t} {\n\t\tresult, err := search(ctx, job.title, job.work)\n\t\tif err != nil {\n\t\t\tfmt.Println(\"Search for\", job.title, \"failed:\", err)\n\t\t\tcontinue\n\t\t}\n\t\tfmt.Println(result)\n\t}\n}",
+    "expectedOutput": [
+      "Found: Dune",
+      "Search for War and Peace failed: context deadline exceeded"
+    ],
+    "codeChecks": [
+      { "pattern": "^\\s*case\\s*<-\\s*ctx\\.Done\\(\\)\\s*:", "required": true, "message": "Add case <-ctx.Done(): inside search." }
+    ],
+    "successMessage": "Dune finished inside the 100ms budget; War and Peace was cut off when the deadline passed. `defer cancel()` releases the context's timer even when everything finishes early. `go vet` complains if you forget it."
+  },
+  {
+    "title": "Cancel a goroutine with ctx.Done()",
+    "instruction": "`context.WithCancel` gives you a `cancel` function: call it and every goroutine watching `ctx.Done()` sees it close. That's how you tell background workers to stop.\nRun it first: the librarian never checks the context, so it waits for returns forever and the program deadlocks. Add `case <-ctx.Done():` that prints `Librarian stopped:` followed by `ctx.Err()`, `\"after\"`, `processed` and `\"returns\"`, then `return`s.",
+    "hint": "case <-ctx.Done(): fmt.Println(\"Librarian stopped:\", ctx.Err(), \"after\", processed, \"returns\"); return",
+    "starter": "package main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"sync\"\n)\n\nfunc librarian(ctx context.Context, returns <-chan string, wg *sync.WaitGroup) {\n\tdefer wg.Done()\n\tprocessed := 0\n\tfor {\n\t\tselect {\n\t\tcase book := <-returns:\n\t\t\tprocessed++\n\t\t\tfmt.Println(\"Processed return:\", book)\n\t\t// TODO: add a case for <-ctx.Done() that prints\n\t\t// \"Librarian stopped:\" with ctx.Err() and processed, then returns\n\t\t}\n\t}\n}\n\nfunc main() {\n\tctx, cancel := context.WithCancel(context.Background())\n\treturns := make(chan string)\n\tvar wg sync.WaitGroup\n\n\twg.Add(1)\n\tgo librarian(ctx, returns, &wg)\n\n\tfor _, b := range []string{\"Dune\", \"Emma\", \"Beloved\"} {\n\t\treturns <- b\n\t}\n\tcancel() // closing time: tell the librarian to stop\n\twg.Wait()\n\tfmt.Println(\"Library closed\")\n}",
+    "solution": "package main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"sync\"\n)\n\nfunc librarian(ctx context.Context, returns <-chan string, wg *sync.WaitGroup) {\n\tdefer wg.Done()\n\tprocessed := 0\n\tfor {\n\t\tselect {\n\t\tcase book := <-returns:\n\t\t\tprocessed++\n\t\t\tfmt.Println(\"Processed return:\", book)\n\t\tcase <-ctx.Done():\n\t\t\tfmt.Println(\"Librarian stopped:\", ctx.Err(), \"after\", processed, \"returns\")\n\t\t\treturn\n\t\t}\n\t}\n}\n\nfunc main() {\n\tctx, cancel := context.WithCancel(context.Background())\n\treturns := make(chan string)\n\tvar wg sync.WaitGroup\n\n\twg.Add(1)\n\tgo librarian(ctx, returns, &wg)\n\n\tfor _, b := range []string{\"Dune\", \"Emma\", \"Beloved\"} {\n\t\treturns <- b\n\t}\n\tcancel() // closing time: tell the librarian to stop\n\twg.Wait()\n\tfmt.Println(\"Library closed\")\n}",
+    "expectedOutput": [
+      "Processed return: Beloved",
+      "Librarian stopped: context canceled after 3 returns",
+      "Library closed"
+    ],
+    "codeChecks": [
+      { "pattern": "^\\s*case\\s*<-\\s*ctx\\.Done\\(\\)\\s*:", "required": true, "message": "Add case <-ctx.Done(): to the librarian's select." }
+    ],
+    "successMessage": "One `cancel()` call stopped the worker cleanly, and the WaitGroup made sure it had finished before main went on. The same context could be handed to dozens of goroutines and stop them all."
+  },
+  {
+    "title": "Ask every branch, stop at the deadline",
+    "instruction": "Put it together. Three branch libraries are asked for a book concurrently (fan-out) and answer on one channel (fan-in); the whole search has a 100ms deadline.\nWrite the loop in `main`: start with `received := 0`, then while `received < len(branches)`, `select` on `a := <-results` (add 1 to `received` and print `a.branch + \" has \" + a.title`) and on `<-ctx.Done()` (print `Deadline hit:`, `received`, `\"of\"`, `len(branches)`, `\"branches answered\"` and `return`). After the loop, print `All branches answered`.",
+    "hint": "for received < len(branches) { select { case a := <-results: received++; fmt.Println(a.branch + \" has \" + a.title); case <-ctx.Done(): fmt.Println(\"Deadline hit:\", received, \"of\", len(branches), \"branches answered\"); return } }",
+    "starter": "package main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"time\"\n)\n\ntype answer struct {\n\tbranch string\n\ttitle  string\n}\n\n// askBranch simulates a branch library that takes `delay` to answer.\n// It gives up quietly if ctx is cancelled first.\nfunc askBranch(ctx context.Context, branch string, delay time.Duration, results chan<- answer) {\n\tselect {\n\tcase <-time.After(delay):\n\t\tresults <- answer{branch, \"Dune\"}\n\tcase <-ctx.Done():\n\t}\n}\n\nfunc main() {\n\tctx, cancel := context.WithTimeout(context.Background(), 100*time.Millisecond)\n\tdefer cancel()\n\n\tbranches := map[string]time.Duration{\n\t\t\"Main Branch\": 30 * time.Millisecond,\n\t\t\"East Branch\": 60 * time.Millisecond,\n\t\t\"Hill Branch\": 500 * time.Millisecond,\n\t}\n\t// Buffered, so a branch can always deliver its answer without blocking.\n\tresults := make(chan answer, len(branches))\n\tfor name, delay := range branches {\n\t\tgo askBranch(ctx, name, delay, results)\n\t}\n\n\t// TODO: received := 0, then loop until every branch has answered or the deadline hits:\n\t//   case a := <-results: received++ and print a.branch + \" has \" + a.title\n\t//   case <-ctx.Done():   print \"Deadline hit:\" received \"of\" len(branches) \"branches answered\" and return\n\t// If all branches answer in time, print \"All branches answered\".\n}",
+    "solution": "package main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"time\"\n)\n\ntype answer struct {\n\tbranch string\n\ttitle  string\n}\n\n// askBranch simulates a branch library that takes `delay` to answer.\n// It gives up quietly if ctx is cancelled first.\nfunc askBranch(ctx context.Context, branch string, delay time.Duration, results chan<- answer) {\n\tselect {\n\tcase <-time.After(delay):\n\t\tresults <- answer{branch, \"Dune\"}\n\tcase <-ctx.Done():\n\t}\n}\n\nfunc main() {\n\tctx, cancel := context.WithTimeout(context.Background(), 100*time.Millisecond)\n\tdefer cancel()\n\n\tbranches := map[string]time.Duration{\n\t\t\"Main Branch\": 30 * time.Millisecond,\n\t\t\"East Branch\": 60 * time.Millisecond,\n\t\t\"Hill Branch\": 500 * time.Millisecond,\n\t}\n\t// Buffered, so a branch can always deliver its answer without blocking.\n\tresults := make(chan answer, len(branches))\n\tfor name, delay := range branches {\n\t\tgo askBranch(ctx, name, delay, results)\n\t}\n\n\treceived := 0\n\tfor received < len(branches) {\n\t\tselect {\n\t\tcase a := <-results:\n\t\t\treceived++\n\t\t\tfmt.Println(a.branch + \" has \" + a.title)\n\t\tcase <-ctx.Done():\n\t\t\tfmt.Println(\"Deadline hit:\", received, \"of\", len(branches), \"branches answered\")\n\t\t\treturn\n\t\t}\n\t}\n\tfmt.Println(\"All branches answered\")\n}",
+    "expectedOutput": [
+      "Main Branch has Dune",
+      "East Branch has Dune",
+      "Deadline hit: 2 of 3 branches answered"
+    ],
+    "codeChecks": [
+      { "pattern": "^\\s*case\\s+\\w+\\s*:=\\s*<-\\s*results\\s*:", "required": true, "message": "Receive answers with case a := <-results: inside a select." }
+    ],
+    "successMessage": "Two fast branches answered, the slow one was abandoned at the deadline, and it stops quietly too because it also watches `ctx.Done()`. The buffered results channel means a late answer can never block a goroutine forever: no goroutine leak."
   }
 ]

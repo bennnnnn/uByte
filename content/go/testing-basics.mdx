@@ -1,18 +1,20 @@
 ---
 title: "Testing in Go"
-description: "Catch bugs before your users do. Go has world-class testing built right in — no framework, no setup, just write and run."
-order: 17
+description: "Catch bugs before your users do. Write tests with Go's built-in testing package: t.Errorf and t.Fatalf, table-driven tests, subtests, helpers and fakes."
+order: 21
 difficulty: "intermediate"
-estimatedMinutes: 24
-concepts: ["testing", "t.Error", "t.Fatal", "table-driven tests", "subtests", "t.Run", "benchmarks", "t.Helper", "mocking with interfaces"]
+estimatedMinutes: 25
+concepts: ["testing package", "TestXxx functions", "t.Errorf", "t.Fatalf", "t.Logf", "table-driven tests", "subtests with t.Run", "t.Helper", "fakes with interfaces"]
 ---
 
 ## Test once, ship with confidence
 
 Every function you have written so far might be broken. You ran it, it looked right, and you moved on. But what happens when you change something six weeks from now and quietly break something else?
 
-Tests are the answer. Write a test once, run it forever. Every change you make either passes the tests — or tells you exactly what broke and where.
+Tests are the answer. Write a test once, run it forever. Every change you make either passes the tests or tells you exactly what broke and where.
 
-Go's testing is built into the language. No third-party framework. No configuration files. Just a naming convention and the `go test` command.
+Go's testing is built in: no third-party framework, no configuration files. Just the `testing` package, a naming convention (`func TestXxx(t *testing.T)`) and the `go test` command.
 
-Twelve steps.
+### How tests run here
+
+In a real project, tests live in files ending in `_test.go` next to the code they test, and you run them with `go test` (add `-v` to see every test by name). In this tutorial each program contains **only tests and the code under test, with no `func main`**. The playground notices that and runs the file like `go test -v`, so you will see lines such as `=== RUN TestCountBooks` and `--- PASS: TestCountBooks`.

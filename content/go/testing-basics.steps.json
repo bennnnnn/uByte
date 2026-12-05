@@ -1,191 +1,137 @@
 [
   {
     "title": "What is a test in Go",
-    "instruction": "A test is just a function that checks whether your code does what it should. In Go, tests follow one rule: `func TestXxx(t *testing.T)`. Run this and see a passing test.",
-    "starter": "package main\n\nimport (\n\t\"fmt\"\n\t\"testing\"\n)\n\ntype Book struct {\n\tTitle string\n\tISBN  string\n}\n\ntype Library struct {\n\tBooks []Book\n}\n\nfunc (l Library) countBooks() int {\n\treturn len(l.Books)\n}\n\nfunc TestCountBooks(t *testing.T) {\n\tlib := Library{Books: []Book{{\"Go 101\", \"123\"}, {\"Testing\", \"456\"}}}\n\tgot := lib.countBooks()\n\tif got != 2 {\n\t\tt.Errorf(\"countBooks() = %d, want 2\", got)\n\t}\n\tfmt.Println(\"TestCountBooks passed\")\n}\n\nfunc main() {\n\tTestCountBooks(&testing.T{})\n}",
+    "instruction": "A test is a function named `TestXxx` that takes `t *testing.T` and complains through `t` when something is wrong. This program has **no** `func main`: when a file only has tests, the playground runs it like `go test -v`. (In a real project, tests live in files ending in `_test.go` and you run them with `go test`.)\nClick **Run & check** and read the output: `=== RUN` when the test starts, `--- PASS: TestCountBooks` when it passes.",
+    "starter": "package main\n\nimport \"testing\"\n\ntype Book struct {\n\tTitle string\n\tISBN  string\n}\n\ntype Library struct {\n\tBooks []Book\n}\n\nfunc (l Library) CountBooks() int {\n\treturn len(l.Books)\n}\n\nfunc TestCountBooks(t *testing.T) {\n\tlib := Library{Books: []Book{{\"Go 101\", \"978-123\"}, {\"Testing in Go\", \"978-456\"}}}\n\tgot := lib.CountBooks()\n\tif got != 2 {\n\t\tt.Errorf(\"CountBooks() = %d, want 2\", got)\n\t}\n}",
+    "solution": "package main\n\nimport \"testing\"\n\ntype Book struct {\n\tTitle string\n\tISBN  string\n}\n\ntype Library struct {\n\tBooks []Book\n}\n\nfunc (l Library) CountBooks() int {\n\treturn len(l.Books)\n}\n\nfunc TestCountBooks(t *testing.T) {\n\tlib := Library{Books: []Book{{\"Go 101\", \"978-123\"}, {\"Testing in Go\", \"978-456\"}}}\n\tgot := lib.CountBooks()\n\tif got != 2 {\n\t\tt.Errorf(\"CountBooks() = %d, want 2\", got)\n\t}\n}",
     "expectedOutput": [
-      "TestCountBooks passed"
+      "--- PASS: TestCountBooks"
     ],
-    "successMessage": "The test passed — `countBooks()` returned 2 as expected. In a real project, `go test` runs all tests in the package automatically.",
-    "carryForward": true
+    "successMessage": "Your first passing test. `t.Errorf` only fires when `got` is wrong, so silence plus `--- PASS` means everything checked out."
   },
   {
-    "title": "t.Errorf — report a failure",
-    "instruction": "`t.Errorf` marks the test as failed and logs a message but the test keeps running. Add a second test case: create an empty library and verify `countBooks()` equals 0.",
-    "hint": "lib := Library{}  got := lib.countBooks()  if got != 0 { t.Errorf(\"countBooks() = %d, want 0\", got) }",
-    "starter": "package main\n\nimport (\n\t\"fmt\"\n\t\"testing\"\n)\n\ntype Book struct {\n\tTitle string\n\tISBN  string\n}\n\ntype Library struct {\n\tBooks []Book\n}\n\nfunc (l Library) countBooks() int {\n\treturn len(l.Books)\n}\n\nfunc TestCountBooks(t *testing.T) {\n\tlib := Library{Books: []Book{{\"Go 101\", \"123\"}}}\n\tgot := lib.countBooks()\n\tif got != 1 {\n\t\tt.Errorf(\"countBooks() = %d, want 1\", got)\n\t}\n\t// TODO: test an empty library — count should be 0\n\tfmt.Println(\"Both cases checked\")\n}\n\nfunc main() {\n\tTestCountBooks(&testing.T{})\n}",
+    "title": "Write your own test with t.Errorf",
+    "instruction": "`t.Errorf` marks the test as failed and prints a message, but lets the test keep running.\nWrite a second test function, `TestEmptyLibrary(t *testing.T)`, that creates an empty `Library{}`, calls `CountBooks()`, and uses `t.Errorf` if the result is not `0`. You should see `--- PASS: TestEmptyLibrary` next to the first test.",
+    "hint": "func TestEmptyLibrary(t *testing.T) { lib := Library{}; got := lib.CountBooks(); if got != 0 { t.Errorf(\"CountBooks() = %d, want 0\", got) } }",
+    "starter": "package main\n\nimport \"testing\"\n\ntype Book struct {\n\tTitle string\n\tISBN  string\n}\n\ntype Library struct {\n\tBooks []Book\n}\n\nfunc (l Library) CountBooks() int {\n\treturn len(l.Books)\n}\n\nfunc TestCountBooks(t *testing.T) {\n\tlib := Library{Books: []Book{{\"Go 101\", \"978-123\"}, {\"Testing in Go\", \"978-456\"}}}\n\tgot := lib.CountBooks()\n\tif got != 2 {\n\t\tt.Errorf(\"CountBooks() = %d, want 2\", got)\n\t}\n}\n\n// TODO: write TestEmptyLibrary: an empty Library{} should have CountBooks() == 0",
+    "solution": "package main\n\nimport \"testing\"\n\ntype Book struct {\n\tTitle string\n\tISBN  string\n}\n\ntype Library struct {\n\tBooks []Book\n}\n\nfunc (l Library) CountBooks() int {\n\treturn len(l.Books)\n}\n\nfunc TestCountBooks(t *testing.T) {\n\tlib := Library{Books: []Book{{\"Go 101\", \"978-123\"}, {\"Testing in Go\", \"978-456\"}}}\n\tgot := lib.CountBooks()\n\tif got != 2 {\n\t\tt.Errorf(\"CountBooks() = %d, want 2\", got)\n\t}\n}\n\nfunc TestEmptyLibrary(t *testing.T) {\n\tlib := Library{}\n\tgot := lib.CountBooks()\n\tif got != 0 {\n\t\tt.Errorf(\"CountBooks() = %d, want 0\", got)\n\t}\n}",
     "expectedOutput": [
-      "Both cases checked"
+      "--- PASS: TestCountBooks",
+      "--- PASS: TestEmptyLibrary"
     ],
     "codeChecks": [
-      {
-        "pattern": "countBooks\\s*\\(\\)",
-        "required": true,
-        "message": "Call countBooks() on an empty library and capture the result."
-      },
-      {
-        "pattern": "t\\.Errorf",
-        "required": true,
-        "message": "Use t.Errorf to report if the result is wrong."
-      },
-      {
-        "pattern": "TODO",
-        "required": false,
-        "message": "Replace the TODO comment with your test case."
-      }
+      { "pattern": "^\\s*func\\s+TestEmptyLibrary\\s*\\(\\s*t\\s+\\*testing\\.T\\s*\\)", "required": true, "message": "Define func TestEmptyLibrary(t *testing.T)." },
+      { "pattern": "func\\s+TestEmptyLibrary[\\s\\S]*^\\s*[^/\\n]*t\\.Errorf\\(", "required": true, "message": "Inside TestEmptyLibrary, report a wrong count with t.Errorf." }
     ],
-    "successMessage": "Two cases, one test function. Both pass. t.Errorf reports failures without stopping the whole test."
+    "successMessage": "Two tests, run in order, each reported separately. Go finds every `TestXxx` function on its own; there is nothing to register."
+  },
+  {
+    "title": "Read a failing test, fix the code",
+    "instruction": "Run this first. The test **fails**: you'll see `--- FAIL: TestLookupByISBN` and the `t.Errorf` messages explaining what went wrong.\nThe test is right; `LookupByISBN` is buggy. It compares the wrong field. Fix the function (not the test) so it compares `b.ISBN == isbn`, then run again to get `--- PASS: TestLookupByISBN`.",
+    "hint": "In LookupByISBN change b.Title == isbn to b.ISBN == isbn",
+    "starter": "package main\n\nimport \"testing\"\n\ntype Book struct {\n\tTitle string\n\tISBN  string\n}\n\ntype Library struct {\n\tBooks []Book\n}\n\nfunc (l Library) LookupByISBN(isbn string) (Book, bool) {\n\tfor _, b := range l.Books {\n\t\tif b.Title == isbn { // BUG: compares the wrong field\n\t\t\treturn b, true\n\t\t}\n\t}\n\treturn Book{}, false\n}\n\nfunc TestLookupByISBN(t *testing.T) {\n\tlib := Library{Books: []Book{{\"Go 101\", \"978-123\"}, {\"Testing in Go\", \"978-456\"}}}\n\tgot, ok := lib.LookupByISBN(\"978-456\")\n\tif !ok {\n\t\tt.Errorf(\"LookupByISBN(%q) found nothing, want %q\", \"978-456\", \"Testing in Go\")\n\t}\n\tif got.Title != \"Testing in Go\" {\n\t\tt.Errorf(\"LookupByISBN(%q).Title = %q, want %q\", \"978-456\", got.Title, \"Testing in Go\")\n\t}\n}",
+    "solution": "package main\n\nimport \"testing\"\n\ntype Book struct {\n\tTitle string\n\tISBN  string\n}\n\ntype Library struct {\n\tBooks []Book\n}\n\nfunc (l Library) LookupByISBN(isbn string) (Book, bool) {\n\tfor _, b := range l.Books {\n\t\tif b.ISBN == isbn {\n\t\t\treturn b, true\n\t\t}\n\t}\n\treturn Book{}, false\n}\n\nfunc TestLookupByISBN(t *testing.T) {\n\tlib := Library{Books: []Book{{\"Go 101\", \"978-123\"}, {\"Testing in Go\", \"978-456\"}}}\n\tgot, ok := lib.LookupByISBN(\"978-456\")\n\tif !ok {\n\t\tt.Errorf(\"LookupByISBN(%q) found nothing, want %q\", \"978-456\", \"Testing in Go\")\n\t}\n\tif got.Title != \"Testing in Go\" {\n\t\tt.Errorf(\"LookupByISBN(%q).Title = %q, want %q\", \"978-456\", got.Title, \"Testing in Go\")\n\t}\n}",
+    "expectedOutput": [
+      "--- PASS: TestLookupByISBN"
+    ],
+    "codeChecks": [
+      { "pattern": "^(?!\\s*//).*\\bb\\.ISBN\\s*==\\s*isbn|^(?!\\s*//).*\\bisbn\\s*==\\s*b\\.ISBN", "required": true, "message": "LookupByISBN should compare b.ISBN with isbn." }
+    ],
+    "successMessage": "That is the job of a test: an objective referee. The failure message told you the input, what came back and what was expected."
   },
   {
     "title": "Table-driven tests",
-    "instruction": "The most common Go testing pattern: define a slice of test cases, loop through them. Add two more cases: searching for \"000-000\" (not found) and \"978-789\" (found).",
-    "hint": "Add {\"000-000\", nil} and {\"978-789\", &Book{\"Testing In Go\", \"978-789\"}} to the tests slice.",
-    "starter": "package main\n\nimport (\n\t\"fmt\"\n\t\"testing\"\n)\n\ntype Book struct {\n\tTitle string\n\tISBN  string\n}\n\ntype Library struct {\n\tBooks []Book\n}\n\nfunc (l Library) lookupByISBN(isbn string) *Book {\n\tfor _, b := range l.Books {\n\t\tif b.ISBN == isbn {\n\t\t\treturn &b\n\t\t}\n\t}\n\treturn nil\n}\n\nfunc TestLookupByISBN(t *testing.T) {\n\tlib := Library{Books: []Book{\n\t\t{\"Go 101\", \"978-123\"},\n\t\t{\"Testing In Go\", \"978-789\"},\n\t}}\n\n\ttests := []struct {\n\t\tisbn string\n\t\twant *Book\n\t}{\n\t\t{\"978-123\", &Book{\"Go 101\", \"978-123\"}},\n\t\t// TODO: add {\"000-000\", nil} and {\"978-789\", &Book{\"Testing In Go\", \"978-789\"}}\n\t}\n\n\tpassed := 0\n\tfor _, tt := range tests {\n\t\tgot := lib.lookupByISBN(tt.isbn)\n\t\tif (got == nil) != (tt.want == nil) || (got != nil && got.ISBN != tt.want.ISBN) {\n\t\t\tt.Errorf(\"lookupByISBN(%q) = %v, want %v\", tt.isbn, got, tt.want)\n\t\t} else {\n\t\t\tpassed++\n\t\t}\n\t}\n\tfmt.Printf(\"%d/%d cases passed\\n\", passed, len(tests))\n}\n\nfunc main() {\n\tTestLookupByISBN(&testing.T{})\n}",
+    "instruction": "The most common Go testing pattern: put the cases in a slice of structs (a table) and loop over it. Adding a case is one line.\nAdd two rows to `tests`: `{\"978-789\", \"Network Programming\"}` and the not-found case `{\"000-000\", \"\"}` (a missing book comes back as an empty `Book{}`, so its title is `\"\"`).\n`t.Logf` prints a note in verbose output; it should now say `checked 3 cases`.",
+    "hint": "Inside tests := []struct{...}{ ... } add the lines {\"978-789\", \"Network Programming\"}, and {\"000-000\", \"\"},",
+    "starter": "package main\n\nimport \"testing\"\n\ntype Book struct {\n\tTitle string\n\tISBN  string\n}\n\ntype Library struct {\n\tBooks []Book\n}\n\nfunc (l Library) LookupByISBN(isbn string) (Book, bool) {\n\tfor _, b := range l.Books {\n\t\tif b.ISBN == isbn {\n\t\t\treturn b, true\n\t\t}\n\t}\n\treturn Book{}, false\n}\n\nfunc newLibrary() Library {\n\treturn Library{Books: []Book{\n\t\t{\"Go 101\", \"978-123\"},\n\t\t{\"Testing in Go\", \"978-456\"},\n\t\t{\"Network Programming\", \"978-789\"},\n\t}}\n}\n\nfunc TestLookupByISBN(t *testing.T) {\n\tlib := newLibrary()\n\n\ttests := []struct {\n\t\tisbn string\n\t\twant string\n\t}{\n\t\t{\"978-123\", \"Go 101\"},\n\t\t// TODO: add a case for \"978-789\" (want \"Network Programming\") and one for \"000-000\" (want \"\")\n\t}\n\n\tfor _, tt := range tests {\n\t\tgot, _ := lib.LookupByISBN(tt.isbn)\n\t\tif got.Title != tt.want {\n\t\t\tt.Errorf(\"LookupByISBN(%q).Title = %q, want %q\", tt.isbn, got.Title, tt.want)\n\t\t}\n\t}\n\tt.Logf(\"checked %d cases\", len(tests))\n}",
+    "solution": "package main\n\nimport \"testing\"\n\ntype Book struct {\n\tTitle string\n\tISBN  string\n}\n\ntype Library struct {\n\tBooks []Book\n}\n\nfunc (l Library) LookupByISBN(isbn string) (Book, bool) {\n\tfor _, b := range l.Books {\n\t\tif b.ISBN == isbn {\n\t\t\treturn b, true\n\t\t}\n\t}\n\treturn Book{}, false\n}\n\nfunc newLibrary() Library {\n\treturn Library{Books: []Book{\n\t\t{\"Go 101\", \"978-123\"},\n\t\t{\"Testing in Go\", \"978-456\"},\n\t\t{\"Network Programming\", \"978-789\"},\n\t}}\n}\n\nfunc TestLookupByISBN(t *testing.T) {\n\tlib := newLibrary()\n\n\ttests := []struct {\n\t\tisbn string\n\t\twant string\n\t}{\n\t\t{\"978-123\", \"Go 101\"},\n\t\t{\"978-789\", \"Network Programming\"},\n\t\t{\"000-000\", \"\"},\n\t}\n\n\tfor _, tt := range tests {\n\t\tgot, _ := lib.LookupByISBN(tt.isbn)\n\t\tif got.Title != tt.want {\n\t\t\tt.Errorf(\"LookupByISBN(%q).Title = %q, want %q\", tt.isbn, got.Title, tt.want)\n\t\t}\n\t}\n\tt.Logf(\"checked %d cases\", len(tests))\n}",
     "expectedOutput": [
-      "4/4 cases passed"
+      "checked 3 cases",
+      "--- PASS: TestLookupByISBN"
     ],
     "codeChecks": [
-      {
-        "pattern": "\"000-000\",\\s*nil",
-        "required": true,
-        "message": "Add the not-found case: {\"000-000\", nil}"
-      },
-      {
-        "pattern": "\"978-789\"",
-        "required": true,
-        "message": "Add the found case for ISBN 978-789."
-      },
-      {
-        "pattern": "TODO",
-        "required": false,
-        "message": "Replace the TODO comment with your two test cases."
-      }
+      { "pattern": "^\\s*\\{\\s*(isbn:\\s*)?\\\"978-789\\\"\\s*,\\s*(want:\\s*)?\\\"Network Programming\\\"\\s*\\}", "required": true, "message": "Add the row {\"978-789\", \"Network Programming\"}." },
+      { "pattern": "^\\s*\\{\\s*(isbn:\\s*)?\\\"000-000\\\"\\s*,\\s*(want:\\s*)?\\\"\\\"\\s*\\}", "required": true, "message": "Add the not-found row {\"000-000\", \"\"}." }
     ],
-    "successMessage": "4/4 passed. Table-driven tests are the gold standard in Go — add a new case to the table, the loop handles it."
+    "successMessage": "Three cases, one loop. New edge case? Add a row, and the loop does the rest."
   },
   {
-    "title": "t.Run — subtests with names",
-    "instruction": "`t.Run` gives each test case its own name. When a test fails, you see exactly which case broke. Wrap each case in `t.Run` with the format \"lookupByISBN(isbn)\".",
-    "hint": "t.Run(fmt.Sprintf(\"lookupByISBN(%s)\", tt.isbn), func(t *testing.T) { ... })",
-    "starter": "package main\n\nimport (\n\t\"fmt\"\n\t\"testing\"\n)\n\ntype Book struct {\n\tTitle string\n\tISBN  string\n}\n\ntype Library struct {\n\tBooks []Book\n}\n\nfunc (l Library) lookupByISBN(isbn string) *Book {\n\tfor _, b := range l.Books {\n\t\tif b.ISBN == isbn {\n\t\t\treturn &b\n\t\t}\n\t}\n\treturn nil\n}\n\nfunc TestLookupByISBN(t *testing.T) {\n\tlib := Library{Books: []Book{\n\t\t{\"Go 101\", \"978-123\"},\n\t\t{\"Testing\", \"978-456\"},\n\t}}\n\n\ttests := []struct {\n\t\tisbn string\n\t\twant *Book\n\t}{\n\t\t{\"978-123\", &Book{\"Go 101\", \"978-123\"}},\n\t\t{\"978-456\", &Book{\"Testing\", \"978-456\"}},\n\t\t{\"999-999\", nil},\n\t}\n\n\tpassed := 0\n\tfor _, tt := range tests {\n\t\t// TODO: wrap in t.Run(fmt.Sprintf(\"lookupByISBN(%s)\", tt.isbn), func(t *testing.T) { ... })\n\t\tgot := lib.lookupByISBN(tt.isbn)\n\t\tif tt.want == nil {\n\t\t\tif got != nil {\n\t\t\t\tt.Errorf(\"expected nil, got %v\", got)\n\t\t\t} else {\n\t\t\t\tpassed++\n\t\t\t\tfmt.Printf(\"lookupByISBN(%s) ✓\\n\", tt.isbn)\n\t\t\t}\n\t\t} else {\n\t\t\tif got == nil || got.ISBN != tt.want.ISBN {\n\t\t\t\tt.Errorf(\"got %v, want %v\", got, tt.want)\n\t\t\t} else {\n\t\t\t\tpassed++\n\t\t\t\tfmt.Printf(\"lookupByISBN(%s) ✓\\n\", tt.isbn)\n\t\t\t}\n\t\t}\n\t}\n\tfmt.Printf(\"%d/%d passed\\n\", passed, len(tests))\n}\n\nfunc main() {\n\tTestLookupByISBN(&testing.T{})\n}",
+    "title": "Subtests with t.Run",
+    "instruction": "In a plain loop, a failure only says which input broke if you remember to print it. `t.Run(name, func(t *testing.T) { ... })` turns each row into a named **subtest** with its own PASS/FAIL line.\nThe table now has a `name` field. Wrap the body of the loop in `t.Run(tt.name, func(t *testing.T) { ... })`. You should see `--- PASS: TestLookupByISBN/go-101`, `/network` and `/unknown-isbn`.",
+    "hint": "for _, tt := range tests { t.Run(tt.name, func(t *testing.T) { got, _ := lib.LookupByISBN(tt.isbn); if got.Title != tt.want { t.Errorf(...) } }) }",
+    "starter": "package main\n\nimport \"testing\"\n\ntype Book struct {\n\tTitle string\n\tISBN  string\n}\n\ntype Library struct {\n\tBooks []Book\n}\n\nfunc (l Library) LookupByISBN(isbn string) (Book, bool) {\n\tfor _, b := range l.Books {\n\t\tif b.ISBN == isbn {\n\t\t\treturn b, true\n\t\t}\n\t}\n\treturn Book{}, false\n}\n\nfunc newLibrary() Library {\n\treturn Library{Books: []Book{\n\t\t{\"Go 101\", \"978-123\"},\n\t\t{\"Testing in Go\", \"978-456\"},\n\t\t{\"Network Programming\", \"978-789\"},\n\t}}\n}\n\nfunc TestLookupByISBN(t *testing.T) {\n\tlib := newLibrary()\n\n\ttests := []struct {\n\t\tname string\n\t\tisbn string\n\t\twant string\n\t}{\n\t\t{\"go-101\", \"978-123\", \"Go 101\"},\n\t\t{\"network\", \"978-789\", \"Network Programming\"},\n\t\t{\"unknown-isbn\", \"000-000\", \"\"},\n\t}\n\n\tfor _, tt := range tests {\n\t\t// TODO: wrap the check below in t.Run(tt.name, func(t *testing.T) { ... })\n\t\tgot, _ := lib.LookupByISBN(tt.isbn)\n\t\tif got.Title != tt.want {\n\t\t\tt.Errorf(\"LookupByISBN(%q).Title = %q, want %q\", tt.isbn, got.Title, tt.want)\n\t\t}\n\t}\n}",
+    "solution": "package main\n\nimport \"testing\"\n\ntype Book struct {\n\tTitle string\n\tISBN  string\n}\n\ntype Library struct {\n\tBooks []Book\n}\n\nfunc (l Library) LookupByISBN(isbn string) (Book, bool) {\n\tfor _, b := range l.Books {\n\t\tif b.ISBN == isbn {\n\t\t\treturn b, true\n\t\t}\n\t}\n\treturn Book{}, false\n}\n\nfunc newLibrary() Library {\n\treturn Library{Books: []Book{\n\t\t{\"Go 101\", \"978-123\"},\n\t\t{\"Testing in Go\", \"978-456\"},\n\t\t{\"Network Programming\", \"978-789\"},\n\t}}\n}\n\nfunc TestLookupByISBN(t *testing.T) {\n\tlib := newLibrary()\n\n\ttests := []struct {\n\t\tname string\n\t\tisbn string\n\t\twant string\n\t}{\n\t\t{\"go-101\", \"978-123\", \"Go 101\"},\n\t\t{\"network\", \"978-789\", \"Network Programming\"},\n\t\t{\"unknown-isbn\", \"000-000\", \"\"},\n\t}\n\n\tfor _, tt := range tests {\n\t\tt.Run(tt.name, func(t *testing.T) {\n\t\t\tgot, _ := lib.LookupByISBN(tt.isbn)\n\t\t\tif got.Title != tt.want {\n\t\t\t\tt.Errorf(\"LookupByISBN(%q).Title = %q, want %q\", tt.isbn, got.Title, tt.want)\n\t\t\t}\n\t\t})\n\t}\n}",
     "expectedOutput": [
-      "lookupByISBN(978-123) ✓",
-      "lookupByISBN(978-456) ✓",
-      "lookupByISBN(999-999) ✓",
-      "3/3 passed"
+      "--- PASS: TestLookupByISBN/go-101",
+      "--- PASS: TestLookupByISBN/network",
+      "--- PASS: TestLookupByISBN/unknown-isbn"
     ],
     "codeChecks": [
-      {
-        "pattern": "t\\.Run\\s*\\(",
-        "required": true,
-        "message": "Wrap each test case in t.Run(name, func(t *testing.T) { ... })."
-      },
-      {
-        "pattern": "Sprintf",
-        "required": true,
-        "message": "Use fmt.Sprintf to create the test name from tt.isbn."
-      },
-      {
-        "pattern": "TODO",
-        "required": false,
-        "message": "Replace the TODO comment with your t.Run call."
-      }
+      { "pattern": "^\\s*t\\.Run\\(\\s*tt\\.name\\s*,", "required": true, "message": "Wrap the loop body in t.Run(tt.name, func(t *testing.T) { ... })." }
     ],
-    "successMessage": "Named subtests. When this fails, Go reports exactly which subtest failed. No guessing which input broke."
+    "successMessage": "Each case now has its own name in the report, and you can run a single one with `go test -run TestLookupByISBN/network` on your machine. (Spaces in subtest names become underscores, which is why short dashed names read best.)"
   },
   {
-    "title": "Testing with interfaces — mocking",
-    "instruction": "Define dependencies as interfaces so you can swap in fake implementations in tests. Run this — `mockService` returns a canned book instead of calling a real API.",
-    "starter": "package main\n\nimport (\n\t\"fmt\"\n\t\"strings\"\n\t\"testing\"\n)\n\ntype Book struct {\n\tTitle string\n\tISBN  string\n}\n\ntype ISBNService interface {\n\tFetchByISBN(isbn string) (*Book, error)\n}\n\ntype mockService struct {\n\tcalledISBN string\n}\n\nfunc (m *mockService) FetchByISBN(isbn string) (*Book, error) {\n\tm.calledISBN = isbn\n\treturn &Book{Title: \"Mocked Book\", ISBN: isbn}, nil\n}\n\nfunc LookupBook(svc ISBNService, isbn string) (*Book, error) {\n\treturn svc.FetchByISBN(isbn)\n}\n\nfunc TestLookupBook(t *testing.T) {\n\tmock := &mockService{}\n\tbook, _ := LookupBook(mock, \"978-000\")\n\n\tif mock.calledISBN != \"978-000\" {\n\t\tt.Errorf(\"called with %s, want 978-000\", mock.calledISBN)\n\t}\n\tif !strings.Contains(book.Title, \"Mock\") {\n\t\tt.Errorf(\"book title %q does not contain Mock\", book.Title)\n\t}\n\tfmt.Println(\"ISBN mock test passed\")\n\tfmt.Println(\"ISBN queried:\", mock.calledISBN)\n\tfmt.Println(\"Book:\", book.Title)\n}\n\nfunc main() {\n\tTestLookupBook(&testing.T{})\n}",
+    "title": "t.Fatalf: stop when continuing makes no sense",
+    "instruction": "`t.Errorf` records a failure and **keeps going**. `t.Fatalf` records a failure and **stops the current test function immediately** (other tests still run).\nUse `t.Fatalf` when the rest of the test can't work. Here `Find` returns a `*Book` that is `nil` on error, so checking `book.Title` after an error would panic. Replace the TODO with `if err != nil { t.Fatalf(...) }`.",
+    "hint": "if err != nil { t.Fatalf(\"Find(%q) returned error: %v\", \"978-456\", err) }",
+    "starter": "package main\n\nimport (\n\t\"fmt\"\n\t\"testing\"\n)\n\ntype Book struct {\n\tTitle string\n\tISBN  string\n}\n\ntype Library struct {\n\tBooks []Book\n}\n\nfunc (l Library) Find(isbn string) (*Book, error) {\n\tfor i := range l.Books {\n\t\tif l.Books[i].ISBN == isbn {\n\t\t\treturn &l.Books[i], nil\n\t\t}\n\t}\n\treturn nil, fmt.Errorf(\"no book with ISBN %s\", isbn)\n}\n\nfunc newLibrary() Library {\n\treturn Library{Books: []Book{\n\t\t{\"Go 101\", \"978-123\"},\n\t\t{\"Testing in Go\", \"978-456\"},\n\t\t{\"Network Programming\", \"978-789\"},\n\t}}\n}\n\nfunc TestFind(t *testing.T) {\n\tlib := newLibrary()\n\tbook, err := lib.Find(\"978-456\")\n\t// TODO: if err != nil, stop this test right here with t.Fatalf\n\tif book.Title != \"Testing in Go\" {\n\t\tt.Errorf(\"Title = %q, want %q\", book.Title, \"Testing in Go\")\n\t}\n}",
+    "solution": "package main\n\nimport (\n\t\"fmt\"\n\t\"testing\"\n)\n\ntype Book struct {\n\tTitle string\n\tISBN  string\n}\n\ntype Library struct {\n\tBooks []Book\n}\n\nfunc (l Library) Find(isbn string) (*Book, error) {\n\tfor i := range l.Books {\n\t\tif l.Books[i].ISBN == isbn {\n\t\t\treturn &l.Books[i], nil\n\t\t}\n\t}\n\treturn nil, fmt.Errorf(\"no book with ISBN %s\", isbn)\n}\n\nfunc newLibrary() Library {\n\treturn Library{Books: []Book{\n\t\t{\"Go 101\", \"978-123\"},\n\t\t{\"Testing in Go\", \"978-456\"},\n\t\t{\"Network Programming\", \"978-789\"},\n\t}}\n}\n\nfunc TestFind(t *testing.T) {\n\tlib := newLibrary()\n\tbook, err := lib.Find(\"978-456\")\n\tif err != nil {\n\t\tt.Fatalf(\"Find(%q) returned error: %v\", \"978-456\", err)\n\t}\n\tif book.Title != \"Testing in Go\" {\n\t\tt.Errorf(\"Title = %q, want %q\", book.Title, \"Testing in Go\")\n\t}\n}",
     "expectedOutput": [
-      "ISBN mock test passed",
-      "ISBN queried: 978-000",
-      "Book: Mocked Book"
+      "--- PASS: TestFind"
     ],
-    "successMessage": "No real ISBN lookup made. The mock recorded the call and the test verified the behaviour. Interface + fake implementation is how professional Go testing works."
+    "codeChecks": [
+      { "pattern": "^\\s*if\\s+err\\s*!=\\s*nil", "required": true, "message": "Check the error: if err != nil { ... }" },
+      { "pattern": "^\\s*t\\.Fatalf?\\(", "required": true, "message": "Stop the test with t.Fatalf when Find returns an error." }
+    ],
+    "successMessage": "Rule of thumb: `t.Fatalf` when later checks depend on this one (a nil pointer, a failed setup), `t.Errorf` when the remaining checks still tell you something useful."
   },
   {
     "title": "Test helpers with t.Helper()",
-    "instruction": "Extract repeated assertion logic into a helper function and call `t.Helper()` inside it. Add a fourth call that checks \"978-789\" returns a book titled \"Network Programming\".",
-    "hint": "assertFound(t, lib, \"978-789\", \"Network Programming\")",
-    "starter": "package main\n\nimport (\n\t\"fmt\"\n\t\"testing\"\n)\n\ntype Book struct {\n\tTitle string\n\tISBN  string\n}\n\ntype Library struct {\n\tBooks []Book\n}\n\nfunc (l Library) lookupByISBN(isbn string) *Book {\n\tfor _, b := range l.Books {\n\t\tif b.ISBN == isbn {\n\t\t\treturn &b\n\t\t}\n\t}\n\treturn nil\n}\n\nfunc assertFound(t *testing.T, lib Library, isbn, wantTitle string) {\n\tt.Helper()\n\tgot := lib.lookupByISBN(isbn)\n\tif got == nil {\n\t\tt.Errorf(\"lookupByISBN(%q) returned nil, want book with title %q\", isbn, wantTitle)\n\t} else if got.Title != wantTitle {\n\t\tt.Errorf(\"lookupByISBN(%q).Title = %q, want %q\", isbn, got.Title, wantTitle)\n\t}\n}\n\nfunc TestLookup(t *testing.T) {\n\tlib := Library{Books: []Book{\n\t\t{\"Go 101\", \"978-123\"},\n\t\t{\"Testing\", \"978-456\"},\n\t\t{\"Network Programming\", \"978-789\"},\n\t}}\n\tassertFound(t, lib, \"978-123\", \"Go 101\")\n\tassertFound(t, lib, \"978-456\", \"Testing\")\n\t// TODO: assert looking up \"978-789\" gives \"Network Programming\"\n\tfmt.Println(\"All lookup tests passed\")\n}\n\nfunc main() {\n\tTestLookup(&testing.T{})\n}",
+    "instruction": "Repeated checks belong in a helper function. Calling `t.Helper()` at the start of a helper tells Go to report failures at the line in the **test** that called it, not inside the helper, which is far easier to debug.\nAdd `t.Helper()` as the first line of `assertTitle`, then add a third call that checks `\"978-789\"` has the title `\"Network Programming\"`.",
+    "hint": "First line of assertTitle: t.Helper()  and in the test: assertTitle(t, lib, \"978-789\", \"Network Programming\")",
+    "starter": "package main\n\nimport \"testing\"\n\ntype Book struct {\n\tTitle string\n\tISBN  string\n}\n\ntype Library struct {\n\tBooks []Book\n}\n\nfunc (l Library) LookupByISBN(isbn string) (Book, bool) {\n\tfor _, b := range l.Books {\n\t\tif b.ISBN == isbn {\n\t\t\treturn b, true\n\t\t}\n\t}\n\treturn Book{}, false\n}\n\nfunc newLibrary() Library {\n\treturn Library{Books: []Book{\n\t\t{\"Go 101\", \"978-123\"},\n\t\t{\"Testing in Go\", \"978-456\"},\n\t\t{\"Network Programming\", \"978-789\"},\n\t}}\n}\n\nfunc assertTitle(t *testing.T, lib Library, isbn, want string) {\n\t// TODO: call t.Helper() first\n\tgot, ok := lib.LookupByISBN(isbn)\n\tif !ok {\n\t\tt.Errorf(\"LookupByISBN(%q) found nothing, want %q\", isbn, want)\n\t\treturn\n\t}\n\tif got.Title != want {\n\t\tt.Errorf(\"LookupByISBN(%q).Title = %q, want %q\", isbn, got.Title, want)\n\t}\n}\n\nfunc TestTitles(t *testing.T) {\n\tlib := newLibrary()\n\tassertTitle(t, lib, \"978-123\", \"Go 101\")\n\tassertTitle(t, lib, \"978-456\", \"Testing in Go\")\n\t// TODO: assert that \"978-789\" has the title \"Network Programming\"\n}",
+    "solution": "package main\n\nimport \"testing\"\n\ntype Book struct {\n\tTitle string\n\tISBN  string\n}\n\ntype Library struct {\n\tBooks []Book\n}\n\nfunc (l Library) LookupByISBN(isbn string) (Book, bool) {\n\tfor _, b := range l.Books {\n\t\tif b.ISBN == isbn {\n\t\t\treturn b, true\n\t\t}\n\t}\n\treturn Book{}, false\n}\n\nfunc newLibrary() Library {\n\treturn Library{Books: []Book{\n\t\t{\"Go 101\", \"978-123\"},\n\t\t{\"Testing in Go\", \"978-456\"},\n\t\t{\"Network Programming\", \"978-789\"},\n\t}}\n}\n\nfunc assertTitle(t *testing.T, lib Library, isbn, want string) {\n\tt.Helper()\n\tgot, ok := lib.LookupByISBN(isbn)\n\tif !ok {\n\t\tt.Errorf(\"LookupByISBN(%q) found nothing, want %q\", isbn, want)\n\t\treturn\n\t}\n\tif got.Title != want {\n\t\tt.Errorf(\"LookupByISBN(%q).Title = %q, want %q\", isbn, got.Title, want)\n\t}\n}\n\nfunc TestTitles(t *testing.T) {\n\tlib := newLibrary()\n\tassertTitle(t, lib, \"978-123\", \"Go 101\")\n\tassertTitle(t, lib, \"978-456\", \"Testing in Go\")\n\tassertTitle(t, lib, \"978-789\", \"Network Programming\")\n}",
     "expectedOutput": [
-      "All lookup tests passed"
+      "--- PASS: TestTitles"
     ],
     "codeChecks": [
-      {
-        "pattern": "assertFound\\s*\\(t,\\s*lib,\\s*\"978-789\",\\s*\"Network Programming\"\\)",
-        "required": true,
-        "message": "Add: assertFound(t, lib, \"978-789\", \"Network Programming\")"
-      },
-      {
-        "pattern": "TODO",
-        "required": false,
-        "message": "Replace the TODO comment with your assertion."
-      }
+      { "pattern": "^\\s*t\\.Helper\\(\\)", "required": true, "message": "Call t.Helper() at the start of assertTitle." },
+      { "pattern": "^\\s*assertTitle\\(\\s*t\\s*,\\s*lib\\s*,\\s*\\\"978-789\\\"\\s*,\\s*\\\"Network Programming\\\"\\s*\\)", "required": true, "message": "Add assertTitle(t, lib, \"978-789\", \"Network Programming\")." }
     ],
-    "successMessage": "t.Helper() makes failures point to the exact test line, not the helper internals. A small thing that makes debugging much easier."
+    "successMessage": "Three one-line assertions, and any failure points at the exact call that broke."
   },
   {
-    "title": "Fix the failing test",
-    "instruction": "`lookupByISBN` is broken — it compares `Title` instead of `ISBN`. Fix it so all 4 test cases pass.",
-    "hint": "for _, b := range l.Books { if b.ISBN == isbn { return &b } }  return nil",
-    "starter": "package main\n\nimport (\n\t\"fmt\"\n\t\"testing\"\n)\n\ntype Book struct {\n\tTitle string\n\tISBN  string\n}\n\ntype Library struct {\n\tBooks []Book\n}\n\n// BUG: this implementation is wrong — fix it\nfunc (l Library) lookupByISBN(isbn string) *Book {\n\tfor _, b := range l.Books {\n\t\tif b.Title == isbn {\n\t\t\treturn &b\n\t\t}\n\t}\n\treturn nil\n}\n\nfunc TestLookupByISBN(t *testing.T) {\n\tlib := Library{Books: []Book{\n\t\t{\"Go 101\", \"978-123\"},\n\t\t{\"Testing\", \"978-456\"},\n\t\t{\"Network Programming\", \"978-789\"},\n\t}}\n\n\ttests := []struct {\n\t\tisbn string\n\t\twant string\n\t}{\n\t\t{\"978-123\", \"Go 101\"},\n\t\t{\"978-456\", \"Testing\"},\n\t\t{\"978-789\", \"Network Programming\"},\n\t\t{\"000-000\", \"\"},\n\t}\n\n\tpassed := 0\n\tfor _, tt := range tests {\n\t\tgot := lib.lookupByISBN(tt.isbn)\n\t\tif tt.want == \"\" {\n\t\t\tif got != nil {\n\t\t\t\tt.Errorf(\"lookupByISBN(%q) = %v, want nil\", tt.isbn, got)\n\t\t\t} else {\n\t\t\t\tpassed++\n\t\t\t}\n\t\t} else {\n\t\t\tif got == nil {\n\t\t\t\tt.Errorf(\"lookupByISBN(%q) = nil, want book titled %q\", tt.isbn, tt.want)\n\t\t\t} else if got.Title != tt.want {\n\t\t\t\tt.Errorf(\"lookupByISBN(%q).Title = %q, want %q\", tt.isbn, got.Title, tt.want)\n\t\t\t} else {\n\t\t\t\tpassed++\n\t\t\t}\n\t\t}\n\t}\n\tfmt.Printf(\"%d/%d cases passed\\n\", passed, len(tests))\n}\n\nfunc main() {\n\tTestLookupByISBN(&testing.T{})\n}",
+    "title": "Fake a dependency with an interface",
+    "instruction": "`RemindOverdue` sends messages through a `Notifier` interface. In tests you don't want real emails, so you pass a **fake** that just records what it was asked to do.\n`fakeNotifier` is missing its method. Give `*fakeNotifier` a `Send(member, message string) error` method that appends `member + \": \" + message` to `f.sent` and returns `nil`. It needs a pointer receiver so the appends are kept.",
+    "hint": "func (f *fakeNotifier) Send(member, message string) error { f.sent = append(f.sent, member+\": \"+message); return nil }",
+    "starter": "package main\n\nimport \"testing\"\n\ntype Notifier interface {\n\tSend(member, message string) error\n}\n\ntype Loan struct {\n\tMember  string\n\tTitle   string\n\tDaysOut int\n}\n\n// RemindOverdue sends a reminder for every loan out longer than 14 days\n// and returns how many reminders it sent.\nfunc RemindOverdue(n Notifier, loans []Loan) int {\n\tsent := 0\n\tfor _, l := range loans {\n\t\tif l.DaysOut > 14 {\n\t\t\tn.Send(l.Member, \"Please return \"+l.Title)\n\t\t\tsent++\n\t\t}\n\t}\n\treturn sent\n}\n\n// fakeNotifier records messages instead of sending real emails.\ntype fakeNotifier struct {\n\tsent []string\n}\n\n// TODO: give *fakeNotifier a Send(member, message string) error method that\n// appends member + \": \" + message to f.sent and returns nil\n\nfunc TestRemindOverdue(t *testing.T) {\n\tfake := &fakeNotifier{}\n\tloans := []Loan{\n\t\t{\"Ana\", \"Dune\", 20},\n\t\t{\"Ben\", \"1984\", 3},\n\t\t{\"Cy\", \"Emma\", 15},\n\t}\n\n\tcount := RemindOverdue(fake, loans)\n\n\tif count != 2 {\n\t\tt.Errorf(\"RemindOverdue returned %d, want 2\", count)\n\t}\n\tif len(fake.sent) != 2 {\n\t\tt.Fatalf(\"fake recorded %d messages, want 2\", len(fake.sent))\n\t}\n\tif fake.sent[0] != \"Ana: Please return Dune\" {\n\t\tt.Errorf(\"first message = %q\", fake.sent[0])\n\t}\n}",
+    "solution": "package main\n\nimport \"testing\"\n\ntype Notifier interface {\n\tSend(member, message string) error\n}\n\ntype Loan struct {\n\tMember  string\n\tTitle   string\n\tDaysOut int\n}\n\n// RemindOverdue sends a reminder for every loan out longer than 14 days\n// and returns how many reminders it sent.\nfunc RemindOverdue(n Notifier, loans []Loan) int {\n\tsent := 0\n\tfor _, l := range loans {\n\t\tif l.DaysOut > 14 {\n\t\t\tn.Send(l.Member, \"Please return \"+l.Title)\n\t\t\tsent++\n\t\t}\n\t}\n\treturn sent\n}\n\n// fakeNotifier records messages instead of sending real emails.\ntype fakeNotifier struct {\n\tsent []string\n}\n\nfunc (f *fakeNotifier) Send(member, message string) error {\n\tf.sent = append(f.sent, member+\": \"+message)\n\treturn nil\n}\n\nfunc TestRemindOverdue(t *testing.T) {\n\tfake := &fakeNotifier{}\n\tloans := []Loan{\n\t\t{\"Ana\", \"Dune\", 20},\n\t\t{\"Ben\", \"1984\", 3},\n\t\t{\"Cy\", \"Emma\", 15},\n\t}\n\n\tcount := RemindOverdue(fake, loans)\n\n\tif count != 2 {\n\t\tt.Errorf(\"RemindOverdue returned %d, want 2\", count)\n\t}\n\tif len(fake.sent) != 2 {\n\t\tt.Fatalf(\"fake recorded %d messages, want 2\", len(fake.sent))\n\t}\n\tif fake.sent[0] != \"Ana: Please return Dune\" {\n\t\tt.Errorf(\"first message = %q\", fake.sent[0])\n\t}\n}",
     "expectedOutput": [
-      "4/4 cases passed"
+      "--- PASS: TestRemindOverdue"
     ],
     "codeChecks": [
-      {
-        "pattern": "b\\.ISBN\\s*==\\s*isbn",
-        "required": true,
-        "message": "Compare b.ISBN == isbn, not b.Title == isbn."
-      },
-      {
-        "pattern": "return\\s+nil",
-        "required": true,
-        "message": "Return nil if no book is found."
-      }
+      { "pattern": "^\\s*func\\s*\\(\\s*\\w+\\s+\\*fakeNotifier\\s*\\)\\s*Send\\s*\\(", "required": true, "message": "Define func (f *fakeNotifier) Send(member, message string) error." }
     ],
-    "successMessage": "4/4 passed. The test was right — the function was wrong. That is the value of tests: they are the objective referee."
+    "successMessage": "The test checked what would have been sent, without sending anything. Small interfaces plus fakes are how Go code stays testable."
   },
   {
-    "title": "Build a tested library catalog",
-    "instruction": "Build a library catalog with full test coverage. Define `Book` and `Library`, implement `addBook`, `findByISBN`, `listBooks`. Write a table-driven test with `t.Run` covering adding, finding, and not-found cases.",
-    "hint": "Define a Library struct with a Books slice and methods. Use a table with op string field to distinguish operations.",
-    "starter": "package main\n\nimport (\n\t\"fmt\"\n\t\"testing\"\n)\n\n// Define your types and functions here\n\ntype Book struct {\n\tTitle string\n\tISBN  string\n}\n\ntype Library struct {\n\tBooks []Book\n}\n\n// Implement: addBook, findByISBN, listBooks\n\nfunc TestCatalog(t *testing.T) {\n\t// Table-driven test with t.Run covering add, find, and list\n}\n\nfunc main() {\n\tTestCatalog(&testing.T{})\n}",
-    "expectedOutput": [],
-    "codeChecks": [
-      {
-        "pattern": "func\\s+.*addBook\\s*\\(",
-        "required": true,
-        "message": "Implement the addBook method."
-      },
-      {
-        "pattern": "func\\s+.*findByISBN\\s*\\(",
-        "required": true,
-        "message": "Implement the findByISBN method."
-      },
-      {
-        "pattern": "func\\s+.*listBooks\\s*\\(",
-        "required": true,
-        "message": "Implement the listBooks method."
-      },
-      {
-        "pattern": "t\\.Run\\s*\\(",
-        "required": true,
-        "message": "Use t.Run to name each subtest."
-      },
-      {
-        "pattern": "nil",
-        "required": true,
-        "message": "Include a not-found test case where findByISBN returns nil."
-      },
-      {
-        "pattern": "cases passed",
-        "required": true,
-        "message": "Print the pass count at the end."
-      }
+    "title": "Test a catalog end to end",
+    "instruction": "Put it together. `Catalog` has `Add` (errors on a duplicate ISBN) and `Find`.\nIn `TestCatalog`, build a table with fields `name`, `isbn`, `wantTitle`, `wantOK` and two rows: `found` (`\"978-0441172719\"` gives `\"Dune\"`, `true`) and `missing` (`\"000-000\"` gives `\"\"`, `false`). Run each row with `t.Run(tt.name, ...)`, call `c.Find` and use `t.Errorf` on a mismatch.\nThen write `TestAddDuplicate`: add the same ISBN twice and `t.Errorf` if the second `Add` returns `nil`.\nExpected: `--- PASS: TestCatalog/found`, `--- PASS: TestCatalog/missing` and `--- PASS: TestAddDuplicate`.",
+    "hint": "for _, tt := range tests { t.Run(tt.name, func(t *testing.T) { title, ok := c.Find(tt.isbn); if title != tt.wantTitle || ok != tt.wantOK { t.Errorf(...) } }) }",
+    "starter": "package main\n\nimport (\n\t\"errors\"\n\t\"testing\"\n)\n\ntype Catalog struct {\n\tbooks map[string]string // ISBN -> title\n}\n\nfunc NewCatalog() *Catalog {\n\treturn &Catalog{books: make(map[string]string)}\n}\n\nfunc (c *Catalog) Add(isbn, title string) error {\n\tif _, exists := c.books[isbn]; exists {\n\t\treturn errors.New(\"duplicate ISBN\")\n\t}\n\tc.books[isbn] = title\n\treturn nil\n}\n\nfunc (c *Catalog) Find(isbn string) (string, bool) {\n\ttitle, ok := c.books[isbn]\n\treturn title, ok\n}\n\nfunc TestCatalog(t *testing.T) {\n\tc := NewCatalog()\n\tif err := c.Add(\"978-0441172719\", \"Dune\"); err != nil {\n\t\tt.Fatalf(\"Add failed: %v\", err)\n\t}\n\n\t// TODO: a table of cases (name, isbn, wantTitle, wantOK) with one t.Run per case:\n\t//   \"found\"   -> \"978-0441172719\" gives \"Dune\", true\n\t//   \"missing\" -> \"000-000\" gives \"\", false\n}\n\n// TODO: TestAddDuplicate: adding the same ISBN twice must return an error",
+    "solution": "package main\n\nimport (\n\t\"errors\"\n\t\"testing\"\n)\n\ntype Catalog struct {\n\tbooks map[string]string // ISBN -> title\n}\n\nfunc NewCatalog() *Catalog {\n\treturn &Catalog{books: make(map[string]string)}\n}\n\nfunc (c *Catalog) Add(isbn, title string) error {\n\tif _, exists := c.books[isbn]; exists {\n\t\treturn errors.New(\"duplicate ISBN\")\n\t}\n\tc.books[isbn] = title\n\treturn nil\n}\n\nfunc (c *Catalog) Find(isbn string) (string, bool) {\n\ttitle, ok := c.books[isbn]\n\treturn title, ok\n}\n\nfunc TestCatalog(t *testing.T) {\n\tc := NewCatalog()\n\tif err := c.Add(\"978-0441172719\", \"Dune\"); err != nil {\n\t\tt.Fatalf(\"Add failed: %v\", err)\n\t}\n\n\ttests := []struct {\n\t\tname      string\n\t\tisbn      string\n\t\twantTitle string\n\t\twantOK    bool\n\t}{\n\t\t{\"found\", \"978-0441172719\", \"Dune\", true},\n\t\t{\"missing\", \"000-000\", \"\", false},\n\t}\n\tfor _, tt := range tests {\n\t\tt.Run(tt.name, func(t *testing.T) {\n\t\t\ttitle, ok := c.Find(tt.isbn)\n\t\t\tif title != tt.wantTitle || ok != tt.wantOK {\n\t\t\t\tt.Errorf(\"Find(%q) = %q, %v; want %q, %v\", tt.isbn, title, ok, tt.wantTitle, tt.wantOK)\n\t\t\t}\n\t\t})\n\t}\n}\n\nfunc TestAddDuplicate(t *testing.T) {\n\tc := NewCatalog()\n\tif err := c.Add(\"978-123\", \"Go 101\"); err != nil {\n\t\tt.Fatalf(\"first Add failed: %v\", err)\n\t}\n\tif err := c.Add(\"978-123\", \"Go 101\"); err == nil {\n\t\tt.Errorf(\"second Add with the same ISBN returned nil, want an error\")\n\t}\n}",
+    "expectedOutput": [
+      "--- PASS: TestCatalog/found",
+      "--- PASS: TestCatalog/missing",
+      "--- PASS: TestAddDuplicate"
     ],
-    "successMessage": "A fully tested library catalog. Three methods, named subtests, coverage for found and not-found cases. This is production-quality Go code."
+    "codeChecks": [
+      { "pattern": "^\\s*t\\.Run\\(", "required": true, "message": "Run each table row with t.Run(tt.name, ...)." },
+      { "pattern": "^(?!\\s*//).*\\bc\\.Find\\(", "required": true, "message": "Call c.Find inside your subtests." },
+      { "pattern": "^\\s*func\\s+TestAddDuplicate\\s*\\(\\s*t\\s+\\*testing\\.T\\s*\\)", "required": true, "message": "Write func TestAddDuplicate(t *testing.T)." },
+      { "pattern": "func\\s+TestAddDuplicate[\\s\\S]*err\\s*==\\s*nil", "required": true, "message": "In TestAddDuplicate, fail when the second Add returns a nil error." }
+    ],
+    "successMessage": "A tested catalog: table-driven subtests for lookups plus a dedicated test for the error path. Next time you change Catalog, `go test` tells you in a second whether you broke it."
   }
 ]
