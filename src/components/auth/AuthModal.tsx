@@ -40,7 +40,7 @@ export default function AuthModal({ onClose, initialMode }: Props) {
   const { loginWithGoogle } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
-  const [mode, setMode] = useState<AuthPageMode>(initialMode ?? "login");
+  const mode: AuthPageMode = initialMode ?? "login";
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const gsiInitialized = useRef(false);
@@ -154,8 +154,8 @@ export default function AuthModal({ onClose, initialMode }: Props) {
               </h2>
               <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
                 {isSignup
-                  ? "Every lesson is free. No credit card, no catch — just sign up with Google."
-                  : "Sign in with Google to continue to uByte."}
+                  ? "One click with Google. Every lesson is free."
+                  : "Pick up right where you left off."}
               </p>
             </div>
             <button
@@ -187,20 +187,6 @@ export default function AuthModal({ onClose, initialMode }: Props) {
             <GoogleIcon className="h-5 w-5 shrink-0" />
             {submitting ? "Signing in…" : "Continue with Google"}
           </a>
-
-          <p className="mt-4 text-center text-sm text-zinc-500 dark:text-zinc-400">
-            {isSignup ? "Already have an account? " : "No account? "}
-            <button
-              type="button"
-              onClick={() => {
-                setError("");
-                setMode(isSignup ? "login" : "signup");
-              }}
-              className="font-semibold text-indigo-600 hover:text-indigo-700 dark:text-indigo-400"
-            >
-              {isSignup ? "Sign in" : "Sign up"}
-            </button>
-          </p>
 
           <p className="mt-4 text-center text-xs text-zinc-400 dark:text-zinc-500">
             By continuing, you agree to our{" "}

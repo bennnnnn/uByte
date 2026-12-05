@@ -38,14 +38,14 @@ test.describe("Authentication (Google-only)", () => {
     );
   });
 
-  test("login and signup pages link to each other", async ({ page }) => {
-    const main = page.locator("main");
-    await page.goto("/login");
-    await main.getByRole("link", { name: /sign up free/i }).click();
-    await expect(page).toHaveURL(/\/signup/);
-
-    await main.getByRole("link", { name: /^sign in$/i }).click();
-    await expect(page).toHaveURL(/\/login/);
+  test("auth card has no filler copy or login/signup cross-links", async ({ page }) => {
+    for (const path of ["/login", "/signup"]) {
+      await page.goto(path);
+      const main = page.locator("main");
+      await expect(main.getByText(/no new password/i)).toHaveCount(0);
+      await expect(main.getByText(/signed up with email before/i)).toHaveCount(0);
+      await expect(main.getByRole("link", { name: /sign up free/i })).toHaveCount(0);
+    }
   });
 
   test("sign-in entry point from the home page offers Google only", async ({ page }) => {
