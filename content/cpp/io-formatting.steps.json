@@ -39,7 +39,7 @@
   },
   {
     "title": "printf Formatting",
-    "instruction": "C++ also supports C-style `printf` from `<cstdio>`. Use `printf` to print \"C++ %d is awesome\\n\" where the number comes from a variable `year = 17`.",
+    "instruction": "C++ also supports C-style `printf` from `<cstdio>`. Use `printf` to print \"C++ %d is awesome\n\" where the number comes from a variable `year = 17`.",
     "starter": "#include <cstdio>\n\nint main() {\n    int year = 17;\n    // TODO: use printf to print \"C++ 17 is awesome\"\n    return 0;\n}",
     "expectedOutput": [
       "C++ 17 is awesome"

@@ -9,17 +9,26 @@ import { tutorialUrl } from "@/lib/urls";
 import type { TutorialStep } from "@/lib/tutorial-steps";
 import type { StepProgressState } from "@/hooks/useStepProgress";
 
+/** Renders one instruction line: `code` spans and **bold** (inline markdown subset). */
 function InstructionText({ text }: { text: string }) {
   const parts = text.split(/(`[^`]+`)/g);
   return (
     <>
       {parts.map((part, i) =>
-        part.startsWith("`") && part.endsWith("`") ? (
-          <code key={i} className="break-all rounded bg-zinc-200 px-1 py-0.5 text-xs font-mono text-indigo-700  ">
+        part.startsWith("`") && part.endsWith("`") && part.length > 1 ? (
+          <code key={i} className="break-all rounded bg-zinc-200 px-1 py-0.5 text-xs font-mono text-indigo-700">
             {part.slice(1, -1)}
           </code>
         ) : (
-          <span key={i}>{part}</span>
+          <span key={i}>
+            {part.split(/(\*\*[^*]+\*\*)/g).map((seg, j) =>
+              seg.startsWith("**") && seg.endsWith("**") && seg.length > 4 ? (
+                <strong key={j} className="font-semibold text-zinc-900">{seg.slice(2, -2)}</strong>
+              ) : (
+                seg
+              )
+            )}
+          </span>
         )
       )}
     </>

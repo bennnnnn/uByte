@@ -1,7 +1,7 @@
 [
   {
     "title": "What is a struct",
-    "instruction": "Imagine a library catalog card. One card holds a book's title, its author, its ISBN — all related, all together.\\nA struct is exactly that. It is a custom type that groups related fields under one name.\\nRun this. A `Book` struct is defined with two fields: `Title` and `Pages`. Then we create one and print it.",
+    "instruction": "Imagine a library catalog card. One card holds a book's title, its author, its ISBN — all related, all together.\nA struct is exactly that. It is a custom type that groups related fields under one name.\nRun this. A `Book` struct is defined with two fields: `Title` and `Pages`. Then we create one and print it.",
     "starter": "package main\n\nimport \"fmt\"\n\ntype Book struct {\n\tTitle string\n\tPages int\n}\n\nfunc main() {\n\tb := Book{Title: \"The Go Programming Language\", Pages: 400}\n\tfmt.Println(b)\n}",
     "expectedOutput": ["{The Go Programming Language 400}"],
     "successMessage": "One variable, two pieces of information. That is a struct. Notice Go prints it as {The Go Programming Language 400} — all fields together in curly braces.",
@@ -25,7 +25,7 @@
   },
   {
     "title": "achha — dot notation accesses fields",
-    "instruction": "To read a specific field, use a dot: `book.Title`, `book.Pages`. You don't have to print the whole struct at once.\\nPrint `Title` and `Pages` on separate lines using dot notation.",
+    "instruction": "To read a specific field, use a dot: `book.Title`, `book.Pages`. You don't have to print the whole struct at once.\nPrint `Title` and `Pages` on separate lines using dot notation.",
     "hint": "fmt.Println(b.Title)  fmt.Println(b.Pages)",
     "starter": "package main\n\nimport \"fmt\"\n\ntype Book struct {\n\tTitle string\n\tPages int\n}\n\nfunc main() {\n\tb := Book{Title: \"1984\", Pages: 328}\n\t// TODO: print b.Title on one line, then b.Pages on another\n}",
     "expectedOutput": ["1984", "328"],
@@ -38,7 +38,7 @@
   },
   {
     "title": "Update a field",
-    "instruction": "Fields work like variables. You can reassign them after creation.\\n`b.Pages = 350` updates the Pages field directly.\\nUpdate `member.Active` to `true` and `member.FineBalance` to 0.0, then print the whole struct.",
+    "instruction": "Fields work like variables. You can reassign them after creation.\n`b.Pages = 350` updates the Pages field directly.\nUpdate `member.Active` to `true` and `member.FineBalance` to 0.0, then print the whole struct.",
     "hint": "member.Active = true  member.FineBalance = 0.0  fmt.Println(member)",
     "starter": "package main\n\nimport \"fmt\"\n\ntype Member struct {\n\tName        string\n\tActive      bool\n\tFineBalance float64\n}\n\nfunc main() {\n\tmember := Member{Name: \"Alice\", Active: false, FineBalance: 3.50}\n\t// TODO: update Active to true and FineBalance to 0.0, then print member\n}",
     "expectedOutput": ["{Alice true 0}"],
@@ -51,14 +51,14 @@
   },
   {
     "title": "Zero values in structs",
-    "instruction": "When you declare a struct without setting all fields, Go fills the rest with zero values — empty string for strings, 0 for ints, false for bools.\\nRun this and see what an unfilled struct looks like.",
+    "instruction": "When you declare a struct without setting all fields, Go fills the rest with zero values — empty string for strings, 0 for ints, false for bools.\nRun this and see what an unfilled struct looks like.",
     "starter": "package main\n\nimport \"fmt\"\n\ntype Book struct {\n\tTitle   string\n\tPages   int\n\tInStock bool\n\tRating  float64\n}\n\nfunc main() {\n\tvar b Book\n\tfmt.Println(b.Title)\n\tfmt.Println(b.Pages)\n\tfmt.Println(b.InStock)\n\tfmt.Println(b.Rating)\n}",
     "expectedOutput": ["", "0", "false", "0"],
     "successMessage": "Empty string, zero int, false bool, zero float. Every field gets its type's zero value. Safe and predictable — Go never leaves memory uninitialised."
   },
   {
     "title": "Struct as function parameter and return value",
-    "instruction": "You can pass structs to functions and return them. When you pass a struct normally, Go makes a copy.\\nCall `printBook` with your favourite book. Then add a `newAuthor` function that takes a name and nationality and returns an `Author`, call it, and print the result.",
+    "instruction": "You can pass structs to functions and return them. When you pass a struct normally, Go makes a copy.\nCall `printBook` with your favourite book. Then add a `newAuthor` function that takes a name and nationality and returns an `Author`, call it, and print the result.",
     "hint": "printBook(Book{Title: \"Dune\", Pages: 688})  func newAuthor(name string, nationality string) Author { return Author{Name: name, Nationality: nationality} }",
     "starter": "package main\n\nimport \"fmt\"\n\ntype Book struct {\n\tTitle string\n\tPages int\n}\n\ntype Author struct {\n\tName        string\n\tNationality string\n}\n\nfunc printBook(b Book) {\n\tfmt.Printf(\"Title: %s, Pages: %d\\n\", b.Title, b.Pages)\n}\n\n// TODO: define newAuthor(name string, nationality string) Author\n\nfunc main() {\n\t// TODO: call printBook with your favourite book\n\ta := newAuthor(\"Ursula K. Le Guin\", \"American\")\n\tfmt.Println(a.Name, a.Nationality)\n}",
     "expectedOutput": [],
@@ -72,7 +72,7 @@
   },
   {
     "title": "Pointer to a struct (avoid copies)",
-    "instruction": "When you pass a struct normally, Go copies it. Use a pointer to pass the original.\\n`func addPages(b *Book) { b.Pages += 50 }` — the `*` means it receives the address, not a copy.\\nCreate a Book pointer, call `addPages`, and see that Pages actually changed.",
+    "instruction": "When you pass a struct normally, Go copies it. Use a pointer to pass the original.\n`func addPages(b *Book) { b.Pages += 50 }` — the `*` means it receives the address, not a copy.\nCreate a Book pointer, call `addPages`, and see that Pages actually changed.",
     "hint": "b := &Book{Title: \"Go in Action\", Pages: 300}  addPages(b)  fmt.Println(b.Pages)",
     "starter": "package main\n\nimport \"fmt\"\n\ntype Book struct {\n\tTitle string\n\tPages int\n}\n\nfunc addPages(b *Book) {\n\tb.Pages += 50\n}\n\nfunc main() {\n\t// TODO: create a Book pointer, call addPages, print the Pages\n}",
     "expectedOutput": ["350"],
@@ -86,7 +86,7 @@
   },
   {
     "title": "Nested structs",
-    "instruction": "A struct can contain another struct as a field. A `Book` has an `Author`.\\nRun this, then update `b.Author.Nationality` to \"British\" and print the full author.",
+    "instruction": "A struct can contain another struct as a field. A `Book` has an `Author`.\nRun this, then update `b.Author.Nationality` to \"British\" and print the full author.",
     "hint": "b.Author.Nationality = \"British\"  fmt.Println(b.Author)",
     "starter": "package main\n\nimport \"fmt\"\n\ntype Author struct {\n\tName        string\n\tNationality string\n}\n\ntype Book struct {\n\tTitle  string\n\tPages  int\n\tAuthor Author\n}\n\nfunc main() {\n\tb := Book{\n\t\tTitle: \"Harry Potter and the Philosopher's Stone\",\n\t\tPages: 309,\n\t\tAuthor: Author{\n\t\t\tName:        \"J.K. Rowling\",\n\t\t\tNationality: \"Unknown\",\n\t\t},\n\t}\n\tfmt.Println(b.Author.Nationality)\n\t// TODO: update b.Author.Nationality to \"British\" and print b.Author\n}",
     "expectedOutput": ["Unknown", "{J.K. Rowling British}"],
@@ -99,14 +99,14 @@
   },
   {
     "title": "Anonymous struct",
-    "instruction": "Sometimes you need a struct for one specific thing and don't need to reuse it. An anonymous struct has no type name — defined and used inline.\\n`book := struct { Title string; Pages int }{Title: \"Brave New World\", Pages: 311}`\\nRun this. Notice there is no `type Book struct` declaration anywhere.",
+    "instruction": "Sometimes you need a struct for one specific thing and don't need to reuse it. An anonymous struct has no type name — defined and used inline.\n`book := struct { Title string; Pages int }{Title: \"Brave New World\", Pages: 311}`\nRun this. Notice there is no `type Book struct` declaration anywhere.",
     "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tshelf := struct {\n\t\tSection string\n\t\tFloor   int\n\t}{Section: \"Fiction\", Floor: 2}\n\n\tfmt.Println(\"Section:\", shelf.Section)\n\tfmt.Println(\"Floor:\", shelf.Floor)\n}",
     "expectedOutput": ["Section: Fiction", "Floor: 2"],
     "successMessage": "No type declaration needed. Anonymous structs are great for one-off groupings — shelf labels, config values, small response shapes."
   },
   {
     "title": "Slice of structs",
-    "instruction": "In real programs you rarely have just one struct. You have a list of them — a slice of structs.\\n`books := []Book{{...}, {...}, {...}}`\\nLoop through the slice and print each book's title and page count.",
+    "instruction": "In real programs you rarely have just one struct. You have a list of them — a slice of structs.\n`books := []Book{{...}, {...}, {...}}`\nLoop through the slice and print each book's title and page count.",
     "hint": "for _, b := range books { fmt.Printf(\"%s has %d pages\\n\", b.Title, b.Pages) }",
     "starter": "package main\n\nimport \"fmt\"\n\ntype Book struct {\n\tTitle string\n\tPages int\n}\n\nfunc main() {\n\tbooks := []Book{\n\t\t{Title: \"Dune\", Pages: 688},\n\t\t{Title: \"Neuromancer\", Pages: 271},\n\t\t{Title: \"Snow Crash\", Pages: 440},\n\t}\n\t// TODO: loop through books and print each title and page count\n}",
     "expectedOutput": ["Dune has 688 pages", "Neuromancer has 271 pages", "Snow Crash has 440 pages"],
@@ -120,14 +120,14 @@
   },
   {
     "title": "Struct tags (JSON serialization)",
-    "instruction": "Struct tags are metadata attached to fields. They tell encoding libraries how to handle each field.\\n`type Book struct { Title string \\`json:\"title\"\\`; Pages int \\`json:\"pages\"\\` }`\\nThe tag tells Go's JSON encoder to use lowercase keys. Run this and see the JSON output.",
+    "instruction": "Struct tags are metadata attached to fields. They tell encoding libraries how to handle each field.\n`type Book struct { Title string \\`json:\"title\"\\`; Pages int \\`json:\"pages\"\\` }`\nThe tag tells Go's JSON encoder to use lowercase keys. Run this and see the JSON output.",
     "starter": "package main\n\nimport (\n\t\"encoding/json\"\n\t\"fmt\"\n)\n\ntype Book struct {\n\tTitle  string  `json:\"title\"`\n\tAuthor string  `json:\"author\"`\n\tPrice  float64 `json:\"price\"`\n}\n\nfunc main() {\n\tb := Book{Title: \"Clean Code\", Author: \"Robert C. Martin\", Price: 39.99}\n\tdata, _ := json.Marshal(b)\n\tfmt.Println(string(data))\n}",
     "expectedOutput": ["{\"title\":\"Clean Code\",\"author\":\"Robert C. Martin\",\"price\":39.99}"],
     "successMessage": "The Go struct with capital letters became lowercase JSON keys. Struct tags control serialization — JSON, XML, database column names, form parsing."
   },
   {
     "title": "Build a library catalog",
-    "instruction": "No starter code. Build a library catalog from scratch:\\n1. Define an `Author` struct with `Name` (string), `Nationality` (string)\\n2. Define a `Book` struct with `Title` (string), `Pages` (int), `Author` (Author)\\n3. Create a `[]Book` slice with at least 3 books\\n4. Loop through and print each book: `Title: Dune | Pages: 688 | Author: Frank Herbert (American)`",
+    "instruction": "No starter code. Build a library catalog from scratch:\n1. Define an `Author` struct with `Name` (string), `Nationality` (string)\n2. Define a `Book` struct with `Title` (string), `Pages` (int), `Author` (Author)\n3. Create a `[]Book` slice with at least 3 books\n4. Loop through and print each book: `Title: Dune | Pages: 688 | Author: Frank Herbert (American)`",
     "hint": "Use nested struct access: b.Author.Name, b.Author.Nationality inside a loop.",
     "starter": "package main\n\nimport \"fmt\"\n\n// Your library catalog goes here\n\nfunc main() {\n}",
     "expectedOutput": [],

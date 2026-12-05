@@ -66,7 +66,7 @@
   },
   {
     "title": "Escape sequences — special characters",
-    "instruction": "Some characters need special treatment inside strings:\n\n- `\\n` — start a new line\n- `\\t` — add a tab\n- `\\\\` — a literal backslash (important for Windows file paths!)\n- `\\\"` — a quote inside a double-quoted string\n\nRun the first three lines to see \\n and \\t in action. Then add a line that prints a Windows-style file path using `\\\\`.",
+    "instruction": "Some characters need special treatment inside strings:\n\n- `\\n` — start a new line\n- `\\t` — add a tab\n- `\\\\` — a literal backslash (important for Windows file paths!)\n- `\\\"` — a quote inside a double-quoted string\n\nRun the first three lines to see \n and \\t in action. Then add a line that prints a Windows-style file path using `\\\\`.",
     "hint": "print(\"C:\\\\Users\\\\Alex\\\\Documents\")",
     "starter": "print(\"Line 1\\nLine 2\\nLine 3\")\nprint(\"Name:\\tAlex\")\nprint(\"She said \\\"hello\\\"\")\n# TODO: print a Windows file path like C:\\Users\\Alex",
     "expectedOutput": [],
