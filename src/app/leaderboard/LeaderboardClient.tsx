@@ -34,14 +34,17 @@ function Medal({ rank }: { rank: number }) {
 
 export default function LeaderboardClient({
   initialUsers,
+  initialError,
 }: {
   initialUsers: LeaderboardEntry[];
+  /** Set when the server couldn't load the board (e.g. DB unavailable); shows the retry UI. */
+  initialError?: string;
 }) {
   const { user } = useAuth();
   const [users, setUsers] = useState<LeaderboardEntry[]>(initialUsers);
   const [loading, setLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(initialError ?? "");
   const [period, setPeriod] = useState<Period>("all");
 
   const fetchLeaderboard = useCallback((p: Period) => {

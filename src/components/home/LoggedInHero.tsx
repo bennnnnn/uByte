@@ -11,8 +11,13 @@ export interface LoggedInHeroProps {
   xp: number;
   streak: number;
   totalStepsCompleted: number;
-  plan: string;
 }
+
+const ARROW = (
+  <svg className="h-4 w-4 transition-transform group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+    <path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+  </svg>
+);
 
 export default function LoggedInHero({
   name,
@@ -21,7 +26,6 @@ export default function LoggedInHero({
   xp,
   streak,
   totalStepsCompleted,
-  plan,
 }: LoggedInHeroProps) {
   const firstName = name.split(" ")[0];
   const greeting = getTimeGreeting();
@@ -31,131 +35,150 @@ export default function LoggedInHero({
   const langName = LANGUAGES[continueLang]?.name ?? continueLang;
 
   return (
-    <section className="border-b border-zinc-100 bg-white dark:border-zinc-800 dark:bg-zinc-950" aria-labelledby="logged-in-hero-heading">
+    <section
+      className="relative isolate overflow-hidden border-b border-zinc-100 bg-gradient-to-b from-indigo-50/60 via-white to-white"
+      aria-labelledby="logged-in-hero-heading"
+    >
+      <div aria-hidden className="bg-grid-fade-light pointer-events-none absolute inset-0 -z-10" />
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
-        <div className="mb-8 flex items-start justify-between gap-4">
-          <div>
-            <p className="text-sm font-semibold text-indigo-600 dark:text-indigo-400">
-              {greeting}, {firstName} 👋
-            </p>
-            <h1 id="logged-in-hero-heading" className="mt-1 text-2xl font-black tracking-tight text-zinc-900 sm:text-3xl dark:text-zinc-100">
-              {leftOff ? "Pick up where you left off" : "Ready to level up today?"}
-            </h1>
-          </div>
+        <div className="mb-8">
+          <p className="text-sm font-semibold text-indigo-600">
+            {greeting}, {firstName} 👋
+          </p>
+          <h1
+            id="logged-in-hero-heading"
+            className="mt-1 text-3xl font-black tracking-tight text-zinc-900 sm:text-4xl"
+          >
+            {leftOff ? "Pick up where you left off" : "Ready to level up today?"}
+          </h1>
         </div>
 
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+          {/* ── Continue card ─────────────────────────────────────────── */}
           <div className="lg:col-span-2">
-            {leftOff ? (
-              <div className="group relative overflow-hidden rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-white p-6 shadow-sm transition-shadow hover:shadow-md dark:border-indigo-900/50 dark:from-indigo-950/30 dark:to-zinc-950">
-                <div className="mb-1 flex items-center gap-2">
-                  <span className="text-2xl">{langIcon}</span>
-                  <span className="text-xs font-bold uppercase tracking-widest text-indigo-500 dark:text-indigo-400">
-                    {langName} tutorial
-                  </span>
-                </div>
-                <p className="mt-1 line-clamp-2 text-base font-semibold text-zinc-800 dark:text-zinc-200">
-                  {leftOff.label}
-                </p>
-                <Link
-                  href={leftOff.href}
-                  className="mt-4 inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-6 py-2.5 text-sm font-bold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-indigo-500 hover:shadow-md"
-                >
-                  Continue →
-                </Link>
-                <div className="pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full bg-indigo-200/40 blur-2xl dark:bg-indigo-700/20" />
+            <div className="relative isolate overflow-hidden rounded-3xl bg-zinc-950 p-7 text-white shadow-2xl shadow-indigo-500/20 sm:p-8">
+              <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+                <div
+                  className="absolute -right-20 -top-24 h-80 w-80 animate-aurora rounded-full"
+                  style={{ background: "radial-gradient(circle, rgba(139,92,246,0.55), transparent 65%)" }}
+                />
+                <div
+                  className="absolute -bottom-32 -left-16 h-80 w-80 animate-aurora-slow rounded-full"
+                  style={{ background: "radial-gradient(circle, rgba(34,211,238,0.35), transparent 65%)" }}
+                />
+                <div className="bg-grid-fade absolute inset-0" />
               </div>
-            ) : (
-              <div className="rounded-2xl border border-zinc-100 bg-zinc-50 p-6 dark:border-zinc-800 dark:bg-zinc-900">
-                <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400">
-                  You haven&apos;t started a tutorial yet.
-                </p>
-                <p className="mt-1 text-base font-semibold text-zinc-800 dark:text-zinc-200">
-                  Pick a language and start your first lesson — it only takes a few minutes.
-                </p>
-                <Link
-                  href="/tutorial"
-                  className="mt-4 inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-6 py-2.5 text-sm font-bold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-indigo-500 hover:shadow-md"
-                >
-                  Browse tutorials →
-                </Link>
-              </div>
-            )}
+
+              {leftOff ? (
+                <>
+                  <div className="flex items-center gap-2">
+                    <span className="text-3xl">{langIcon}</span>
+                    <span className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-bold uppercase tracking-widest text-white/80">
+                      {langName} track
+                    </span>
+                  </div>
+                  <p className="mt-4 line-clamp-2 text-xl font-bold sm:text-2xl">{leftOff.label}</p>
+                  <Link
+                    href={leftOff.href}
+                    className="group mt-6 inline-flex items-center gap-2 rounded-2xl bg-white px-6 py-3 text-sm font-bold text-zinc-900 shadow-[0_0_40px_-10px_rgba(255,255,255,0.7)] transition-all hover:-translate-y-0.5"
+                  >
+                    Continue lesson {ARROW}
+                  </Link>
+                </>
+              ) : (
+                <>
+                  <p className="text-sm font-medium text-white/70">You haven&apos;t started a tutorial yet.</p>
+                  <p className="mt-2 text-xl font-bold sm:text-2xl">
+                    Pick a language and write your first line of code — it takes under a minute.
+                  </p>
+                  <Link
+                    href="/tutorial"
+                    className="group mt-6 inline-flex items-center gap-2 rounded-2xl bg-white px-6 py-3 text-sm font-bold text-zinc-900 transition-all hover:-translate-y-0.5"
+                  >
+                    Browse tutorials {ARROW}
+                  </Link>
+                </>
+              )}
+            </div>
 
             <div className="mt-4 flex flex-wrap gap-3">
-              <Link
-                href="/tutorial"
-                className="flex items-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-sm font-semibold text-zinc-700 shadow-sm transition-all hover:border-indigo-200 hover:text-indigo-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:border-indigo-700 dark:hover:text-indigo-400"
-              >
-                📚 Browse tutorials
-              </Link>
-              <Link
-                href="/dashboard"
-                className="flex items-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-sm font-semibold text-zinc-700 shadow-sm transition-all hover:border-indigo-200 hover:text-indigo-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:border-indigo-700 dark:hover:text-indigo-400"
-              >
-                📈 View dashboard
-              </Link>
+              {[
+                { href: "/tutorial", label: "📚 All tutorials" },
+                { href: "/dashboard", label: "📈 Dashboard" },
+                { href: "/leaderboard", label: "🏆 Leaderboard" },
+              ].map((l) => (
+                <Link
+                  key={l.href}
+                  href={l.href}
+                  className="rounded-2xl border border-zinc-200 bg-white px-4 py-2.5 text-sm font-semibold text-zinc-700 shadow-sm transition-all hover:-translate-y-0.5 hover:border-indigo-200 hover:text-indigo-600 hover:shadow-md"
+                >
+                  {l.label}
+                </Link>
+              ))}
             </div>
           </div>
 
-          <div className="flex flex-col gap-4">
-            <div className="rounded-2xl border border-zinc-100 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+          {/* ── Stats ─────────────────────────────────────────────────── */}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 lg:grid-cols-1">
+            <div className="rounded-3xl border border-zinc-200/80 bg-white p-5 shadow-sm">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-widest text-zinc-400">Your level</p>
-                  <p className="mt-0.5 text-lg font-black text-zinc-900 dark:text-zinc-100">
+                  <p className="text-xs font-bold uppercase tracking-widest text-zinc-500">Your level</p>
+                  <p className="mt-0.5 text-lg font-black text-zinc-900">
                     Lv {level} — {label}
                   </p>
                 </div>
-                <span className="text-2xl">⚡</span>
+                <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-500 text-lg shadow-lg shadow-indigo-500/30">
+                  ⚡
+                </span>
               </div>
               <div className="mt-3">
-                <div className="mb-1 flex items-center justify-between text-xs text-zinc-400">
+                <div className="mb-1 flex items-center justify-between text-xs text-zinc-500">
                   <span>{xp.toLocaleString()} XP</span>
                   <span>{nextXp.toLocaleString()} XP</span>
                 </div>
-                <div className="h-2 w-full overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
+                <div className="h-2.5 w-full overflow-hidden rounded-full bg-zinc-100">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-violet-500 transition-all"
+                    className="h-full rounded-full bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500 transition-all"
                     style={{ width: `${xpPct}%` }}
                   />
                 </div>
               </div>
             </div>
 
-            <div className="rounded-2xl border border-zinc-100 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+            <div className="rounded-3xl border border-zinc-200/80 bg-white p-5 shadow-sm">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-widest text-zinc-400">Streak</p>
-                  <p className="mt-0.5 text-3xl font-black text-zinc-900 dark:text-zinc-100">
+                  <p className="text-xs font-bold uppercase tracking-widest text-zinc-500">Streak</p>
+                  <p className="mt-0.5 text-3xl font-black text-zinc-900">
                     {streak}
-                    <span className="ml-1 text-base font-semibold text-zinc-500 dark:text-zinc-400">days</span>
+                    <span className="ml-1 text-base font-semibold text-zinc-500">days</span>
                   </p>
                 </div>
-                <span className="text-3xl">{streak >= 7 ? "🔥" : streak > 0 ? "✨" : "💤"}</span>
+                <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-lg shadow-lg shadow-orange-500/30">
+                  {streak >= 7 ? "🔥" : streak > 0 ? "✨" : "💤"}
+                </span>
               </div>
-              {streak === 0 && (
-                <p className="mt-2 text-xs text-zinc-400">Complete a lesson today to start your streak.</p>
-              )}
-              {streak > 0 && streak < 7 && (
-                <p className="mt-2 text-xs text-zinc-400">Keep going — {7 - streak} days to a week streak!</p>
-              )}
-              {streak >= 7 && (
-                <p className="mt-2 text-xs font-semibold text-amber-500">You&apos;re on fire! 🔥 Keep it going.</p>
-              )}
+              <p className="mt-2 text-xs text-zinc-500">
+                {streak === 0
+                  ? "Complete a lesson today to start your streak."
+                  : streak < 7
+                    ? `Keep going — ${7 - streak} days to a week streak!`
+                    : "You're on fire! Keep it going."}
+              </p>
             </div>
 
-            <div className="rounded-2xl border border-zinc-100 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+            <div className="rounded-3xl border border-zinc-200/80 bg-white p-5 shadow-sm">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-widest text-zinc-400">Lessons done</p>
-                  <p className="mt-0.5 text-3xl font-black text-zinc-900 dark:text-zinc-100">
-                    {totalStepsCompleted}
-                  </p>
+                  <p className="text-xs font-bold uppercase tracking-widest text-zinc-500">Steps done</p>
+                  <p className="mt-0.5 text-3xl font-black text-zinc-900">{totalStepsCompleted}</p>
                 </div>
-                <span className="text-2xl">📚</span>
+                <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-500 text-lg shadow-lg shadow-emerald-500/30">
+                  📚
+                </span>
               </div>
-              <p className="mt-1 text-xs text-zinc-400">steps completed across all languages</p>
+              <p className="mt-1 text-xs text-zinc-500">across all languages</p>
             </div>
           </div>
         </div>

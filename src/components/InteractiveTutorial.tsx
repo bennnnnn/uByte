@@ -1,10 +1,9 @@
 "use client";
 
-import { useState, useEffect, useRef, Suspense, startTransition } from "react";
+import { useState, useEffect, Suspense, startTransition } from "react";
 import Link from "next/link";
 import type { TutorialStep } from "@/lib/tutorial-steps";
 import { useAuth } from "@/components/AuthProvider";
-import { hasPaidAccess } from "@/lib/plans";
 import AuthButtons from "@/components/AuthButtons";
 import { useCodeEditor } from "@/hooks/useCodeEditor";
 import { useStepProgress } from "@/hooks/useStepProgress";
@@ -24,7 +23,6 @@ import { EditorToolbar } from "@/components/editor/EditorToolbar";
 import { useEditorKeyDown } from "@/hooks/useEditorKeyDown";
 import { useTutorialDrafts } from "@/hooks/tutorial/useTutorialDrafts";
 import DiscussionThread from "@/components/discussion/DiscussionThread";
-import { apiFetch } from "@/lib/api-client";
 import CongratsModal from "@/components/tutorial/CongratsModal";
 import MobileTabBar from "@/components/tutorial/MobileTabBar";
 import CourseOutlinePanel from "@/components/tutorial/CourseOutlinePanel";
@@ -49,7 +47,6 @@ export default function InteractiveTutorial({
   next,
 }: Props) {
   const { user, profile, loading, progressByLang } = useAuth();
-  const isPro = hasPaidAccess(profile?.plan);
 
   const [ideLang, setIdeLang] = useState<SupportedLanguage>(lang as SupportedLanguage);
   const [stepsForLang, setStepsForLang] = useState<TutorialStep[] | null>(null);
@@ -74,7 +71,7 @@ export default function InteractiveTutorial({
   function saveNotesNow() {
     try { localStorage.setItem(notesKey, notes); } catch { /* ignore */ }
   }
-  const [fontSize, setFontSize] = useState<14 | 16 | 18>(() => {
+  const [fontSize] = useState<14 | 16 | 18>(() => {
     try {
       const s = localStorage.getItem("ide-font-size");
       if (s === "16") return 16;
@@ -289,7 +286,6 @@ export default function InteractiveTutorial({
               allTutorials={allTutorials}
               nextTutorial={next ? { slug: next.slug, title: next.title, steps: allTutorialSteps[next.slug] ?? [] } : null}
               onContinueAfterPass={continueAfterPass}
-              onRequestHint={() => stepProgress.requestHint(editor.code)}
             />
           )}
 
@@ -539,9 +535,7 @@ export default function InteractiveTutorial({
           tutorialSlug={tutorialSlug}
           next={next}
           onDismiss={() => stepProgress.setTutorialDone(false)}
-          isPro={isPro}
           stepsDone={stepProgress.completedSteps.size}
-          totalSteps={stepProgress.completedSteps.size + stepProgress.skippedSteps.size}
           streakDays={profile?.streak_days ?? 0}
           totalXp={profile?.xp ?? 0}
           allTutorials={allTutorials}

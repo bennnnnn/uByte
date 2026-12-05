@@ -20,8 +20,6 @@ interface Settings {
   registration_open: string;
   maintenance_mode: string;
   ai_enabled: string;
-  referral_enabled: string;
-  pro_features_enabled: string;
 }
 
 const DEFAULTS: Settings = {
@@ -29,8 +27,6 @@ const DEFAULTS: Settings = {
   registration_open: "1",
   maintenance_mode: "0",
   ai_enabled: "1",
-  referral_enabled: "1",
-  pro_features_enabled: "1",
 };
 
 function pickSettings(input: Record<string, unknown>): Settings {
@@ -39,8 +35,6 @@ function pickSettings(input: Record<string, unknown>): Settings {
     registration_open: String(input.registration_open ?? DEFAULTS.registration_open),
     maintenance_mode: String(input.maintenance_mode ?? DEFAULTS.maintenance_mode),
     ai_enabled: String(input.ai_enabled ?? DEFAULTS.ai_enabled),
-    referral_enabled: String(input.referral_enabled ?? DEFAULTS.referral_enabled),
-    pro_features_enabled: String(input.pro_features_enabled ?? DEFAULTS.pro_features_enabled),
   };
 }
 
@@ -312,29 +306,16 @@ export default function SiteSettingsTab() {
       <Section
         title="Features"
         description="Toggle individual product features on or off site-wide."
-        onSave={() => saveSection("features", ["ai_enabled", "referral_enabled", "pro_features_enabled"])}
+        onSave={() => saveSection("features", ["ai_enabled"])}
         saving={savingSection === "features"}
         saved={savedSection === "features"}
         disabled={readOnly}
       >
         <SettingRow
           label="AI features"
-          hint="Master switch for AI-powered lesson help such as detailed hints and extra in-context guidance."
+          hint="Master switch for AI features such as the in-lesson Ask tab (AI tutor)."
         >
           <Toggle id="ai_enabled" checked={bool("ai_enabled")} onChange={(v) => setBool("ai_enabled", v)} disabled={readOnly} />
-        </SettingRow>
-        <SettingRow
-          label="Referral program"
-          hint="Users can share invite links to earn 30 free Pro days per successful referral."
-        >
-          <Toggle id="referral_enabled" checked={bool("referral_enabled")} onChange={(v) => setBool("referral_enabled", v)} disabled={readOnly} />
-        </SettingRow>
-        <SettingRow
-          label="Pro features"
-          hint="When off, all Pro-gated features become accessible to everyone (free access override). Useful during testing."
-          danger={!bool("pro_features_enabled")}
-        >
-          <Toggle id="pro_features_enabled" checked={bool("pro_features_enabled")} onChange={(v) => setBool("pro_features_enabled", v)} disabled={readOnly} />
         </SettingRow>
       </Section>
 
@@ -348,8 +329,8 @@ export default function SiteSettingsTab() {
         disabled={readOnly}
       >
         <SettingRow
-          label="Max AI calls per day (Pro users)"
-          hint="How many AI hint/help requests a Pro user can make per calendar day."
+          label="Max AI calls per day (per user)"
+          hint="How many AI tutor messages each user can send per calendar day."
         >
           <NumericInput
             id="max_ai_calls_per_day"

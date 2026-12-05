@@ -14,6 +14,8 @@ export const metadata: Metadata = {
     "Interactive coding tutorials for Go, Python, TypeScript, JavaScript, Java, Rust, C++, C# and SQL. Step-by-step lessons with real code running in your browser. No installs needed.",
   alternates: { canonical: absoluteUrl("/tutorial") },
   openGraph: {
+    siteName: APP_NAME,
+    locale: "en_US",
     type: "website",
     url: absoluteUrl("/tutorial"),
     title: "Interactive Coding Tutorials",
@@ -60,7 +62,7 @@ export default function TutorialsPage() {
     "@type": "CollectionPage",
     name: `${APP_NAME} Coding Tutorials`,
     description:
-      "Interactive coding tutorials across 9 languages with live code, saved progress, and optional paid hints.",
+      "Interactive coding tutorials across 9 languages with live code, instant feedback, and saved progress.",
     url: absoluteUrl("/tutorial"),
     isPartOf: { "@type": "WebSite", name: APP_NAME, url: BASE_URL },
     about: buildOrganizationJsonLd(),

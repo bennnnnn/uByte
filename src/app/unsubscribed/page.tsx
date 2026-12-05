@@ -17,7 +17,7 @@ export default function UnsubscribedPage() {
         </h1>
         <p className="mb-6 text-zinc-600 dark:text-zinc-400">
           You&apos;ve been removed from uByte marketing and progress emails. You&apos;ll
-          still receive essential emails like password resets and security notices.
+          still receive essential emails like account and security notices.
         </p>
         <p className="mb-8 text-sm text-zinc-500 dark:text-zinc-500">
           Changed your mind? You can re-enable emails from your{" "}

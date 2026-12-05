@@ -103,29 +103,28 @@ export function useTutorialProgressSync(opts: {
     return () => controller.abort();
   }, [opts.userId, opts.tutorialSlug, opts.lang, opts.steps.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Mark the tutorial done once every step is complete. Destructured so the
+  // effect depends on the individual values rather than the whole opts object.
+  const {
+    completedSteps,
+    steps,
+    tutorialSlug,
+    lang,
+    markedRef,
+    setTutorialDone,
+    toggleProgress,
+    refreshProfile,
+  } = opts;
   useEffect(() => {
-    if (
-      opts.completedSteps.size === opts.steps.length &&
-      opts.steps.length > 0 &&
-      !opts.markedRef.current
-    ) {
-      opts.markedRef.current = true;
-      opts.setTutorialDone(true);
-      opts.toggleProgress(opts.tutorialSlug, opts.lang).then(() => {
-        void opts.refreshProfile();
+    if (completedSteps.size === steps.length && steps.length > 0 && !markedRef.current) {
+      markedRef.current = true;
+      setTutorialDone(true);
+      toggleProgress(tutorialSlug, lang).then(() => {
+        void refreshProfile();
       });
-      trackConversion("completed_tutorial", { lang: opts.lang, slug: opts.tutorialSlug });
+      trackConversion("completed_tutorial", { lang, slug: tutorialSlug });
     }
-  }, [
-    opts.completedSteps,
-    opts.steps.length,
-    opts.tutorialSlug,
-    opts.toggleProgress,
-    opts.lang,
-    opts.refreshProfile,
-    opts.markedRef,
-    opts.setTutorialDone,
-  ]);
+  }, [completedSteps, steps.length, tutorialSlug, toggleProgress, lang, refreshProfile, markedRef, setTutorialDone]);
 
   return { urlHasStepRef };
 }

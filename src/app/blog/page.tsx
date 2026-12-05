@@ -19,6 +19,8 @@ export const metadata: Metadata = {
   ],
   alternates: { canonical: absoluteUrl("/blog") },
   openGraph: {
+    siteName: APP_NAME,
+    locale: "en_US",
     type: "website",
     title: "uByte Blog — Programming Tutorials & Guides",
     description:
@@ -73,7 +75,7 @@ export default async function BlogPage() {
 
   return (
     <div className="min-h-full overflow-y-auto">
-      <script async type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([jsonLd, breadcrumbJsonLd]) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([jsonLd, breadcrumbJsonLd]) }} />
       <div className="mx-auto max-w-4xl px-6 py-14">
 
         <section className="mb-12">

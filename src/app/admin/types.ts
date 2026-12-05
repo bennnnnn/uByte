@@ -1,5 +1,3 @@
-import type { AdminRevenueStats } from "@/lib/db";
-
 export interface AdminUser {
   id: number;
   name: string;
@@ -14,7 +12,6 @@ export interface AdminUser {
   banned: boolean;
   completed_count: number;
   bookmark_count: number;
-  plan: string;
   email_verified: number;
   admin_slug: string | null;
 }
@@ -49,19 +46,7 @@ export interface StepStat {
   fail_count: number;
 }
 
-export interface SubscriptionEventRow {
-  id: number;
-  user_id: number | null;
-  user_name: string | null;
-  user_email: string | null;
-  plan: string;
-  amount_cents: number;
-  event_type: string;
-  created_at: string;
-}
-
 export type Tab = "users" | "analytics" | "growth" | "audit" | "banner" | "blog" | "messages" | "reports" | "admins" | "site-settings";
-export type RevenuePeriod = "7days" | "month" | "year";
 
 export const TAB_LABELS: Record<Tab, string> = {
   users:           "Users",
@@ -80,5 +65,3 @@ export const TAB_LABELS: Record<Tab, string> = {
 export const LIMITED_ADMIN_TABS: Tab[] = [
   "analytics", "banner", "blog", "messages", "reports",
 ];
-
-export type { AdminRevenueStats };

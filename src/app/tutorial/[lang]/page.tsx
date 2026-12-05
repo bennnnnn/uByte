@@ -6,7 +6,7 @@ import { getLanguageConfig, isSupportedLanguage, getAllLanguageSlugs } from "@/l
 import { getSteps, getTotalLessonCount } from "@/lib/tutorial-steps";
 import { APP_NAME } from "@/lib/constants";
 import { tutorialUrl, tutorialLangUrl } from "@/lib/urls";
-import { absoluteUrl, buildBreadcrumbJsonLd } from "@/lib/seo";
+import { absoluteUrl, buildBreadcrumbJsonLd, buildCourseJsonLd } from "@/lib/seo";
 import TutorialGrid from "@/components/TutorialGrid";
 import TutorialLangHero from "@/components/tutorial/TutorialLangHero";
 import type { SupportedLanguage } from "@/lib/languages/types";
@@ -181,18 +181,15 @@ export default async function TutorialLangLandingPage({
     ratingsBySlug = await getTutorialRatingsByLang(lang);
   } catch { /* non-critical — show cards without ratings */ }
 
-  const canonical = absoluteUrl(tutorialLangUrl(lang));
   const courseJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Course",
-    name: `${config.name} Programming Course`,
-    description: config.seo.defaultDescription,
-    provider: {
-      "@type": "Organization",
-      name: APP_NAME,
-      url: absoluteUrl("/"),
-    },
-    url: canonical,
+    ...buildCourseJsonLd({
+      name: `${config.name} Programming Course`,
+      description: config.seo.defaultDescription,
+      url: tutorialLangUrl(lang),
+      totalMinutes,
+    }),
+    educationalLevel: trackMeta.bestFor.toLowerCase().includes("beginner") ? "Beginner" : "Beginner to Intermediate",
+    teaches: trackMeta.outcomes,
   };
   const breadcrumbJsonLd = buildBreadcrumbJsonLd([
     { name: "Home", path: "/" },
@@ -214,7 +211,7 @@ export default async function TutorialLangLandingPage({
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-14">
-      <script async
+      <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify([courseJsonLd, breadcrumbJsonLd, listJsonLd]),

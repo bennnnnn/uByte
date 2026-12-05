@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getChatMessages, saveChatMessage, getChatParticipants, createNotification, getUserById } from "@/lib/db";
+import { getChatMessages, saveChatMessage, getChatParticipants, createNotification } from "@/lib/db";
 import { withErrorHandling, requireAuth } from "@/lib/api-utils";
 import { verifyCsrf } from "@/lib/csrf";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { canMakeAiCall, incrementTodayAiUsage, isInCooldown, setLastAiCallAt } from "@/lib/db/ai-usage";
-import { hasPaidAccess } from "@/lib/plans";
+import { isFeatureEnabled } from "@/lib/db/site-settings";
 import { getSteps } from "@/lib/tutorial-steps";
 import { getTutorialBySlug } from "@/lib/tutorials";
 import { callGateway, CHAT_MODEL } from "@/lib/ai/gateway-client";
@@ -48,10 +48,9 @@ export const POST = withErrorHandling("POST /api/chat", async (req: NextRequest)
   const { user, response } = await requireAuth();
   if (!user) return response;
 
-  // Pro-gate: community chat AI replies are a Pro feature
-  const profile = await getUserById(user.userId);
-  if (!hasPaidAccess(profile?.plan)) {
-    return NextResponse.json({ error: "Pro required", code: "upgrade_required" }, { status: 403 });
+  // Every chat message gets an AI reply, so honour the admin AI master switch.
+  if (!await isFeatureEnabled("ai_enabled")) {
+    return NextResponse.json({ error: "AI features are currently unavailable" }, { status: 503 });
   }
 
   const ip = getClientIp(req.headers);

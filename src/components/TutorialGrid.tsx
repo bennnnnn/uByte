@@ -102,7 +102,6 @@ export default function TutorialGrid({
         <div className="grid gap-4 sm:grid-cols-2">
           {filtered.map((tutorial, i) => {
             const isCompleted = progress.includes(tutorial.slug);
-            const originalIndex = tutorials.indexOf(tutorial);
             return (
               <Link
                 key={tutorial.slug}

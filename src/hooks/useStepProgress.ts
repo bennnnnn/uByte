@@ -2,13 +2,10 @@
 
 import { useState, useEffect, useRef } from "react";
 import type { TutorialStep } from "@/lib/tutorial-steps";
-import type { AiFeedbackSchema } from "@/lib/ai/feedback-client";
 import type { FailureKind } from "@/lib/step-validation";
 import { useAuth } from "@/components/AuthProvider";
-import { hasPaidAccess } from "@/lib/plans";
 import { apiFetch } from "@/lib/api-client";
 import { useToast } from "@/components/Toast";
-import { useTutorialAiHints } from "@/hooks/tutorial/useTutorialAiHints";
 import { useTutorialStepCheck } from "@/hooks/tutorial/useTutorialStepCheck";
 import { useTutorialProgressSync } from "@/hooks/tutorial/useTutorialProgressSync";
 
@@ -23,15 +20,9 @@ export interface StepProgressState {
   output: string | null;
   outputIsError: boolean;
   failureKind: FailureKind;
-  aiFeedback: AiFeedbackSchema | null;
-  setAiFeedback: (v: AiFeedbackSchema | null) => void;
-  aiFeedbackLoading: boolean;
-  aiFeedbackUpgrade: boolean;
-  aiFeedbackLoginRequired: boolean;
   failCount: number;
   showInlineChat: boolean;
   setShowInlineChat: (v: boolean) => void;
-  requestHint: (code: string) => void;
   tutorialDone: boolean;
   setTutorialDone: (v: boolean) => void;
   showHint: boolean;
@@ -51,8 +42,7 @@ export function useStepProgress(
   userId?: number
 ): StepProgressState {
   void next;
-  const { toggleProgress, incrementStepCount, profile, refreshProfile } = useAuth();
-  const isPro = hasPaidAccess(profile?.plan);
+  const { toggleProgress, incrementStepCount, refreshProfile } = useAuth();
   const { toast } = useToast();
 
   const [stepIndex, setStepIndex] = useState(0);
@@ -67,29 +57,6 @@ export function useStepProgress(
   const [tutorialDone, setTutorialDone] = useState(false);
   const [showHint, setShowHint] = useState(false);
   const markedRef = useRef(false);
-
-  const {
-    aiFeedback,
-    setAiFeedback,
-    aiFeedbackLoading,
-    aiFeedbackUpgrade,
-    aiFeedbackLoginRequired,
-    hintInflightRef,
-    pendingAutoHintRef,
-    fetchAiFeedback,
-    requestHint,
-    clearHints,
-  } = useTutorialAiHints({
-    userId,
-    isPro,
-    tutorialSlug,
-    lang,
-    stepIndex,
-    status,
-    output,
-    outputIsError,
-    failureKind,
-  });
 
   useTutorialProgressSync({
     steps,
@@ -109,21 +76,6 @@ export function useStepProgress(
   });
 
   useEffect(() => {
-    if (failCount >= 2 && !hintInflightRef.current && pendingAutoHintRef.current) {
-      const pending = pendingAutoHintRef.current;
-      pendingAutoHintRef.current = null;
-      fetchAiFeedback(
-        pending.code,
-        pending.output,
-        pending.isError,
-        pending.stepIndex,
-        pending.failureKind,
-      );
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [failCount]);
-
-  useEffect(() => {
     if (!tutorialDone) return;
     import("canvas-confetti").then((mod) => mod.default({ particleCount: 120, spread: 80, origin: { y: 0.6 } }));
   }, [tutorialDone]);
@@ -136,12 +88,10 @@ export function useStepProgress(
     toast,
     onPassed: () => {
       setFailCount(0);
-      clearHints();
       setCompletedSteps((prev) => new Set([...prev, stepIndex]));
       if (userId != null) incrementStepCount(lang);
     },
-    onFail: ({ code, output: out, isError, failureKind: kind }) => {
-      pendingAutoHintRef.current = { code, output: out, isError, stepIndex, failureKind: kind };
+    onFail: () => {
       setFailCount((n) => n + 1);
     },
   });
@@ -152,7 +102,6 @@ export function useStepProgress(
     setStatus("passed");
     setFailureKind(null);
     setFailCount(0);
-    clearHints();
     if (userId != null) {
       apiFetch("/api/progress/steps", {
         method: "POST",
@@ -173,7 +122,6 @@ export function useStepProgress(
     setFailureKind(null);
     setShowHint(false);
     setFailCount(0);
-    clearHints();
     setShowInlineChat(false);
   }
 
@@ -198,7 +146,6 @@ export function useStepProgress(
     setStatus("idle");
     setFailureKind(null);
     setErrorLines(new Set());
-    clearHints();
   }
 
   return {
@@ -209,15 +156,9 @@ export function useStepProgress(
     output,
     outputIsError,
     failureKind,
-    aiFeedback,
-    setAiFeedback,
-    aiFeedbackLoading,
-    aiFeedbackUpgrade,
-    aiFeedbackLoginRequired,
     failCount,
     showInlineChat,
     setShowInlineChat,
-    requestHint,
     tutorialDone,
     setTutorialDone,
     showHint,

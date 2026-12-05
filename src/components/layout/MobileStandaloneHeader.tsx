@@ -8,7 +8,7 @@ import { LANGUAGES, getAllLanguageSlugs } from "@/lib/languages/registry";
 import { useAuth } from "@/components/AuthProvider";
 
 
-const STANDALONE_PREFIXES = ["/", "/tutorial", "/search", "/privacy", "/terms", "/leaderboard", "/profile", "/dashboard", "/notifications", "/settings", "/reset-password", "/verify-email", "/admin", "/u", "/help", "/blog"];
+const STANDALONE_PREFIXES = ["/", "/tutorial", "/search", "/privacy", "/terms", "/leaderboard", "/profile", "/dashboard", "/notifications", "/settings", "/admin", "/u", "/help", "/blog"];
 
 function isStandalonePath(pathname: string): boolean {
   if (pathname === "/") return true;
@@ -116,7 +116,7 @@ export default function MobileStandaloneHeader() {
     <div className="sticky top-0 z-30 shrink-0 md:hidden">
       <div className="flex items-center justify-between border-b border-zinc-100 bg-white/90 px-4 py-3 shadow-sm backdrop-blur-md dark:border-zinc-800 dark:bg-zinc-950/90">
         <Link href="/" aria-label="uByte — home" className="flex items-center gap-2.5 text-zinc-900 dark:text-white">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-600 text-sm font-bold text-white">U</span>
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 via-violet-500 to-fuchsia-500 text-sm font-black text-white shadow-md shadow-violet-500/30">U</span>
           <span className="text-lg font-bold">uByte</span>
         </Link>
         <div className="flex items-center gap-1">

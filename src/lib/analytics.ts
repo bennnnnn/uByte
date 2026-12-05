@@ -8,9 +8,8 @@
  *   NEXT_PUBLIC_POSTHOG_KEY   — project API key from posthog.com
  *   NEXT_PUBLIC_POSTHOG_HOST  — optional, defaults to https://us.i.posthog.com
  *
- * Keep events minimal — only the core conversion funnel:
- *   signup, login, viewed_pricing, clicked_upgrade, checkout_completed,
- *   started_tutorial, completed_tutorial
+ * Keep events minimal — only the core learning funnel:
+ *   signup, login, started_tutorial, completed_tutorial
  */
 
 import type { PostHog } from "posthog-js";
@@ -19,9 +18,6 @@ import type { PostHog } from "posthog-js";
 type PostHogLoaded = any;
 
 export type ConversionEvent =
-  | "viewed_pricing"
-  | "clicked_upgrade"
-  | "checkout_completed"
   | "started_tutorial"
   | "completed_tutorial"
   | "signup"

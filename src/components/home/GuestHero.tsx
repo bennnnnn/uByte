@@ -1,113 +1,126 @@
 import Link from "next/link";
 import HeroIDEDeferred from "./HeroIDEDeferred";
 import MobileCodePreview from "./MobileCodePreview";
+import RotatingWord from "./RotatingWord";
+
+const ROTATING_LANGS = ["Python", "JavaScript", "Go", "TypeScript", "SQL", "Rust", "Java", "C++", "C#"];
 
 export default function GuestHero({ totalLessons }: { totalLessons: number }) {
-  return (
-    <section className="relative overflow-hidden border-b border-zinc-100 dark:border-zinc-800">
-      <div
-        className="absolute inset-0 bg-white dark:bg-zinc-950"
-        style={{
-          backgroundImage:
-            "radial-gradient(circle at 60% 0%, rgba(99,102,241,0.06) 0%, transparent 60%), " +
-            "radial-gradient(circle at 10% 90%, rgba(139,92,246,0.05) 0%, transparent 50%)",
-        }}
-      />
-      <div
-        className="absolute inset-0 opacity-[0.35] dark:opacity-[0.15]"
-        style={{
-          backgroundImage: "radial-gradient(circle, #c7d2fe 1px, transparent 1px)",
-          backgroundSize: "28px 28px",
-        }}
-      />
+  const stats = [
+    { value: "9", label: "Languages" },
+    { value: `${totalLessons}+`, label: "Hands-on lessons" },
+    { value: "$0", label: "Forever" },
+    { value: "0", label: "Installs needed" },
+  ];
 
-      <div className="relative mx-auto max-w-6xl px-4 pb-10 pt-16 sm:px-6 sm:pt-20 lg:pt-24">
-        <div className="flex flex-col items-center gap-12 lg:flex-row lg:items-start lg:gap-16">
-          <div className="flex-1 text-center lg:text-left">
-            <p className="mb-5 inline-flex items-center gap-2 rounded-full bg-indigo-50 px-4 py-1.5 text-sm font-semibold text-indigo-700 ring-1 ring-indigo-100 dark:bg-indigo-950/50 dark:text-indigo-300 dark:ring-indigo-800/60">
-              ✓ Free interactive tutorials in 9 languages
+  return (
+    // `dark` scopes Tailwind dark: variants to this section so the IDE preview
+    // renders in its dark theme on the immersive hero background.
+    <section
+      aria-labelledby="hero-heading"
+      className="dark relative isolate overflow-hidden bg-zinc-950 text-white"
+    >
+      {/* ── Background: aurora + grid + bottom fade ─────────────────────── */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+        <div
+          className="absolute -left-[20%] -top-[30%] h-[70vmax] w-[70vmax] animate-aurora rounded-full opacity-70"
+          style={{ background: "radial-gradient(circle at center, rgba(99,102,241,0.45), transparent 60%)" }}
+        />
+        <div
+          className="absolute -right-[25%] top-[-10%] h-[60vmax] w-[60vmax] animate-aurora-slow rounded-full opacity-60"
+          style={{ background: "radial-gradient(circle at center, rgba(217,70,239,0.35), transparent 60%)" }}
+        />
+        <div
+          className="absolute bottom-[-40%] left-[20%] h-[55vmax] w-[55vmax] animate-aurora rounded-full opacity-50"
+          style={{ background: "radial-gradient(circle at center, rgba(34,211,238,0.28), transparent 60%)" }}
+        />
+        <div className="bg-grid-fade absolute inset-0" />
+        <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-zinc-950" />
+      </div>
+
+      <div className="mx-auto max-w-7xl px-4 pb-20 pt-16 sm:px-6 sm:pt-24 lg:px-8 lg:pb-28 lg:pt-28">
+        <div className="grid items-center gap-14 lg:grid-cols-[1.1fr_1fr] lg:gap-12">
+          {/* ── Copy ─────────────────────────────────────────────────────── */}
+          <div className="text-center lg:text-left">
+            <p className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-1.5 text-sm font-medium text-zinc-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur">
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping-slow rounded-full bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+              </span>
+              100% free. No credit card. No catch.
             </p>
 
-            <h1 className="text-4xl font-black tracking-tight text-zinc-900 sm:text-5xl lg:text-[3.25rem] lg:leading-[1.15] dark:text-white">
-              Learn to code.{" "}
-              <span className="bg-gradient-to-r from-indigo-600 to-violet-500 bg-clip-text text-transparent dark:from-indigo-400 dark:to-violet-400">
-                Stay in the editor.
+            <h1
+              id="hero-heading"
+              className="mt-7 text-5xl font-black leading-[1.02] tracking-tighter sm:text-6xl lg:text-7xl"
+            >
+              Learn to code by{" "}
+              <span className="animate-gradient-x bg-gradient-to-r from-indigo-400 via-fuchsia-400 to-cyan-300 bg-[length:200%_auto] bg-clip-text text-transparent">
+                writing real code.
               </span>
             </h1>
 
-            <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-zinc-500 lg:mx-0 dark:text-zinc-400">
-              Step-by-step tutorials with{" "}
-              <span className="font-semibold text-zinc-700 dark:text-zinc-300">
-                live code, instant feedback, and saved progress
-              </span>{" "}
-              — all running live in your browser. Every lesson is free, and you only pay if you want detailed hints.
+            <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-zinc-300 sm:text-xl lg:mx-0">
+              Bite-sized, interactive lessons that run right in your browser. Instant feedback, streaks
+              and XP&nbsp;— all free.
+            </p>
+            <p className="mt-4 text-base font-semibold text-zinc-400 sm:text-lg">
+              Start with{" "}
+              <RotatingWord
+                words={ROTATING_LANGS}
+                className="justify-items-start font-black"
+                wordClassName="bg-gradient-to-r from-cyan-300 to-indigo-300 bg-clip-text text-transparent"
+              />
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
+            <div className="mt-9 flex flex-col items-center gap-3 sm:flex-row sm:justify-center lg:justify-start">
               <Link
                 href="/tutorial/python"
-                className="rounded-xl bg-indigo-600 px-7 py-3 text-base font-bold text-white shadow-md shadow-indigo-500/20 transition-all hover:-translate-y-0.5 hover:bg-indigo-500 hover:shadow-lg hover:shadow-indigo-500/25"
+                className="group relative inline-flex items-center gap-2 overflow-hidden rounded-2xl bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500 px-7 py-4 text-base font-bold text-white shadow-[0_0_40px_-8px_rgba(139,92,246,0.8)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_0_60px_-6px_rgba(168,85,247,0.95)]"
               >
-                Start with Python →
-              </Link>
-              <Link
-                href="/tutorial/go"
-                className="rounded-xl border border-zinc-200 bg-white px-7 py-3 text-base font-bold text-zinc-700 shadow-sm transition-all hover:border-indigo-200 hover:text-indigo-600 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:border-indigo-700 dark:hover:text-indigo-400"
-              >
-                Start with Go →
+                <span
+                  aria-hidden
+                  className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 group-hover:translate-x-full"
+                />
+                Start coding free
+                <svg className="h-4 w-4 transition-transform group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                </svg>
               </Link>
               <Link
                 href="/tutorial"
-                className="text-sm font-semibold text-indigo-600 underline-offset-2 transition-colors hover:text-indigo-500 hover:underline dark:text-indigo-400 dark:hover:text-indigo-300"
+                className="inline-flex items-center gap-2 rounded-2xl border border-white/15 bg-white/5 px-7 py-4 text-base font-semibold text-white backdrop-blur transition-all duration-300 hover:-translate-y-0.5 hover:border-white/30 hover:bg-white/10"
               >
-                Browse all tutorials
+                Explore all tracks
               </Link>
             </div>
 
-            <div className="mt-10 grid grid-cols-4 gap-x-3 gap-y-4 border-t border-zinc-100 pt-8 dark:border-zinc-800">
-              {[
-                { value: "9", label: "Languages", mobileLabel: "Languages" },
-                { value: `${totalLessons}+`, label: "Free lessons", mobileLabel: "Lessons" },
-                { value: "Live", label: "Code execution", mobileLabel: "Runs live" },
-                { value: "0", label: "Setup required", mobileLabel: "No setup" },
-              ].map((stat) => (
-                <div key={stat.label} className="text-center lg:text-left">
-                  <p className="text-xl font-black text-zinc-900 sm:text-2xl dark:text-zinc-100">{stat.value}</p>
-                  <p className="mt-0.5 text-[11px] text-zinc-500 sm:text-sm dark:text-zinc-400">
-                    <span className="sm:hidden">{stat.mobileLabel}</span>
-                    <span className="hidden sm:inline">{stat.label}</span>
-                  </p>
+            <dl className="mx-auto mt-12 grid max-w-xl grid-cols-2 gap-3 sm:grid-cols-4 lg:mx-0">
+              {stats.map((s) => (
+                <div
+                  key={s.label}
+                  className="flex flex-col-reverse justify-end rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3 text-center backdrop-blur lg:text-left"
+                >
+                  {/* DOM order dt→dd (valid <dl>); flex-col-reverse shows the value on top */}
+                  <dt className="mt-0.5 text-xs font-medium text-zinc-400">{s.label}</dt>
+                  <dd className="text-2xl font-black tracking-tight text-white">{s.value}</dd>
                 </div>
               ))}
-            </div>
+            </dl>
 
             <MobileCodePreview />
           </div>
 
-          <div className="hidden w-full max-w-md shrink-0 lg:block">
-            <HeroIDEDeferred />
-          </div>
-        </div>
-      </div>
-
-      <div className="relative border-t border-zinc-100 bg-zinc-50/80 dark:border-zinc-800 dark:bg-zinc-900/40">
-        <div className="mx-auto max-w-6xl px-4 py-5 sm:px-6">
-          <div className="grid grid-cols-1 divide-y divide-zinc-100 sm:grid-cols-3 sm:divide-x sm:divide-y-0 dark:divide-zinc-800">
-            {[
-              { icon: "💻", title: "Runs in your browser", desc: "No installs, no setup. Start writing real code in seconds." },
-              { icon: "🧭", title: "Start with a real track", desc: "Choose a language, follow a clear path, and always know what comes next." },
-              { icon: "💡", title: "Hints only when needed", desc: "Every lesson is free. Pay only if you want extra help at the exact step you're stuck on." },
-            ].map((item) => (
-              <div key={item.title} className="flex items-center gap-3 px-4 py-3 sm:px-6">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-lg shadow-sm ring-1 ring-zinc-200 dark:bg-zinc-800 dark:ring-zinc-700">
-                  {item.icon}
-                </span>
-                <div>
-                  <p className="text-sm font-bold text-zinc-800 dark:text-zinc-100">{item.title}</p>
-                  <p className="text-xs text-zinc-500 dark:text-zinc-400">{item.desc}</p>
-                </div>
-              </div>
-            ))}
+          {/* ── Live IDE preview (desktop) ───────────────────────────────── */}
+          <div className="relative hidden lg:block">
+            <div
+              aria-hidden
+              className="absolute -inset-8 -z-10 rounded-[2.5rem] opacity-80 blur-2xl"
+              style={{ background: "conic-gradient(from 180deg at 50% 50%, rgba(99,102,241,0.45), rgba(217,70,239,0.35), rgba(34,211,238,0.35), rgba(99,102,241,0.45))" }}
+            />
+            <div className="min-h-[440px] animate-float">
+              <HeroIDEDeferred />
+            </div>
           </div>
         </div>
       </div>

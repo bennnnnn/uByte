@@ -98,33 +98,24 @@
       ]
     },
     {
-      "name": "Login — invalid credentials",
+      "name": "Auth me — unauthenticated",
       "request": {
-        "method": "POST",
-        "url": "{{baseUrl}}/api/auth/login",
-        "header": [
-          { "key": "Content-Type", "value": "application/json" }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\"email\": \"nobody@example.com\", \"password\": \"wrongpassword\"}"
-        },
-        "description": "Login with bad credentials — expects 401."
+        "method": "GET",
+        "url": "{{baseUrl}}/api/auth/me",
+        "description": "Current user without a session — expects 200 with user: null. Sign-in is Google-only (browser OAuth flow), so there is no credentials endpoint to call here."
       },
       "event": [
         {
           "listen": "test",
           "script": {
             "exec": [
-              "pm.test('Status code is 401', function () {",
-              "  pm.response.to.have.status(401);",
+              "pm.test('Status code is 200', function () {",
+              "  pm.response.to.have.status(200);",
               "});",
-              "pm.test('Response is JSON', function () {",
-              "  pm.response.to.be.json;",
-              "});",
-              "pm.test('Response contains error field', function () {",
+              "pm.test('User is null', function () {",
               "  const json = pm.response.json();",
-              "  pm.expect(json).to.have.property('error');",
+              "  pm.expect(json).to.have.property('user');",
+              "  pm.expect(json.user).to.equal(null);",
               "});"
             ]
           }

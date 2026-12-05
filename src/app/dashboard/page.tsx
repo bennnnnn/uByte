@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense, useState, useEffect, useCallback, startTransition } from "react";
+import React, { Suspense, useState, useEffect, useCallback, useRef, startTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useAuth } from "@/components/AuthProvider";
@@ -15,8 +15,7 @@ import LeaderboardClient from "@/app/leaderboard/LeaderboardClient";
 import NotificationsTab from "@/components/profile/NotificationsTab";
 import SettingsTab from "@/components/profile/SettingsTab";
 import DangerZoneSection from "@/components/profile/settings/DangerZoneSection";
-import { hasPaidAccess } from "@/lib/plans";
-import type { Profile, Stats, Badge, Achievement, Bookmark, Notification } from "@/components/profile/types";
+import type { Profile, Stats, Badge, Achievement, Notification } from "@/components/profile/types";
 
 /* ── Skeleton ──────────────────────────────────────────────────────────── */
 function DashboardSkeleton() {
@@ -154,22 +153,18 @@ function DashboardPage() {
   const [stats,   setStats]   = useState<Stats | null>(null);
   const [badges,  setBadges]  = useState<Badge[]>([]);
   const [achievements, setAchievements] = useState<Achievement[]>([]);
-  const [bookmarks,    setBookmarks]    = useState<Bookmark[]>([]);
-  const [bmHasMore,    setBmHasMore]    = useState(false);
-  const [bmLoading,    setBmLoading]    = useState(false);
-  const [bmTotal,      setBmTotal]      = useState(0);
   const [error, setError] = useState("");
 
   // ── Notifications data (lazy-loaded when tab opens) ────────────────────
   const [notifications,    setNotifications]    = useState<Notification[]>([]);
-  const [notifFetched,     setNotifFetched]     = useState(false);
+  const notifFetchedRef = useRef(false);
 
   // ── Active tab ─────────────────────────────────────────────────────────
-  const [activeTab, setActiveTab] = useState<Tab | null>(null);
   const paramTab    = searchParams.get("tab");
   const tabFromUrl: Tab | null = paramTab && (VALID_TABS as readonly string[]).includes(paramTab)
     ? (paramTab as Tab)
     : null;
+  const [activeTab, setActiveTab] = useState<Tab | null>(tabFromUrl);
   const tab: Tab = tabFromUrl ?? activeTab ?? "overview";
 
   // Correct the URL if an invalid ?tab= was provided
@@ -184,31 +179,22 @@ function DashboardPage() {
     router.push(`/dashboard?tab=${t}`, { scroll: false });
   };
 
-  // ── Fetch core profile/stats/bookmarks ────────────────────────────────
+  // ── Fetch core profile/stats ──────────────────────────────────────────
   const fetchData = useCallback(async () => {
     try {
-      const [fullProfile, statsRes, bmRes] = await Promise.all([
+      const [fullProfile, statsRes] = await Promise.all([
         refreshProfile(),
         fetch("/api/profile/stats", { credentials: "same-origin" }),
-        fetch("/api/bookmarks",     { credentials: "same-origin" }),
       ]);
       if (statsRes.status === 401) { router.push("/"); return; }
       if (!statsRes.ok) { setError("Failed to load dashboard."); return; }
-      const [statsData, bmData] = await Promise.all([
-        statsRes.json().catch(() => ({})),
-        bmRes.ok ? bmRes.json().catch(() => ({ bookmarks: [], hasMore: false, total: 0 })) : { bookmarks: [], hasMore: false, total: 0 },
-      ]);
+      const statsData = await statsRes.json().catch(() => ({}));
       setError("");
       if (fullProfile) setProfile(fullProfile as unknown as Profile);
       // Always set stats (even as empty object) so the skeleton doesn't get stuck
       setStats(statsData.stats ?? {});
       setBadges(statsData.all_badges ?? []);
       setAchievements(statsData.achievements ?? []);
-      if (bmData.bookmarks != null) {
-        setBookmarks(bmData.bookmarks);
-        setBmHasMore(bmData.hasMore ?? false);
-        setBmTotal(bmData.total ?? 0);
-      }
     } catch {
       setError("Failed to load dashboard.");
     }
@@ -219,43 +205,23 @@ function DashboardPage() {
     if (user) startTransition(() => { void fetchData(); });
   }, [user, loading, router, fetchData]);
 
-  useEffect(() => {
+  // Remember the last valid ?tab= so it sticks if the param is later dropped
+  // (adjust-state-during-render pattern instead of a syncing effect).
+  const [prevTabFromUrl, setPrevTabFromUrl] = useState<Tab | null>(tabFromUrl);
+  if (tabFromUrl !== prevTabFromUrl) {
+    setPrevTabFromUrl(tabFromUrl);
     if (tabFromUrl) setActiveTab(tabFromUrl);
-  }, [tabFromUrl]);
+  }
 
   // ── Lazy-load notifications when that tab is first opened ─────────────
   useEffect(() => {
-    if (tab !== "notifications" || notifFetched) return;
-    setNotifFetched(true);
+    if (tab !== "notifications" || notifFetchedRef.current) return;
+    notifFetchedRef.current = true;
     fetch("/api/notifications", { credentials: "same-origin" })
       .then((r) => r.json())
       .then((d) => { if (Array.isArray(d.notifications)) setNotifications(d.notifications); })
       .catch(() => {});
-  }, [tab, notifFetched]);
-
-  // ── Bookmark helpers ─────────────────────────────────────────────────
-  const loadMoreBookmarks = async () => {
-    setBmLoading(true);
-    try {
-      const res = await fetch(`/api/bookmarks?offset=${bookmarks.length}`, { credentials: "same-origin" });
-      if (res.ok) {
-        const data = await res.json();
-        setBookmarks((prev) => [...prev, ...data.bookmarks]);
-        setBmHasMore(data.hasMore ?? false);
-      }
-    } finally { setBmLoading(false); }
-  };
-
-  const deleteBookmark = async (id: number) => {
-    await fetch("/api/bookmarks", {
-      method: "DELETE",
-      headers: { "Content-Type": "application/json" },
-      credentials: "same-origin",
-      body: JSON.stringify({ id }),
-    });
-    setBookmarks((prev) => prev.filter((b) => b.id !== id));
-    setBmTotal((prev) => Math.max(0, prev - 1));
-  };
+  }, [tab]);
 
   // ── Notifications helpers ────────────────────────────────────────────
   const markAllNotifsRead = async () => {
@@ -277,24 +243,6 @@ function DashboardPage() {
       return true;
     }
     return false;
-  };
-
-  const changePassword = async (currentPw: string, newPw: string): Promise<string | null> => {
-    const body: Record<string, string> = { newPassword: newPw };
-    if (currentPw) body.currentPassword = currentPw;
-    const res = await apiFetch("/api/profile", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
-    if (res.ok) {
-      const json = await res.json() as { profile?: Profile };
-      if (json.profile) setProfile(json.profile);
-      else await fetchData();
-      return null;
-    }
-    const data = await res.json() as { error?: string };
-    return data.error ?? "Failed to change password";
   };
 
   const deleteAccount = async () => {
@@ -343,9 +291,6 @@ function DashboardPage() {
 
   if (!profile || !stats) return <DashboardSkeleton />;
 
-  const isPro = hasPaidAccess(profile.plan);
-  const planLabel = profile.plan === "yearly" ? "Yearly" : isPro ? "Pro" : "Free";
-
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
       <div className="mx-auto w-full max-w-5xl flex-1 px-4 py-10 sm:px-6">
@@ -355,16 +300,7 @@ function DashboardPage() {
           <div className="flex items-center gap-4">
             <Avatar name={profile.name} size="xl" />
             <div>
-              <div className="flex items-center gap-2.5">
-                <h1 className="text-xl font-bold text-zinc-900 dark:text-zinc-100">{profile.name}</h1>
-                <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
-                  isPro
-                    ? "bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300"
-                    : "bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400"
-                }`}>
-                  {planLabel}
-                </span>
-              </div>
+              <h1 className="text-xl font-bold text-zinc-900 dark:text-zinc-100">{profile.name}</h1>
               <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">{profile.email}</p>
               {profile.bio && <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">{profile.bio}</p>}
             </div>
@@ -523,9 +459,7 @@ function DashboardPage() {
               <div>
                 <SettingsTab
                   profile={profile}
-                  plan={profile.plan}
                   onSave={saveProfile}
-                  onChangePassword={changePassword}
                   onDeleteAccount={deleteAccount}
                   onResetProgress={resetProgress}
                   onLogoutAll={async () => { await logoutAll(); router.push("/"); }}

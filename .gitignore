@@ -48,3 +48,7 @@ data.db
 data.db-shm
 data.db-wal
 .env*.local
+
+# Playwright artifacts
+/test-results/
+/playwright-report/

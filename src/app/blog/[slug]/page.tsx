@@ -4,7 +4,7 @@ import Link from "next/link";
 import { compileMDX } from "next-mdx-remote/rsc";
 import rehypePrettyCode from "rehype-pretty-code";
 import { getMdxBlogSlugs, getBlogPost, getAllBlogPosts } from "@/lib/blog";
-import { absoluteUrl, buildBreadcrumbJsonLd } from "@/lib/seo";
+import { absoluteUrl, buildBreadcrumbJsonLd, SITE_LOGO_PATH } from "@/lib/seo";
 import { tutorialLanguagesFromTags } from "@/lib/blog/lang-from-tags";
 import { getLanguageConfig } from "@/lib/languages/registry";
 import { tutorialLangUrl } from "@/lib/urls";
@@ -38,6 +38,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     authors: [{ name: post.fromDb ? (post as { author?: string }).author ?? APP_NAME : APP_NAME, url: BASE_URL }],
     alternates: { canonical: absoluteUrl(`/blog/${slug}`) },
     openGraph: {
+      siteName: APP_NAME,
+      locale: "en_US",
       type: "article",
       title: post.title,
       description: post.description,
@@ -120,7 +122,7 @@ export default async function BlogPostPage({ params, searchParams }: Props) {
       "@type": "Organization",
       name: APP_NAME,
       url: absoluteUrl("/"),
-      logo: { "@type": "ImageObject", url: absoluteUrl("/icon.png") },
+      logo: { "@type": "ImageObject", url: absoluteUrl(SITE_LOGO_PATH) },
     },
     mainEntityOfPage: {
       "@type": "WebPage",
@@ -217,7 +219,7 @@ export default async function BlogPostPage({ params, searchParams }: Props) {
               Try it in interactive tutorials
             </h2>
             <p className="mb-4 text-sm text-zinc-600 dark:text-zinc-400">
-              Run real code in your browser — free lessons, optional paid hints when you want extra help.
+              Run real code in your browser with instant feedback — every lesson is free.
             </p>
             <div className="flex flex-wrap gap-2">
               {langsForTutorials.map((lang) => {
@@ -285,7 +287,7 @@ export default async function BlogPostPage({ params, searchParams }: Props) {
             Keep learning in the tutorial app
           </h2>
           <p className="mb-5 text-sm text-zinc-600 dark:text-zinc-400">
-            uByte gives you interactive tutorials with free lessons in your browser. Pay only when you want detailed hints inside the lesson.
+            uByte gives you free interactive tutorials that run in your browser, with instant feedback on every step.
           </p>
           <div className="flex flex-wrap gap-3">
             <Link

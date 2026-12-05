@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useAuth } from "@/components/AuthProvider";
 
 import { apiFetch } from "@/lib/api-client";
+import { useToast } from "@/components/Toast";
 import type { TutorialMessage } from "@/lib/db";
 
 interface Props {
@@ -69,6 +70,7 @@ export default function TutorialChat({ chatSlug, lang, onClose, currentCode, inl
   const [messages, setMessages] = useState<TutorialMessage[]>([]);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
+  const { toast } = useToast();
   const [loading, setLoading] = useState(true);
   const [keyboardOffset, setKeyboardOffset] = useState(0);
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -133,15 +135,22 @@ export default function TutorialChat({ chatSlug, lang, onClose, currentCode, inl
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ slug: chatSlug, content: text, currentCode, lang: lang ?? "go" }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (res.ok) {
         setMessages((prev) =>
           prev.filter((m) => m.id !== tempId).concat([data.userMessage, data.aiMessage])
         );
+      } else {
+        // Quota, cooldown, rate limit or AI switched off: undo the optimistic
+        // message, give the text back, and tell the user why.
+        setMessages((prev) => prev.filter((m) => m.id !== tempId));
+        setInput(text);
+        toast(data?.message ?? data?.error ?? "Couldn't send your message. Please try again.", "error");
       }
     } catch {
-      // revert optimistic on error
       setMessages((prev) => prev.filter((m) => m.id !== tempId));
+      setInput(text);
+      toast("Couldn't send your message. Check your connection and try again.", "error");
     } finally {
       setSending(false);
       inputRef.current?.focus();

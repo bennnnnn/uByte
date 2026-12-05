@@ -47,20 +47,68 @@ if (!url) {
 const sql = neon(url);
 
 /**
- * Parse a SQL file into individual statements, stripping single-line comments.
- * Splits at ";\n" followed by a SQL keyword (CREATE, INSERT, ALTER, DROP, etc.).
+ * Parse a SQL file into individual statements, stripping full-line `--` comments.
+ * Splits on top-level semicolons only — semicolons inside single-quoted strings
+ * and dollar-quoted bodies (`DO $$ ... $$`, `$tag$ ... $tag$`) are kept, so
+ * multi-statement DO blocks are sent to the database whole.
  */
 function parseStatements(sqlText) {
-  const cleaned = sqlText
+  const text = sqlText
     .split("\n")
     .filter((line) => !line.trim().startsWith("--"))
     .join("\n");
 
-  return cleaned
-    .split(/;\s*\n\s*(?=(?:CREATE|INSERT|ALTER|DROP|UPDATE|DELETE|DO)\s)/i)
-    .map((s) => s.trim())
-    .filter(Boolean)
-    .map((s) => (s.endsWith(";") ? s : s + ";"));
+  const statements = [];
+  let current = "";
+  let i = 0;
+  let dollarTag = null; // e.g. "$$" or "$body$" while inside a dollar-quoted body
+  let inString = false;
+
+  while (i < text.length) {
+    const ch = text[i];
+
+    if (dollarTag) {
+      if (text.startsWith(dollarTag, i)) {
+        current += dollarTag;
+        i += dollarTag.length;
+        dollarTag = null;
+      } else {
+        current += ch;
+        i++;
+      }
+      continue;
+    }
+
+    if (inString) {
+      current += ch;
+      i++;
+      if (ch === "'") {
+        if (text[i] === "'") { current += "'"; i++; } // escaped ''
+        else inString = false;
+      }
+      continue;
+    }
+
+    if (ch === "'") { inString = true; current += ch; i++; continue; }
+
+    if (ch === "$") {
+      const m = /^\$[A-Za-z_]*\$/.exec(text.slice(i));
+      if (m) { dollarTag = m[0]; current += m[0]; i += m[0].length; continue; }
+    }
+
+    if (ch === ";") {
+      const st = current.trim();
+      if (st) statements.push(st + ";");
+      current = "";
+      i++;
+      continue;
+    }
+
+    current += ch;
+    i++;
+  }
+  if (current.trim()) statements.push(current.trim().endsWith(";") ? current.trim() : current.trim() + ";");
+  return statements;
 }
 
 async function runFile(filePath, label) {

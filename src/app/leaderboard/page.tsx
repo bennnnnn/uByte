@@ -4,6 +4,7 @@ import { absoluteUrl, SITE_KEYWORDS } from "@/lib/seo";
 import { APP_NAME, BASE_URL } from "@/lib/constants";
 import { getLeaderboard } from "@/lib/db";
 import LeaderboardClient from "./LeaderboardClient";
+import { unstable_rethrow } from "next/navigation";
 
 /** Needs DB at request time — do not prerender at build (e.g. CI without DATABASE_URL). */
 export const dynamic = "force-dynamic";
@@ -31,7 +32,17 @@ export const metadata: Metadata = {
 };
 
 export default async function LeaderboardPage() {
-  const initialUsers = await getLeaderboard(20, "all");
+  // Degrade instead of 500ing when the DB is unavailable: the static page
+  // content still renders and the client shows a retry prompt.
+  let initialUsers: Awaited<ReturnType<typeof getLeaderboard>> = [];
+  let initialError: string | undefined;
+  try {
+    initialUsers = await getLeaderboard(20, "all");
+  } catch (err) {
+    unstable_rethrow(err);
+    console.error("[leaderboard] getLeaderboard failed; rendering without data", err);
+    initialError = "Couldn't load the leaderboard right now. Please try again.";
+  }
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -45,12 +56,12 @@ export default async function LeaderboardPage() {
 
   return (
     <>
-      <script async
+      <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <LeaderboardClient initialUsers={initialUsers} />
+      <LeaderboardClient initialUsers={initialUsers} initialError={initialError} />
 
       {/* Server-rendered content for search engine crawlers */}
       <article className="sr-only">

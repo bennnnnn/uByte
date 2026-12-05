@@ -1,5 +1,5 @@
 import { getSql } from "./client";
-import type { AdminUserRow, AdminTutorialRow, AdminRevenueStats, AdminGrowthSnapshot } from "./types";
+import type { AdminUserRow, AdminTutorialRow, AdminGrowthSnapshot } from "./types";
 import { resetAllProgress } from "./progress";
 import { incrementTokenVersion } from "./users";
 import { ensureTutorialRatingsTable } from "./tutorial-ratings";
@@ -68,7 +68,7 @@ export async function getAdminUsers(): Promise<AdminUserRow[]> {
   const rows = await sql`
     SELECT
       u.id, u.name, u.email, u.xp, u.streak_days, u.created_at, u.last_active_at,
-      u.is_admin, u.admin_role, u.locked_until, COALESCE(u.plan, 'free') AS plan,
+      u.is_admin, u.admin_role, u.locked_until,
       COALESCE(u.email_verified, 0) AS email_verified,
       u.admin_slug,
       COALESCE(prog.cnt, 0) AS completed_count,
@@ -90,14 +90,13 @@ export async function getAdminUsers(): Promise<AdminUserRow[]> {
 }
 
 /**
- * Paginated user list with optional full-text search, plan filter, and email-verified filter.
+ * Paginated user list with optional full-text search and email-verified filter.
  * verified: "" = all, "verified" = email_verified=1, "unverified" = email_verified=0
  */
 export async function getAdminUsersPaginated(
   search: string,
   page: number,
   limit: number,
-  plan = "",
   verified = "",
 ): Promise<{ users: AdminUserRow[]; total: number }> {
   await ensureAdminRoleColumn();
@@ -106,42 +105,25 @@ export async function getAdminUsersPaginated(
   const offset      = (page - 1) * limit;
   const pattern     = `%${search.toLowerCase()}%`;
   const hasSearch   = search.trim().length > 0;
-  const hasPlan     = plan.trim().length > 0;
   const hasVerified = verified === "verified" || verified === "unverified";
   const verifiedVal = verified === "verified" ? 1 : 0;
 
   type Row = Record<string, unknown>;
 
-  // 8 explicit parameterized variants covering all filter combinations
+  // 4 explicit parameterized variants covering all filter combinations
   const [rows, countRows] = (await Promise.all([
-    hasSearch && hasPlan && hasVerified
-      ? sql`SELECT u.id,u.name,u.email,u.xp,u.streak_days,u.created_at,u.last_active_at,u.is_admin,u.admin_role,u.locked_until,COALESCE(u.plan,'free')AS plan,COALESCE(u.email_verified,0)AS email_verified,u.admin_slug,COALESCE(prog.cnt,0)AS completed_count,COALESCE(bm.cnt,0)AS bookmark_count FROM users u LEFT JOIN (SELECT user_id,COUNT(*)::int AS cnt FROM progress GROUP BY user_id) prog ON prog.user_id=u.id LEFT JOIN (SELECT user_id,COUNT(*)::int AS cnt FROM bookmarks GROUP BY user_id) bm ON bm.user_id=u.id WHERE(LOWER(u.email)LIKE ${pattern} OR LOWER(u.name)LIKE ${pattern})AND COALESCE(u.plan,'free')=${plan} AND COALESCE(u.email_verified,0)=${verifiedVal} ORDER BY u.created_at DESC LIMIT ${limit} OFFSET ${offset}`
-    : hasSearch && hasPlan
-      ? sql`SELECT u.id,u.name,u.email,u.xp,u.streak_days,u.created_at,u.last_active_at,u.is_admin,u.admin_role,u.locked_until,COALESCE(u.plan,'free')AS plan,COALESCE(u.email_verified,0)AS email_verified,u.admin_slug,COALESCE(prog.cnt,0)AS completed_count,COALESCE(bm.cnt,0)AS bookmark_count FROM users u LEFT JOIN (SELECT user_id,COUNT(*)::int AS cnt FROM progress GROUP BY user_id) prog ON prog.user_id=u.id LEFT JOIN (SELECT user_id,COUNT(*)::int AS cnt FROM bookmarks GROUP BY user_id) bm ON bm.user_id=u.id WHERE(LOWER(u.email)LIKE ${pattern} OR LOWER(u.name)LIKE ${pattern})AND COALESCE(u.plan,'free')=${plan} ORDER BY u.created_at DESC LIMIT ${limit} OFFSET ${offset}`
-    : hasSearch && hasVerified
-      ? sql`SELECT u.id,u.name,u.email,u.xp,u.streak_days,u.created_at,u.last_active_at,u.is_admin,u.admin_role,u.locked_until,COALESCE(u.plan,'free')AS plan,COALESCE(u.email_verified,0)AS email_verified,u.admin_slug,COALESCE(prog.cnt,0)AS completed_count,COALESCE(bm.cnt,0)AS bookmark_count FROM users u LEFT JOIN (SELECT user_id,COUNT(*)::int AS cnt FROM progress GROUP BY user_id) prog ON prog.user_id=u.id LEFT JOIN (SELECT user_id,COUNT(*)::int AS cnt FROM bookmarks GROUP BY user_id) bm ON bm.user_id=u.id WHERE(LOWER(u.email)LIKE ${pattern} OR LOWER(u.name)LIKE ${pattern})AND COALESCE(u.email_verified,0)=${verifiedVal} ORDER BY u.created_at DESC LIMIT ${limit} OFFSET ${offset}`
-    : hasPlan && hasVerified
-      ? sql`SELECT u.id,u.name,u.email,u.xp,u.streak_days,u.created_at,u.last_active_at,u.is_admin,u.admin_role,u.locked_until,COALESCE(u.plan,'free')AS plan,COALESCE(u.email_verified,0)AS email_verified,u.admin_slug,COALESCE(prog.cnt,0)AS completed_count,COALESCE(bm.cnt,0)AS bookmark_count FROM users u LEFT JOIN (SELECT user_id,COUNT(*)::int AS cnt FROM progress GROUP BY user_id) prog ON prog.user_id=u.id LEFT JOIN (SELECT user_id,COUNT(*)::int AS cnt FROM bookmarks GROUP BY user_id) bm ON bm.user_id=u.id WHERE COALESCE(u.plan,'free')=${plan} AND COALESCE(u.email_verified,0)=${verifiedVal} ORDER BY u.created_at DESC LIMIT ${limit} OFFSET ${offset}`
+    hasSearch && hasVerified
+      ? sql`SELECT u.id,u.name,u.email,u.xp,u.streak_days,u.created_at,u.last_active_at,u.is_admin,u.admin_role,u.locked_until,COALESCE(u.email_verified,0)AS email_verified,u.admin_slug,COALESCE(prog.cnt,0)AS completed_count,COALESCE(bm.cnt,0)AS bookmark_count FROM users u LEFT JOIN (SELECT user_id,COUNT(*)::int AS cnt FROM progress GROUP BY user_id) prog ON prog.user_id=u.id LEFT JOIN (SELECT user_id,COUNT(*)::int AS cnt FROM bookmarks GROUP BY user_id) bm ON bm.user_id=u.id WHERE(LOWER(u.email)LIKE ${pattern} OR LOWER(u.name)LIKE ${pattern})AND COALESCE(u.email_verified,0)=${verifiedVal} ORDER BY u.created_at DESC LIMIT ${limit} OFFSET ${offset}`
     : hasSearch
-      ? sql`SELECT u.id,u.name,u.email,u.xp,u.streak_days,u.created_at,u.last_active_at,u.is_admin,u.admin_role,u.locked_until,COALESCE(u.plan,'free')AS plan,COALESCE(u.email_verified,0)AS email_verified,u.admin_slug,COALESCE(prog.cnt,0)AS completed_count,COALESCE(bm.cnt,0)AS bookmark_count FROM users u LEFT JOIN (SELECT user_id,COUNT(*)::int AS cnt FROM progress GROUP BY user_id) prog ON prog.user_id=u.id LEFT JOIN (SELECT user_id,COUNT(*)::int AS cnt FROM bookmarks GROUP BY user_id) bm ON bm.user_id=u.id WHERE LOWER(u.email)LIKE ${pattern} OR LOWER(u.name)LIKE ${pattern} ORDER BY u.created_at DESC LIMIT ${limit} OFFSET ${offset}`
-    : hasPlan
-      ? sql`SELECT u.id,u.name,u.email,u.xp,u.streak_days,u.created_at,u.last_active_at,u.is_admin,u.admin_role,u.locked_until,COALESCE(u.plan,'free')AS plan,COALESCE(u.email_verified,0)AS email_verified,u.admin_slug,COALESCE(prog.cnt,0)AS completed_count,COALESCE(bm.cnt,0)AS bookmark_count FROM users u LEFT JOIN (SELECT user_id,COUNT(*)::int AS cnt FROM progress GROUP BY user_id) prog ON prog.user_id=u.id LEFT JOIN (SELECT user_id,COUNT(*)::int AS cnt FROM bookmarks GROUP BY user_id) bm ON bm.user_id=u.id WHERE COALESCE(u.plan,'free')=${plan} ORDER BY u.created_at DESC LIMIT ${limit} OFFSET ${offset}`
+      ? sql`SELECT u.id,u.name,u.email,u.xp,u.streak_days,u.created_at,u.last_active_at,u.is_admin,u.admin_role,u.locked_until,COALESCE(u.email_verified,0)AS email_verified,u.admin_slug,COALESCE(prog.cnt,0)AS completed_count,COALESCE(bm.cnt,0)AS bookmark_count FROM users u LEFT JOIN (SELECT user_id,COUNT(*)::int AS cnt FROM progress GROUP BY user_id) prog ON prog.user_id=u.id LEFT JOIN (SELECT user_id,COUNT(*)::int AS cnt FROM bookmarks GROUP BY user_id) bm ON bm.user_id=u.id WHERE LOWER(u.email)LIKE ${pattern} OR LOWER(u.name)LIKE ${pattern} ORDER BY u.created_at DESC LIMIT ${limit} OFFSET ${offset}`
     : hasVerified
-      ? sql`SELECT u.id,u.name,u.email,u.xp,u.streak_days,u.created_at,u.last_active_at,u.is_admin,u.admin_role,u.locked_until,COALESCE(u.plan,'free')AS plan,COALESCE(u.email_verified,0)AS email_verified,u.admin_slug,COALESCE(prog.cnt,0)AS completed_count,COALESCE(bm.cnt,0)AS bookmark_count FROM users u LEFT JOIN (SELECT user_id,COUNT(*)::int AS cnt FROM progress GROUP BY user_id) prog ON prog.user_id=u.id LEFT JOIN (SELECT user_id,COUNT(*)::int AS cnt FROM bookmarks GROUP BY user_id) bm ON bm.user_id=u.id WHERE COALESCE(u.email_verified,0)=${verifiedVal} ORDER BY u.created_at DESC LIMIT ${limit} OFFSET ${offset}`
-      : sql`SELECT u.id,u.name,u.email,u.xp,u.streak_days,u.created_at,u.last_active_at,u.is_admin,u.admin_role,u.locked_until,COALESCE(u.plan,'free')AS plan,COALESCE(u.email_verified,0)AS email_verified,u.admin_slug,COALESCE(prog.cnt,0)AS completed_count,COALESCE(bm.cnt,0)AS bookmark_count FROM users u LEFT JOIN (SELECT user_id,COUNT(*)::int AS cnt FROM progress GROUP BY user_id) prog ON prog.user_id=u.id LEFT JOIN (SELECT user_id,COUNT(*)::int AS cnt FROM bookmarks GROUP BY user_id) bm ON bm.user_id=u.id ORDER BY u.created_at DESC LIMIT ${limit} OFFSET ${offset}`,
+      ? sql`SELECT u.id,u.name,u.email,u.xp,u.streak_days,u.created_at,u.last_active_at,u.is_admin,u.admin_role,u.locked_until,COALESCE(u.email_verified,0)AS email_verified,u.admin_slug,COALESCE(prog.cnt,0)AS completed_count,COALESCE(bm.cnt,0)AS bookmark_count FROM users u LEFT JOIN (SELECT user_id,COUNT(*)::int AS cnt FROM progress GROUP BY user_id) prog ON prog.user_id=u.id LEFT JOIN (SELECT user_id,COUNT(*)::int AS cnt FROM bookmarks GROUP BY user_id) bm ON bm.user_id=u.id WHERE COALESCE(u.email_verified,0)=${verifiedVal} ORDER BY u.created_at DESC LIMIT ${limit} OFFSET ${offset}`
+      : sql`SELECT u.id,u.name,u.email,u.xp,u.streak_days,u.created_at,u.last_active_at,u.is_admin,u.admin_role,u.locked_until,COALESCE(u.email_verified,0)AS email_verified,u.admin_slug,COALESCE(prog.cnt,0)AS completed_count,COALESCE(bm.cnt,0)AS bookmark_count FROM users u LEFT JOIN (SELECT user_id,COUNT(*)::int AS cnt FROM progress GROUP BY user_id) prog ON prog.user_id=u.id LEFT JOIN (SELECT user_id,COUNT(*)::int AS cnt FROM bookmarks GROUP BY user_id) bm ON bm.user_id=u.id ORDER BY u.created_at DESC LIMIT ${limit} OFFSET ${offset}`,
 
-    hasSearch && hasPlan && hasVerified
-      ? sql`SELECT COUNT(*)::int AS total FROM users WHERE(LOWER(email)LIKE ${pattern} OR LOWER(name)LIKE ${pattern})AND COALESCE(plan,'free')=${plan} AND COALESCE(email_verified,0)=${verifiedVal}`
-    : hasSearch && hasPlan
-      ? sql`SELECT COUNT(*)::int AS total FROM users WHERE(LOWER(email)LIKE ${pattern} OR LOWER(name)LIKE ${pattern})AND COALESCE(plan,'free')=${plan}`
-    : hasSearch && hasVerified
+    hasSearch && hasVerified
       ? sql`SELECT COUNT(*)::int AS total FROM users WHERE(LOWER(email)LIKE ${pattern} OR LOWER(name)LIKE ${pattern})AND COALESCE(email_verified,0)=${verifiedVal}`
-    : hasPlan && hasVerified
-      ? sql`SELECT COUNT(*)::int AS total FROM users WHERE COALESCE(plan,'free')=${plan} AND COALESCE(email_verified,0)=${verifiedVal}`
     : hasSearch
       ? sql`SELECT COUNT(*)::int AS total FROM users WHERE LOWER(email)LIKE ${pattern} OR LOWER(name)LIKE ${pattern}`
-    : hasPlan
-      ? sql`SELECT COUNT(*)::int AS total FROM users WHERE COALESCE(plan,'free')=${plan}`
     : hasVerified
       ? sql`SELECT COUNT(*)::int AS total FROM users WHERE COALESCE(email_verified,0)=${verifiedVal}`
       : sql`SELECT COUNT(*)::int AS total FROM users`,
@@ -165,7 +147,7 @@ export async function getAdminList(): Promise<AdminUserRow[]> {
   const rows = await sql`
     SELECT
       u.id, u.name, u.email, u.xp, u.streak_days, u.created_at, u.last_active_at,
-      u.is_admin, u.admin_role, u.admin_permissions, u.locked_until, COALESCE(u.plan, 'free') AS plan,
+      u.is_admin, u.admin_role, u.admin_permissions, u.locked_until,
       COALESCE(u.email_verified, 0) AS email_verified, u.admin_slug,
       COALESCE(prog.cnt, 0) AS completed_count,
       COALESCE(bm.cnt, 0) AS bookmark_count
@@ -188,10 +170,12 @@ export async function getAdminList(): Promise<AdminUserRow[]> {
 
 export async function adminDeleteUser(userId: number): Promise<void> {
   const sql = getSql();
-  // referral_conversions.referrer_id historically had no ON DELETE action — removing those
-  // rows first keeps deletes working on DBs that have not run migration 025 yet.
+  // The retired referral program left a referral_conversions table whose
+  // referrer_id FK has no ON DELETE action on DBs that never ran migration 025.
+  // Clear those rows first when the table exists so deletes can't fail.
+  const [row] = await sql`SELECT to_regclass('public.referral_conversions') IS NOT NULL AS has_referrals`;
   await sql.transaction([
-    sql`DELETE FROM referral_conversions WHERE referrer_id = ${userId}`,
+    ...(row?.has_referrals ? [sql`DELETE FROM referral_conversions WHERE referrer_id = ${userId}`] : []),
     sql`DELETE FROM users WHERE id = ${userId}`,
   ]);
 }
@@ -336,8 +320,7 @@ export async function getAdminGrowthSnapshot(): Promise<AdminGrowthSnapshot> {
       )::int AS activated,
       COUNT(*) FILTER (
         WHERE (SELECT COUNT(*)::int FROM progress p WHERE p.user_id = u.id) >= 5
-      )::int AS engaged_5plus,
-      COUNT(*) FILTER (WHERE COALESCE(u.plan, 'free') <> 'free')::int AS pro_subscribers
+      )::int AS engaged_5plus
     FROM users u
   `;
 
@@ -351,11 +334,7 @@ export async function getAdminGrowthSnapshot(): Promise<AdminGrowthSnapshot> {
       COUNT(*) FILTER (
         WHERE EXISTS (SELECT 1 FROM progress p WHERE p.user_id = u.id)
           AND COALESCE(u.last_active_at::timestamptz, u.created_at::timestamptz) < NOW() - INTERVAL '14 days'
-      )::int AS went_cold_count,
-      COUNT(*) FILTER (
-        WHERE COALESCE(u.plan, 'free') <> 'free'
-          AND COALESCE(u.last_active_at::timestamptz, u.created_at::timestamptz) < NOW() - INTERVAL '7 days'
-      )::int AS at_risk_pro_count
+      )::int AS went_cold_count
     FROM users u
   `;
 
@@ -383,7 +362,7 @@ export async function getAdminGrowthSnapshot(): Promise<AdminGrowthSnapshot> {
   }
 
   const sampleRows = await sql`
-    SELECT u.id, u.name, u.email, u.created_at, COALESCE(u.plan, 'free') AS plan
+    SELECT u.id, u.name, u.email, u.created_at
     FROM users u
     WHERE u.created_at::timestamptz < NOW() - INTERVAL '3 days'
       AND u.xp = 0
@@ -396,11 +375,9 @@ export async function getAdminGrowthSnapshot(): Promise<AdminGrowthSnapshot> {
     total_users: (totals?.total_users as number) ?? 0,
     activated: (totals?.activated as number) ?? 0,
     engaged_5plus: (totals?.engaged_5plus as number) ?? 0,
-    pro_subscribers: (totals?.pro_subscribers as number) ?? 0,
     signup_by_day,
     never_started_count: (churn?.never_started_count as number) ?? 0,
     went_cold_count: (churn?.went_cold_count as number) ?? 0,
-    at_risk_pro_count: (churn?.at_risk_pro_count as number) ?? 0,
     never_started_sample: sampleRows as AdminGrowthSnapshot["never_started_sample"],
   };
 }
@@ -443,155 +420,4 @@ export async function logAdminAction(
     INSERT INTO admin_audit_log (admin_id, action, target_user_id)
     VALUES (${adminId}, ${action}, ${targetUserId})
   `;
-}
-
-// ─── Subscription Events ──────────────────────────────
-
-async function ensureSubscriptionEventsTable(): Promise<void> {
-  /* schema via npm run migrate */
-}
-
-export async function recordSubscriptionEvent(
-  userId: number | null,
-  plan: string,
-  amountCents: number,
-  eventType: "activated" | "canceled"
-): Promise<void> {
-  await ensureSubscriptionEventsTable();
-  const sql = getSql();
-  await sql`
-    INSERT INTO subscription_events (user_id, plan, amount_cents, event_type)
-    VALUES (${userId}, ${plan}, ${amountCents}, ${eventType})
-  `;
-}
-
-export async function getAdminRevenueStats(): Promise<AdminRevenueStats> {
-  await ensureSubscriptionEventsTable();
-  const sql = getSql();
-
-  const [subscribers] = await sql`
-    SELECT
-      COUNT(*) FILTER (WHERE plan != 'free')::int AS pro_subscribers,
-      COUNT(*) FILTER (WHERE plan = 'pro' OR plan = 'monthly')::int AS monthly_subscribers,
-      COUNT(*) FILTER (WHERE plan = 'yearly')::int AS yearly_subscribers
-    FROM users
-  `;
-
-  const [revenue] = await sql`
-    SELECT
-      COALESCE(SUM(amount_cents) FILTER (WHERE created_at >= CURRENT_DATE), 0)::int AS today,
-      COALESCE(SUM(amount_cents) FILTER (WHERE created_at >= CURRENT_DATE - INTERVAL '7 days'), 0)::int AS this_week,
-      COALESCE(SUM(amount_cents) FILTER (WHERE created_at >= DATE_TRUNC('month', CURRENT_DATE)), 0)::int AS this_month
-    FROM subscription_events
-    WHERE event_type = 'activated'
-  `;
-
-  const byDay = await sql`
-    SELECT
-      TO_CHAR(DATE_TRUNC('day', created_at), 'YYYY-MM-DD') AS date,
-      COALESCE(SUM(amount_cents), 0)::int AS revenue
-    FROM subscription_events
-    WHERE event_type = 'activated'
-      AND created_at >= CURRENT_DATE - INTERVAL '30 days'
-    GROUP BY DATE_TRUNC('day', created_at)
-    ORDER BY DATE_TRUNC('day', created_at)
-  `;
-
-  const [revenueYear] = await sql`
-    SELECT COALESCE(SUM(amount_cents) FILTER (WHERE created_at >= DATE_TRUNC('year', CURRENT_DATE)), 0)::int AS this_year
-    FROM subscription_events
-    WHERE event_type = 'activated'
-  `;
-
-  return {
-    proSubscribers: (subscribers?.pro_subscribers as number) ?? 0,
-    monthlySubscribers: (subscribers?.monthly_subscribers as number) ?? 0,
-    yearlySubscribers: (subscribers?.yearly_subscribers as number) ?? 0,
-    revenueToday: (revenue?.today as number) ?? 0,
-    revenueThisWeek: (revenue?.this_week as number) ?? 0,
-    revenueThisMonth: (revenue?.this_month as number) ?? 0,
-    revenueByDay: byDay.map((r) => ({ date: r.date as string, revenue: r.revenue as number })),
-    revenueThisYear: (revenueYear?.this_year as number) ?? 0,
-  };
-}
-
-export type RevenuePeriod = "7days" | "month" | "year";
-
-export async function getAdminRevenueByPeriod(
-  period: RevenuePeriod
-): Promise<{ date: string; revenue: number; label?: string }[]> {
-  await ensureSubscriptionEventsTable();
-  const sql = getSql();
-  if (period === "7days") {
-    const rows = await sql`
-      SELECT
-        TO_CHAR(DATE_TRUNC('day', created_at), 'YYYY-MM-DD') AS date,
-        COALESCE(SUM(amount_cents), 0)::int AS revenue
-      FROM subscription_events
-      WHERE event_type = 'activated'
-        AND created_at >= CURRENT_DATE - INTERVAL '7 days'
-      GROUP BY DATE_TRUNC('day', created_at)
-      ORDER BY DATE_TRUNC('day', created_at)
-    `;
-    return rows.map((r) => ({ date: r.date as string, revenue: r.revenue as number }));
-  }
-  if (period === "month") {
-    const rows = await sql`
-      SELECT
-        TO_CHAR(DATE_TRUNC('day', created_at), 'YYYY-MM-DD') AS date,
-        COALESCE(SUM(amount_cents), 0)::int AS revenue
-      FROM subscription_events
-      WHERE event_type = 'activated'
-        AND created_at >= CURRENT_DATE - INTERVAL '1 month'
-      GROUP BY DATE_TRUNC('day', created_at)
-      ORDER BY DATE_TRUNC('day', created_at)
-    `;
-    return rows.map((r) => ({ date: r.date as string, revenue: r.revenue as number }));
-  }
-  // year: last 12 months by month
-  const rows = await sql`
-    SELECT
-      TO_CHAR(DATE_TRUNC('month', created_at), 'YYYY-MM') AS date,
-      COALESCE(SUM(amount_cents), 0)::int AS revenue
-    FROM subscription_events
-    WHERE event_type = 'activated'
-      AND created_at >= CURRENT_DATE - INTERVAL '1 year'
-    GROUP BY DATE_TRUNC('month', created_at)
-    ORDER BY DATE_TRUNC('month', created_at)
-  `;
-  return rows.map((r) => ({ date: r.date as string, revenue: r.revenue as number }));
-}
-
-export interface AdminSubscriptionEventRow {
-  id: number;
-  user_id: number | null;
-  user_name: string | null;
-  user_email: string | null;
-  plan: string;
-  amount_cents: number;
-  event_type: string;
-  created_at: string;
-}
-
-export async function getAdminRecentSubscriptionEvents(
-  limit = 50
-): Promise<AdminSubscriptionEventRow[]> {
-  await ensureSubscriptionEventsTable();
-  const sql = getSql();
-  const rows = await sql`
-    SELECT
-      e.id,
-      e.user_id,
-      u.name AS user_name,
-      u.email AS user_email,
-      e.plan,
-      e.amount_cents,
-      e.event_type,
-      e.created_at
-    FROM subscription_events e
-    LEFT JOIN users u ON u.id = e.user_id
-    ORDER BY e.created_at DESC
-    LIMIT ${limit}
-  `;
-  return rows as AdminSubscriptionEventRow[];
 }

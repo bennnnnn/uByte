@@ -19,7 +19,7 @@ function validateLinkUrl(url: string): string | null {
   if (trimmed.startsWith("/")) return null;
   if (trimmed.startsWith("https://")) return null;
   if (trimmed.startsWith("http://")) return "Warning: http:// links are not secure.";
-  return "Only relative paths (e.g. /pricing) or https:// URLs are allowed.";
+  return "Only relative paths (e.g. /tutorial) or https:// URLs are allowed.";
 }
 
 /* ── Type option config ──────────────────────────────────────────────────── */
@@ -170,7 +170,7 @@ export default function BannerTab({ data }: Props) {
                   name="banner_message"
                   value={bannerData.message}
                   onChange={(e) => set("message", e.target.value)}
-                  placeholder="e.g. 50% off Pro — this weekend only!"
+                  placeholder="e.g. New Rust tutorials just landed!"
                   rows={2}
                   maxLength={500}
                   className="rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
@@ -209,7 +209,7 @@ export default function BannerTab({ data }: Props) {
                   type="text"
                   value={bannerData.linkUrl}
                   onChange={(e) => set("linkUrl", e.target.value)}
-                  placeholder="/pricing or https://…"
+                  placeholder="/tutorial or https://…"
                   className={`rounded-lg border bg-zinc-50 px-3 py-2 text-sm dark:bg-zinc-800 dark:text-zinc-200 ${
                     isUrlBlocked
                       ? "border-red-400 dark:border-red-600"
@@ -236,7 +236,7 @@ export default function BannerTab({ data }: Props) {
                   type="text"
                   value={bannerData.linkText}
                   onChange={(e) => set("linkText", e.target.value)}
-                  placeholder="Get Pro"
+                  placeholder="Start learning"
                   maxLength={50}
                   className="rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
                 />

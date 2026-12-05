@@ -14,12 +14,12 @@ export default function SiteHeader() {
           aria-label="uByte — home"
           className="flex shrink-0 items-center gap-2 text-zinc-900 dark:text-white"
         >
-          <span className="flex h-7 w-7 items-center justify-center rounded-md bg-indigo-600 text-xs font-bold text-white shadow-sm">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 via-violet-500 to-fuchsia-500 text-xs font-black text-white shadow-md shadow-violet-500/30">
             U
           </span>
           <span className="text-sm font-bold tracking-tight">uByte</span>
           <span className="hidden text-[11px] font-medium text-zinc-400 lg:inline-block">
-            Interactive Tutorials
+            Learn to code, free
           </span>
         </Link>
 

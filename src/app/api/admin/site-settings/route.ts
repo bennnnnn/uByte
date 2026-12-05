@@ -10,8 +10,6 @@ const SETTING_RULES: Record<string, { type: "number"; min: number; max: number }
   registration_open:           { type: "bool" },
   maintenance_mode:            { type: "bool" },
   ai_enabled:                  { type: "bool" },
-  referral_enabled:            { type: "bool" },
-  pro_features_enabled:        { type: "bool" },
 };
 
 export const GET = withErrorHandling("GET /api/admin/site-settings", async () => {
@@ -19,8 +17,11 @@ export const GET = withErrorHandling("GET /api/admin/site-settings", async () =>
   if (!admin) return response;
 
   const settings = await getAllSiteSettings();
-  // Merge with defaults so the response always includes every known key
-  const full = { ...SITE_SETTING_DEFAULTS, ...settings };
+  // Return every known key (defaults filled in); ignore retired keys still stored in the DB.
+  const full: Record<string, string> = {};
+  for (const key of Object.keys(SITE_SETTING_DEFAULTS)) {
+    full[key] = settings[key] ?? SITE_SETTING_DEFAULTS[key];
+  }
   return NextResponse.json(full);
 });
 

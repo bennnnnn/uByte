@@ -7,21 +7,21 @@ import ContactClient from "./ContactClient";
 export const metadata: Metadata = {
   title: "Contact Us — uByte",
   description:
-    "Get help with your uByte account, billing, tutorials, or send feedback. We typically respond within one business day.",
+    "Get help with your uByte account or tutorials, or send feedback. We typically respond within one business day.",
   alternates: { canonical: absoluteUrl("/contact") },
   openGraph: {
     type: "website",
     url: absoluteUrl("/contact"),
     title: "Contact uByte Support",
-    description: "Reach the uByte team for account help, billing questions, bug reports, or feature requests. We respond within one business day.",
+    description: "Reach the uByte team for account help, tutorial questions, bug reports, or feature requests. We respond within one business day.",
     siteName: APP_NAME,
-    images: [{ url: absoluteUrl("/api/og?title=Contact+uByte&description=Support+for+tutorials+accounts+and+billing"), width: 1200, height: 630 }],
+    images: [{ url: absoluteUrl("/api/og?title=Contact+uByte&description=Support+for+tutorials+and+accounts"), width: 1200, height: 630 }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Contact uByte Support",
-    description: "Reach the uByte team for account help, billing questions, or feature requests.",
-    images: [absoluteUrl("/api/og?title=Contact+uByte&description=Support+for+tutorials+accounts+and+billing")],
+    description: "Reach the uByte team for account help, tutorial questions, or feature requests.",
+    images: [absoluteUrl("/api/og?title=Contact+uByte&description=Support+for+tutorials+and+accounts")],
   },
 };
 
@@ -31,7 +31,7 @@ export default function ContactPage() {
     "@type": "ContactPage",
     name: "Contact uByte",
     description:
-      "Contact uByte for tutorial questions, account help, billing support, and product feedback.",
+      "Contact uByte for tutorial questions, account help, and product feedback.",
     url: absoluteUrl("/contact"),
     mainEntity: {
       "@type": "Organization",
@@ -70,8 +70,7 @@ export default function ContactPage() {
         <h1>Contact uByte — Support, Feedback, and Questions</h1>
         <p>
           Get in touch with the uByte team. We typically respond within one
-          business day. You can reach us for general questions, billing and
-          subscription help, bug reports, feature requests, tutorial or lesson
+          business day. You can reach us for general questions, bug reports, feature requests, tutorial or lesson
           issues, account problems, privacy and data requests, or anything else.
         </p>
 
@@ -88,7 +87,6 @@ export default function ContactPage() {
           <h2>Common Topics</h2>
           <ul>
             <li>General question</li>
-            <li>Billing and subscription</li>
             <li>Bug report</li>
             <li>Feature request</li>
             <li>Tutorial or lesson issue</li>

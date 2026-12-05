@@ -10,7 +10,6 @@ import {
   getAdminTutorialAnalytics,
   logAdminAction,
   getStepCheckStats,
-  updateUserPlan,
 } from "@/lib/db";
 import { withErrorHandling, requireAdmin, adminRoute, parseJsonBody } from "@/lib/api-utils";
 import { adminUserActionSchema, parseUserId } from "@/lib/api-schemas";
@@ -43,17 +42,16 @@ export const GET = withErrorHandling("GET /api/admin/users", async (request: Nex
     const stats = await getStepCheckStats(slug);
     return NextResponse.json({ stats });
   }
-  // Paginated user list with optional search + plan + verified filter
+  // Paginated user list with optional search + verified filter
   if (searchParams.has("page") || searchParams.has("search")) {
     if (!perms.includes("users")) {
       return NextResponse.json({ error: "Forbidden — users management permission required" }, { status: 403 });
     }
     const search   = searchParams.get("search")   ?? "";
-    const plan     = searchParams.get("plan")     ?? "";
     const verified = searchParams.get("verified") ?? "";
     const page     = Math.max(1, parseInt(searchParams.get("page")  ?? "1",  10));
     const limit    = Math.min(100, Math.max(1, parseInt(searchParams.get("limit") ?? "25", 10)));
-    const { users, total } = await getAdminUsersPaginated(search, page, limit, plan, verified);
+    const { users, total } = await getAdminUsersPaginated(search, page, limit, verified);
     return NextResponse.json({ users, total, page, limit, totalPages: Math.ceil(total / limit) });
   }
 
@@ -66,13 +64,13 @@ export const GET = withErrorHandling("GET /api/admin/users", async (request: Nex
       return NextResponse.json({ error: "Forbidden — super admin only" }, { status: 403 });
     }
     const users = await getAdminUsers();
-    const header = "id,name,email,xp,streak_days,created_at,last_active_at,is_admin,banned,completed_count,bookmark_count,plan";
+    const header = "id,name,email,xp,streak_days,created_at,last_active_at,is_admin,banned,completed_count,bookmark_count";
     const escape = (v: string | number | boolean | null | undefined) => {
       const s = String(v ?? "");
       return s.includes(",") || s.includes('"') || s.includes("\n") ? `"${s.replace(/"/g, '""')}"` : s;
     };
     const rows = users.map((u) =>
-      [u.id, u.name, u.email, u.xp, u.streak_days, u.created_at, u.last_active_at ?? "", u.is_admin, u.banned, u.completed_count, u.bookmark_count, u.plan ?? "free"].map(escape).join(",")
+      [u.id, u.name, u.email, u.xp, u.streak_days, u.created_at, u.last_active_at ?? "", u.is_admin, u.banned, u.completed_count, u.bookmark_count].map(escape).join(",")
     );
     const csv = [header, ...rows].join("\n");
     return new NextResponse(csv, {
@@ -99,7 +97,7 @@ export const POST = withErrorHandling(
   const parsed = await parseJsonBody(request, adminUserActionSchema);
   if (parsed.error) return parsed.error;
 
-  const { action, plan } = parsed.data;
+  const { action } = parsed.data;
   const userId = parseUserId(parsed.data.userId);
   if (!Number.isInteger(userId) || userId <= 0) {
     return NextResponse.json({ error: "Invalid user ID" }, { status: 400 });
@@ -146,22 +144,6 @@ export const POST = withErrorHandling(
     await logAdminAction(admin.id, "remove_admin", userId);
     return NextResponse.json({ ok: true });
   }
-  if (action === "set_plan") {
-    const allowed = ["free", "pro", "yearly", "monthly"];
-    if (!plan || !allowed.includes(plan)) {
-      return NextResponse.json(
-        {
-          error:
-            "Invalid plan. Use: free | monthly | yearly (Paddle Pro billing) | pro (manual/referral grant).",
-        },
-        { status: 400 },
-      );
-    }
-    await updateUserPlan(userId, plan);
-    await logAdminAction(admin.id, `set_plan:${plan}`, userId);
-    return NextResponse.json({ ok: true });
-  }
-
   return NextResponse.json({ error: "Unknown action" }, { status: 400 });
   }),
 );

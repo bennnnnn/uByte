@@ -14,6 +14,12 @@ import { tutorialCanonicalUrl } from "@/lib/urls";
 import { buildBreadcrumbJsonLd, absoluteUrl } from "@/lib/seo";
 import type { Metadata } from "next";
 
+// Every tutorial is known at build time (content/ + step definitions). Unknown
+// slugs must 404 at routing time: rendering them on demand streams the
+// loading.tsx shell first, so a later notFound() is served as a soft 404
+// (HTTP 200 + noindex) instead of a real 404 status.
+export const dynamicParams = false;
+
 export async function generateStaticParams() {
   const params: { lang: string; slug: string }[] = [];
   for (const lang of ALL_LANGUAGE_KEYS) {
@@ -161,7 +167,7 @@ export default async function TutorialPage({
 
   return (
     <>
-      <script async
+      <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify([jsonLd, breadcrumbJsonLd]),

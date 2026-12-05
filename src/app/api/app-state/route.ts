@@ -21,8 +21,6 @@ function buildProfile(user: Awaited<ReturnType<typeof getUserById>>) {
     theme: user.theme,
     xp: user.xp,
     streak_days: user.streak_days,
-    plan: user.plan ?? "free",
-    subscription_expires_at: user.subscription_expires_at ?? null,
     email_verified: user.email_verified,
     is_admin: user.is_admin,
     onboarding_goal: user.onboarding_goal ?? null,

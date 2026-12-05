@@ -32,7 +32,6 @@
     "@upstash/redis": "^1.37.0",
     "@vercel/analytics": "^1.6.1",
     "ai": "^6.0.116",
-    "bcryptjs": "^3.0.3",
     "canvas-confetti": "^1.9.4",
     "critters": "^0.0.23",
     "gray-matter": "^4.0.3",
@@ -53,7 +52,6 @@
   "devDependencies": {
     "@playwright/test": "^1.58.2",
     "@tailwindcss/postcss": "^4",
-    "@types/bcryptjs": "^2.4.6",
     "@types/canvas-confetti": "^1.9.0",
     "@types/node": "^20",
     "@types/react": "^19",

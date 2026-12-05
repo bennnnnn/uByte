@@ -11,6 +11,8 @@ export const metadata: Metadata = {
   keywords: [...SITE_KEYWORDS, "about uByte", "coding education platform", "free coding tutorials"],
   alternates: { canonical: absoluteUrl("/about") },
   openGraph: {
+    siteName: APP_NAME,
+    locale: "en_US",
     type: "website",
     title: "About uByte",
     description: "Learn why we built uByte and what we believe about learning to code.",
@@ -36,11 +38,11 @@ const VALUES = [
   },
   {
     title: "Free for everyone",
-    body: "Every lesson is free. No paywalls on content. Pro only adds detailed hints and extra guidance for learners who want help without leaving the lesson.",
+    body: "Every lesson is free. No paywalls, no paid tiers, no locked content — for every learner.",
   },
   {
     title: "Help when you want it",
-    body: "The core product stays simple: learn for free, then pay only if you want detailed hints at the exact point where you're stuck.",
+    body: "Every step checks your code instantly and tells you what's off, and tricky steps include a built-in hint — so you can get unstuck without leaving the lesson.",
   },
 ];
 
@@ -67,7 +69,7 @@ export default function AboutPage() {
     "@type": "AboutPage",
     name: `About ${APP_NAME}`,
     description:
-      "Learn why uByte focuses on free interactive coding tutorials with optional paid hints.",
+      "Learn why uByte focuses on free interactive coding tutorials with instant feedback.",
     url: absoluteUrl("/about"),
     mainEntity: buildOrganizationJsonLd(),
   };
@@ -92,7 +94,7 @@ export default function AboutPage() {
           </h1>
           <p className="mt-5 max-w-2xl text-lg text-zinc-600 dark:text-zinc-400">
             uByte is a free, interactive learning platform focused on tutorials across multiple languages.
-            Every lesson runs in your browser. Pay only if you want detailed hints. No fluff.
+            Every lesson runs in your browser. Everything is free. No fluff.
           </p>
         </section>
 
@@ -109,7 +111,7 @@ export default function AboutPage() {
               the fastest path from zero to productive is hands on, in your browser, with immediate feedback.</strong>
             </p>
             <p>
-              That means live code execution, focused lessons, and optional paid hints right inside the tutorial.
+              That means live code execution, focused lessons, and instant feedback right inside the tutorial.
               No setup required — open a browser, start writing code.
             </p>
           </div>

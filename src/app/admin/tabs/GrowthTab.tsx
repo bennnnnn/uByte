@@ -9,7 +9,6 @@ import { useMemo } from "react";
 import { StatCard, SectionCard } from "../components";
 import type { AdminData } from "../hooks";
 import type { AdminGrowthSnapshot } from "@/lib/db/types";
-import { formatAdminPlanLabel } from "../plan-labels";
 
 interface Props {
   data: AdminData;
@@ -24,18 +23,15 @@ export default function GrowthTab({ data }: Props) {
         { label: "Signed up", count: 0, pct: 100, color: "bg-indigo-500" },
         { label: "Activated", count: 0, pct: 0, color: "bg-indigo-400" },
         { label: "Engaged (5+ lessons)", count: 0, pct: 0, color: "bg-violet-500" },
-        { label: "Pro subscriber", count: 0, pct: 0, color: "bg-emerald-500" },
       ];
     }
     const total = growthSnapshot.total_users;
     const activated = growthSnapshot.activated;
     const engaged = growthSnapshot.engaged_5plus;
-    const pro = growthSnapshot.pro_subscribers;
     return [
       { label: "Signed up", count: total, pct: 100, color: "bg-indigo-500" },
       { label: "Activated", count: activated, pct: total > 0 ? Math.round((activated / total) * 100) : 0, color: "bg-indigo-400" },
       { label: "Engaged (5+ lessons)", count: engaged, pct: total > 0 ? Math.round((engaged / total) * 100) : 0, color: "bg-violet-500" },
-      { label: "Pro subscriber", count: pro, pct: total > 0 ? Math.round((pro / total) * 100) : 0, color: "bg-emerald-500" },
     ];
   }, [growthSnapshot]);
 
@@ -46,10 +42,9 @@ export default function GrowthTab({ data }: Props) {
     ? {
         neverStarted: growthSnapshot.never_started_count,
         wentCold: growthSnapshot.went_cold_count,
-        atRiskPro: growthSnapshot.at_risk_pro_count,
         neverStartedSample: growthSnapshot.never_started_sample,
       }
-    : { neverStarted: 0, wentCold: 0, atRiskPro: 0, neverStartedSample: [] as AdminGrowthSnapshot["never_started_sample"] };
+    : { neverStarted: 0, wentCold: 0, neverStartedSample: [] as AdminGrowthSnapshot["never_started_sample"] };
 
   if (hasPermission("growth") && !growthSnapshot) {
     return (
@@ -66,12 +61,12 @@ export default function GrowthTab({ data }: Props) {
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <StatCard label="Total users" value={String(growthSnapshot?.total_users ?? 0)} />
         <StatCard label="Activated" value={String(funnel[1].count)} sub={funnel[1].pct + "% of signups"} />
-        <StatCard label="Pro subscribers" value={String(funnel[3].count)} sub={funnel[3].pct + "% conversion"} />
+        <StatCard label="Engaged" value={String(funnel[2].count)} sub={funnel[2].pct + "% of signups"} />
         <StatCard label="Never started" value={String(churn.neverStarted)} sub="signed up, 0 XP" />
       </div>
 
       {/* ── Conversion funnel ─────────────────────────────────────────────── */}
-      <SectionCard title="Conversion funnel" description="From signup to paid subscriber.">
+      <SectionCard title="Conversion funnel" description="From signup to engaged learner.">
         <div className="space-y-3">
           {funnel.map((step) => (
             <div key={step.label} className="flex items-center gap-2 sm:gap-4">
@@ -120,7 +115,7 @@ export default function GrowthTab({ data }: Props) {
 
       {/* ── Churn signals ─────────────────────────────────────────────────── */}
       <SectionCard title="Churn signals" description="Users who may need re-engagement.">
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-2">
           <ChurnCard
             label="Never started"
             count={churn.neverStarted}
@@ -133,12 +128,6 @@ export default function GrowthTab({ data }: Props) {
             description="Had progress, inactive 14+ days"
             color="orange"
           />
-          <ChurnCard
-            label="At-risk Pro"
-            count={churn.atRiskPro}
-            description="Pro subscriber, inactive 7+ days"
-            color="red"
-          />
         </div>
 
         {churn.neverStartedSample.length > 0 && (
@@ -150,8 +139,7 @@ export default function GrowthTab({ data }: Props) {
                   <tr>
                     <Th align="left">Name</Th>
                     <Th align="left">Email</Th>
-                    <Th>Joined</Th>
-                    <Th last>Plan</Th>
+                    <Th last>Joined</Th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
@@ -159,15 +147,7 @@ export default function GrowthTab({ data }: Props) {
                     <tr key={u.id} className="hover:bg-zinc-50/80 dark:hover:bg-zinc-800/40">
                       <td className="py-2 pr-4 font-medium text-zinc-900 dark:text-zinc-100">{u.name}</td>
                       <td className="py-2 pr-4 text-zinc-500 dark:text-zinc-400">{u.email}</td>
-                      <td className="py-2 pr-4 text-right text-zinc-400">{u.created_at?.slice(0, 10)}</td>
-                      <td className="py-2 text-right">
-                        <span
-                          title={formatAdminPlanLabel(u.plan)}
-                          className="inline-block max-w-[10rem] truncate rounded-full bg-zinc-100 px-2 py-0.5 text-[10px] font-semibold text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300"
-                        >
-                          {formatAdminPlanLabel(u.plan)}
-                        </span>
-                      </td>
+                      <td className="py-2 text-right text-zinc-400">{u.created_at?.slice(0, 10)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -185,12 +165,11 @@ function ChurnCard({ label, count, description, color }: {
   label: string;
   count: number;
   description: string;
-  color: "amber" | "orange" | "red";
+  color: "amber" | "orange";
 }) {
   const colorMap = {
     amber:  "bg-amber-50 border-amber-200 text-amber-700 dark:bg-amber-950/30 dark:border-amber-800 dark:text-amber-400",
     orange: "bg-amber-50 border-amber-200 text-amber-700 dark:bg-amber-950/30 dark:border-amber-800 dark:text-amber-400",
-    red:    "bg-red-50 border-red-200 text-red-700 dark:bg-red-950/30 dark:border-red-800 dark:text-red-400",
   };
   return (
     <div className={`rounded-xl border p-4 ${colorMap[color]}`}>

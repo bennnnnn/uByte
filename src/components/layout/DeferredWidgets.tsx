@@ -8,7 +8,6 @@
  */
 import dynamic from "next/dynamic";
 
-const ReferralTracker      = dynamic(() => import("@/components/ReferralTracker"),       { ssr: false, loading: () => null });
 const PostHogProvider      = dynamic(() => import("@/components/PostHogProvider"),       { ssr: false, loading: () => null });
 const GoogleOneTap         = dynamic(() => import("@/components/GoogleOneTap"),          { ssr: false, loading: () => null });
 const OnboardingChecklist  = dynamic(() => import("@/components/OnboardingChecklist"),   { ssr: false, loading: () => null });
@@ -17,7 +16,6 @@ const PushPermissionBanner = dynamic(() => import("@/components/PushPermissionBa
 export default function DeferredWidgets() {
   return (
     <>
-      <ReferralTracker />
       <PostHogProvider />
       <GoogleOneTap />
       <OnboardingChecklist />

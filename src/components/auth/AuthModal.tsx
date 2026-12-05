@@ -3,13 +3,12 @@
 import { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/components/AuthProvider";
-import { Button, Card, Input } from "@/components/ui";
-import AuthFormFields from "@/components/auth/AuthFormFields";
-import { apiFetch } from "@/lib/api-client";
-import { submitEmailAuth } from "@/lib/auth-client";
-import { PASSWORD_POLICY_MESSAGE, isValidPassword } from "@/lib/password-policy";
+import { Card } from "@/components/ui";
+import FormError from "@/components/ui/FormError";
+import GoogleIcon from "@/components/auth/GoogleIcon";
+import { buildGoogleAuthHref, type AuthPageMode } from "@/lib/auth-redirect";
 
 const GSI_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? "";
 const GSI_SCRIPT = "https://accounts.google.com/gsi/client";
@@ -31,35 +30,30 @@ declare global {
   }
 }
 
-type ModalMode = "login" | "signup" | "forgot";
-
 interface Props {
   onClose: () => void;
-  /** When true, open in signup mode (e.g. from banner link /?signup=1). */
-  initialMode?: "login" | "signup";
+  /** When "signup", show sign-up copy (e.g. from banner link /?signup=1). */
+  initialMode?: AuthPageMode;
 }
 
 export default function AuthModal({ onClose, initialMode }: Props) {
-  const { login, signup, loginWithGoogle } = useAuth();
+  const { loginWithGoogle } = useAuth();
   const router = useRouter();
-  const [mode, setMode] = useState<ModalMode>(initialMode ?? "login");
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const pathname = usePathname();
+  const [mode, setMode] = useState<AuthPageMode>(initialMode ?? "login");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [forgotDone, setForgotDone] = useState(false);
-  /** Email signup succeeded — user must sign in explicitly (no auto session). */
-  const [signupAwaitingLogin, setSignupAwaitingLogin] = useState(false);
   const gsiInitialized = useRef(false);
   const credentialHandlerRef = useRef<(credential: string) => Promise<void>>(async () => {});
-  const firstInputRef = useRef<HTMLInputElement>(null);
+  const googleButtonRef = useRef<HTMLAnchorElement>(null);
+  const modalRef = useRef<HTMLDivElement>(null);
+
+  // Return to the page the modal was opened from after the Google redirect flow.
+  const googleHref = buildGoogleAuthHref(mode, pathname);
 
   useEffect(() => {
-    firstInputRef.current?.focus();
-  }, [mode]);
-
-  const modalRef = useRef<HTMLDivElement>(null);
+    googleButtonRef.current?.focus();
+  }, []);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -98,22 +92,9 @@ export default function AuthModal({ onClose, initialMode }: Props) {
     };
   }, [loginWithGoogle, onClose, router]);
 
-  function reset() {
-    setName("");
-    setEmail("");
-    setPassword("");
-    setError("");
-    setForgotDone(false);
-    setSignupAwaitingLogin(false);
-  }
-  function switchMode(m: ModalMode) {
-    setMode(m);
-    reset();
-  }
-
+  // Google One Tap — shown alongside the regular "Continue with Google" button.
   useEffect(() => {
-    if (!GSI_CLIENT_ID || mode === "forgot") return;
-    if (gsiInitialized.current) return;
+    if (!GSI_CLIENT_ID || gsiInitialized.current) return;
 
     function init() {
       if (!window.google?.accounts?.id || gsiInitialized.current) return;
@@ -142,63 +123,9 @@ export default function AuthModal({ onClose, initialMode }: Props) {
     return () => {
       script.remove();
     };
-  }, [mode]);
+  }, []);
 
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setError("");
-    setSubmitting(true);
-
-    if (mode === "forgot") {
-      try {
-        const res = await apiFetch("/api/auth/forgot-password", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email }),
-        });
-        if (!res.ok) {
-          const data = await res.json();
-          setError(data.error || "Something went wrong.");
-        } else {
-          setForgotDone(true);
-        }
-      } catch {
-        setError("Network error. Please try again.");
-      }
-      setSubmitting(false);
-      return;
-    }
-
-    if (mode === "signup" && !isValidPassword(password)) {
-      setError(PASSWORD_POLICY_MESSAGE);
-      setSubmitting(false);
-      return;
-    }
-
-    const err = await submitEmailAuth(mode, { name, email, password }, { login, signup });
-
-    setSubmitting(false);
-    if (err) {
-      setError(err);
-    } else if (mode === "signup") {
-      setSignupAwaitingLogin(true);
-    } else {
-      onClose();
-    }
-  }
-
-  async function handlePostSignupLogin() {
-    setError("");
-    setSubmitting(true);
-    const err = await login(email, password);
-    setSubmitting(false);
-    if (err) {
-      setError(err);
-      return;
-    }
-    onClose();
-    router.push("/onboarding");
-  }
+  const isSignup = mode === "signup";
 
   return createPortal(
     <div
@@ -223,22 +150,12 @@ export default function AuthModal({ onClose, initialMode }: Props) {
                 id="auth-modal-title"
                 className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-100"
               >
-                {mode === "login"
-                  ? "Welcome back"
-                  : mode === "signup"
-                    ? signupAwaitingLogin
-                      ? "Account created"
-                      : "Create account"
-                    : "Reset password"}
+                {isSignup ? "Create your free account" : "Welcome back"}
               </h2>
               <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
-                {mode === "forgot"
-                  ? "We never reveal whether an email is registered. If yours is on file, we’ll send instructions."
-                  : mode === "signup"
-                    ? signupAwaitingLogin
-                      ? "Sign in with the same email and password to continue."
-                      : "Every lesson is free. Pay only if you want detailed hints."
-                    : "Sign in to continue to uByte."}
+                {isSignup
+                  ? "Every lesson is free. No credit card, no catch — just sign up with Google."
+                  : "Sign in with Google to continue to uByte."}
               </p>
             </div>
             <button
@@ -253,144 +170,44 @@ export default function AuthModal({ onClose, initialMode }: Props) {
             </button>
           </div>
 
-          {mode === "forgot" ? (
-            forgotDone ? (
-              <div className="rounded-xl bg-emerald-50 p-5 text-center dark:bg-emerald-950/30">
-                <div className="mb-3 text-3xl">✉️</div>
-                <p className="text-sm text-zinc-700 dark:text-zinc-300">
-                  If <strong className="break-all font-medium">{email}</strong> is registered, look for an email soon
-                  (check spam). If nothing arrives, try Google sign-in or confirm the address you used.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => switchMode("login")}
-                  className="mt-4 text-sm font-medium text-indigo-600 hover:text-indigo-700 dark:text-indigo-400"
-                >
-                  Back to sign in
-                </button>
-              </div>
-            ) : (
-              <>
-                {error && (
-                  <div role="alert" className="mb-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700 dark:bg-red-950/50 dark:text-red-300">
-                    {error}
-                  </div>
-                )}
-                <form onSubmit={handleSubmit} className="space-y-4">
-                  <div>
-                    <label htmlFor="forgot-email" className="mb-1.5 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
-                      Email
-                    </label>
-                    <Input
-                      ref={firstInputRef}
-                      id="forgot-email"
-                      type="email"
-                      required
-                      value={email}
-                      onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)}
-                      placeholder="you@example.com"
-                      className="rounded-xl bg-zinc-50/80 dark:bg-zinc-800/80"
-                    />
-                  </div>
-                  <Button
-                    type="submit"
-                    disabled={submitting}
-                    size="lg"
-                    className="w-full"
-                  >
-                    {submitting ? "Sending…" : "Request reset link"}
-                  </Button>
-                </form>
-                <button
-                  type="button"
-                  onClick={() => switchMode("login")}
-                  className="mt-4 w-full text-center text-sm text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-400"
-                >
-                  Back to sign in
-                </button>
-              </>
-            )
-          ) : mode === "signup" && signupAwaitingLogin ? (
-            <div className="space-y-4">
-              <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-center dark:border-emerald-900/50 dark:bg-emerald-950/25">
-                <div className="text-2xl" aria-hidden>✓</div>
-                <p className="mt-2 text-sm font-medium text-emerald-900 dark:text-emerald-200">You&apos;re registered</p>
-              </div>
-              {error && (
-                <div role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700 dark:bg-red-950/50 dark:text-red-300">
-                  {error}
-                </div>
-              )}
-              <div>
-                <label htmlFor="modal-post-email" className="mb-1.5 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
-                  Email
-                </label>
-                <Input
-                  id="modal-post-email"
-                  type="email"
-                  readOnly
-                  autoComplete="email"
-                  value={email}
-                  className="rounded-xl bg-zinc-100 dark:bg-zinc-900"
-                />
-              </div>
-              <div>
-                <label htmlFor="modal-post-password" className="mb-1.5 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
-                  Password
-                </label>
-                <Input
-                  id="modal-post-password"
-                  type="password"
-                  autoComplete="current-password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="rounded-xl bg-zinc-50/80 dark:bg-zinc-800/80"
-                />
-              </div>
-              <Button
-                type="button"
-                onClick={() => void handlePostSignupLogin()}
-                disabled={submitting}
-                size="lg"
-                className="w-full"
-              >
-                {submitting ? "Signing in…" : "Sign in and continue"}
-              </Button>
-              <button
-                type="button"
-                onClick={() => switchMode("login")}
-                className="w-full text-center text-sm text-zinc-500 hover:text-zinc-700 dark:text-zinc-400"
-              >
-                Use a different account
-              </button>
+          {error && (
+            <div className="mb-4">
+              <FormError>{error}</FormError>
             </div>
-          ) : (
-            <>
-              <AuthFormFields
-                mode={mode}
-                name={name}
-                email={email}
-                password={password}
-                onNameChange={setName}
-                onEmailChange={setEmail}
-                onPasswordChange={setPassword}
-                error={error}
-                submitting={submitting}
-                onSubmit={handleSubmit}
-                onSwitchMode={(m) => switchMode(m)}
-                onForgot={() => switchMode("forgot")}
-                inputClassName="rounded-xl bg-zinc-50/80 dark:bg-zinc-800/80"
-                firstInputRef={firstInputRef}
-              />
-
-              <p className="mt-4 text-center text-xs text-zinc-400 dark:text-zinc-500">
-                By continuing, you agree to our{" "}
-                <Link href="/terms" className="underline hover:text-zinc-600 dark:hover:text-zinc-300">Terms</Link>
-                {" "}and{" "}
-                <Link href="/privacy" className="underline hover:text-zinc-600 dark:hover:text-zinc-300">Privacy Policy</Link>.
-              </p>
-            </>
           )}
+
+          <a
+            ref={googleButtonRef}
+            href={googleHref}
+            aria-disabled={submitting || undefined}
+            className={`flex w-full items-center justify-center gap-3 rounded-xl border border-zinc-200 bg-surface-page px-4 py-3.5 text-sm font-semibold text-zinc-700 shadow-sm transition-colors hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:border-zinc-700 dark:bg-surface-page dark:text-zinc-200 dark:hover:bg-zinc-800 ${
+              submitting ? "pointer-events-none opacity-50" : ""
+            }`}
+          >
+            <GoogleIcon className="h-5 w-5 shrink-0" />
+            {submitting ? "Signing in…" : "Continue with Google"}
+          </a>
+
+          <p className="mt-4 text-center text-sm text-zinc-500 dark:text-zinc-400">
+            {isSignup ? "Already have an account? " : "No account? "}
+            <button
+              type="button"
+              onClick={() => {
+                setError("");
+                setMode(isSignup ? "login" : "signup");
+              }}
+              className="font-semibold text-indigo-600 hover:text-indigo-700 dark:text-indigo-400"
+            >
+              {isSignup ? "Sign in" : "Sign up"}
+            </button>
+          </p>
+
+          <p className="mt-4 text-center text-xs text-zinc-400 dark:text-zinc-500">
+            By continuing, you agree to our{" "}
+            <Link href="/terms" className="underline hover:text-zinc-600 dark:hover:text-zinc-300">Terms</Link>
+            {" "}and{" "}
+            <Link href="/privacy" className="underline hover:text-zinc-600 dark:hover:text-zinc-300">Privacy Policy</Link>.
+          </p>
         </div>
       </Card>
     </div>,

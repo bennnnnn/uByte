@@ -1,4 +1,5 @@
 import { getSql } from "./client";
+import { getMaxAiCallsPerDay } from "./site-settings";
 
 const TABLE_MISSING = "42P01";
 
@@ -6,14 +7,9 @@ async function ensureAiUsageTables(): Promise<void> {
   /* schema via npm run migrate */
 }
 
-const MAX_AI_CALLS_PER_DAY = 200;
 const COOLDOWN_SECONDS = 10;
 
-export const AI_QUOTA_DAILY = MAX_AI_CALLS_PER_DAY;
 export const AI_COOLDOWN_SECONDS = COOLDOWN_SECONDS;
-
-/** AI hints: free users get 5 lifetime hints, then they must upgrade to Pro. */
-export const FREE_HINT_LIMIT = 5;
 
 /** Get today's usage count for user. Returns 0 if no row or table missing. */
 export async function getTodayAiUsageCount(userId: number): Promise<number> {
@@ -33,7 +29,7 @@ export async function getTodayAiUsageCount(userId: number): Promise<number> {
   }
 }
 
-/** Increment today's usage by 1. Call after a successful AI feedback request. */
+/** Increment today's usage by 1. Call after a successful AI call. */
 export async function incrementTodayAiUsage(userId: number): Promise<void> {
   const sql = getSql();
   async function doInsert() {
@@ -53,29 +49,13 @@ export async function incrementTodayAiUsage(userId: number): Promise<void> {
   }
 }
 
-/** Total AI hints used by a user across all time (sums every day in ai_usage_daily). */
-export async function getLifetimeAiHintCount(userId: number): Promise<number> {
-  const sql = getSql();
-  try {
-    const [row] = await sql`
-      SELECT COALESCE(SUM(count), 0)::int AS total
-      FROM ai_usage_daily
-      WHERE user_id = ${userId}
-    `;
-    return (row?.total as number) ?? 0;
-  } catch (err: unknown) {
-    if ((err as { code?: string })?.code === TABLE_MISSING) {
-      await ensureAiUsageTables();
-      return 0;
-    }
-    throw err;
-  }
-}
-
-/** Check if user can make an AI call (under quota). */
+/**
+ * Check if user can make an AI call (under quota). The daily limit is the
+ * admin-editable `max_ai_calls_per_day` site setting (default 200).
+ */
 export async function canMakeAiCall(userId: number): Promise<{ allowed: boolean; used: number; limit: number }> {
-  const used = await getTodayAiUsageCount(userId);
-  return { allowed: used < MAX_AI_CALLS_PER_DAY, used, limit: MAX_AI_CALLS_PER_DAY };
+  const [used, limit] = await Promise.all([getTodayAiUsageCount(userId), getMaxAiCallsPerDay()]);
+  return { allowed: used < limit, used, limit };
 }
 
 /** Get last AI call time for cooldown. Returns null if never or table missing. */
@@ -96,7 +76,7 @@ export async function getLastAiCallAt(userId: number): Promise<Date | null> {
   }
 }
 
-/** Set last AI call time (call after successful AI feedback). */
+/** Set last AI call time (call after a successful AI call). */
 export async function setLastAiCallAt(userId: number): Promise<void> {
   const sql = getSql();
   async function doUpsert() {

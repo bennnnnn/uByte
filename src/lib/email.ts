@@ -6,10 +6,9 @@
  * @see https://resend.com/docs
  *
  * Onboarding drip sequence (triggered by /api/cron/onboarding-drip):
- *   Day 0 (email signup) → sendWelcomeEmail(..., verifyToken) — one email: welcome + confirm link
- *   Day 0 (Google)       → sendWelcomeEmail — welcome only (Google already verified the address)
+ *   Day 0 (Google sign-up) → sendWelcomeEmail — welcome only (Google already verified the address)
  *   Day 3           → sendDay3Email             — motivate, suggest first tutorial
- *   Day 7           → sendDay7Email             — one week in, reinforce the habit + hint upsell
+ *   Day 7           → sendDay7Email             — one week in, reinforce the habit
  */
 import { createHash } from "crypto";
 import { Resend } from "resend";
@@ -140,102 +139,40 @@ export async function sendGoogleLinkedEmail(
     html: `
       <div style="font-family:sans-serif;max-width:480px;margin:auto">
         <h2 style="color:#4f46e5">Google sign-in linked</h2>
-        <p>Hi ${name},</p>
-        <p>Google sign-in has been linked to your uByte account. You can now sign in with either your password or Google.</p>
-        <p style="color:#dc2626;font-weight:600">If you didn't do this, your account may be compromised. Change your password immediately.</p>
-        <a href="${siteUrl}/settings" style="display:inline-block;margin:16px 0;padding:12px 24px;background:#dc2626;color:#fff;border-radius:8px;text-decoration:none;font-weight:600">Secure my account</a>
+        <p>Hi ${escapeHtml(name)},</p>
+        <p>Google sign-in has been linked to your uByte account. uByte now uses Google sign-in only, so use <strong>Continue with Google</strong> with this Google account from now on — your progress, XP, and streaks are all still here.</p>
+        <p style="color:#dc2626;font-weight:600">If you didn't do this, contact us right away so we can secure your account.</p>
+        <a href="${siteUrl}/contact" style="display:inline-block;margin:16px 0;padding:12px 24px;background:#dc2626;color:#fff;border-radius:8px;text-decoration:none;font-weight:600">Contact support</a>
         <p style="color:#6b7280;font-size:12px">You're receiving this because a Google account was linked to your uByte account.</p>
       </div>
     `,
   }, { context: "sendGoogleLinkedEmail" });
 }
 
-export async function sendVerificationEmail(
-  to: string,
-  name: string,
-  token: string
-): Promise<void> {
-  const resend = getResend();
-  if (!resend) {
-    logMissingResendApiKey("sendVerificationEmail");
-    if (process.env.NODE_ENV !== "production") {
-      console.info(`[email] verify-email token for ${to}: ${token}`);
-    }
-    return;
-  }
-
-  const safeName = escapeHtml(name);
-  const link = `${BASE_URL}/verify-email?token=${token}`;
-  await sendEmail(resend, {
-    from: FROM,
-    to,
-    subject: "Verify your email — uByte",
-    html: `
-      <div style="font-family:sans-serif;max-width:480px;margin:auto">
-        <h2 style="color:#4f46e5">Verify your email</h2>
-        <p>Hi ${safeName},</p>
-        <p>Click the button below to verify your email address.</p>
-        <a href="${link}" style="display:inline-block;margin:16px 0;padding:12px 24px;background:#4f46e5;color:#fff;border-radius:8px;text-decoration:none;font-weight:600">Verify email</a>
-        <p style="color:#6b7280;font-size:13px">If you didn't sign up for uByte, you can safely ignore this email.</p>
-        <p style="color:#6b7280;font-size:12px">Or copy this link: ${link}</p>
-      </div>
-    `,
-  }, { context: "sendVerificationEmail", idempotencyKey: idempotencyKey("verify-email", token) });
-}
-
 // ─── Onboarding drip ────────────────────────────────────────────────────────
 
-/**
- * Day 0 — sent immediately after successful signup.
- * @param emailVerificationToken When set (email/password signup), the confirm link is included in this same email so a second Resend call cannot fail silently while the welcome still arrives.
- */
+/** Day 0 — sent immediately after a new account is created with Google sign-in. */
 export async function sendWelcomeEmail(
   to: string,
-  name: string,
-  emailVerificationToken?: string
+  name: string
 ): Promise<void> {
   const resend = getResend();
   if (!resend) {
     logMissingResendApiKey("sendWelcomeEmail");
-    if (process.env.NODE_ENV !== "production" && emailVerificationToken) {
-      console.info(`[email] signup verify link for ${to}: ${BASE_URL}/verify-email?token=${emailVerificationToken}`);
-    }
     return;
   }
 
   const firstName = escapeHtml(name.split(" ")[0]);
-  const verifyLink = emailVerificationToken
-    ? `${BASE_URL}/verify-email?token=${emailVerificationToken}`
-    : "";
-  const verifyBlock =
-    emailVerificationToken && verifyLink
-      ? `
-          <div style="background:#eef2ff;border:1px solid #c7d2fe;border-radius:10px;padding:20px;margin-bottom:24px;text-align:center">
-            <p style="margin:0 0 8px;font-weight:700;color:#4338ca;font-size:15px">Confirm your email</p>
-            <p style="margin:0 0 16px;color:#64748b;font-size:14px;line-height:1.5">One tap so we know this inbox is yours. You can start lessons before or after — this just secures your account.</p>
-            <a href="${verifyLink}" style="display:inline-block;padding:12px 24px;background:#4f46e5;color:#fff;border-radius:8px;text-decoration:none;font-weight:600">Verify my email</a>
-            <p style="margin:14px 0 0;color:#94a3b8;font-size:11px;word-break:break-all">Or paste this link:<br>${escapeHtml(verifyLink)}</p>
-          </div>`
-      : "";
-
-  const idempotency =
-    emailVerificationToken != null && emailVerificationToken.length > 0
-      ? idempotencyKey("signup-welcome", emailVerificationToken)
-      : idempotencyKey("welcome", to);
-
   await sendEmail(resend, {
     from: FROM,
     to,
-    subject: emailVerificationToken
-      ? `Welcome to uByte, ${firstName}! — confirm your email 🚀`
-      : `Welcome to uByte, ${firstName}! 🚀 Your first lesson is free`,
+    subject: `Welcome to uByte, ${firstName}! 🚀 Your first lesson is free`,
     html: `
       <div style="font-family:sans-serif;max-width:520px;margin:auto;color:#18181b">
         <div style="background:#4f46e5;padding:32px;border-radius:12px 12px 0 0;text-align:center">
           <span style="color:#fff;font-size:28px;font-weight:800;letter-spacing:-1px">uByte</span>
         </div>
         <div style="background:#f9fafb;padding:32px;border-radius:0 0 12px 12px;border:1px solid #e5e7eb;border-top:none">
-          ${verifyBlock}
           <h2 style="margin:0 0 8px">Hey ${firstName}, welcome aboard! 👋</h2>
           <p style="color:#6b7280">You just joined uByte. Every lesson is free, runs in your browser, and is built to get you writing code fast.</p>
           <table style="width:100%;border-collapse:collapse;margin:20px 0">
@@ -249,7 +186,7 @@ export async function sendWelcomeEmail(
             </td></tr>
             <tr><td style="padding:10px 0">
               <strong>💡 Help When You Want It</strong><br>
-              <span style="color:#6b7280;font-size:14px">Need extra support? Detailed hints are available later as an optional paid upgrade.</span>
+              <span style="color:#6b7280;font-size:14px">Every step checks your code instantly, and tricky steps include a built-in hint.</span>
             </td></tr>
           </table>
           <div style="text-align:center;margin:24px 0">
@@ -259,7 +196,7 @@ export async function sendWelcomeEmail(
         </div>
       </div>
     `,
-  }, { context: "sendWelcomeEmail", idempotencyKey: idempotency });
+  }, { context: "sendWelcomeEmail", idempotencyKey: idempotencyKey("welcome", to) });
 }
 
 /** Day 1 — 24h check-in: reinforce the value and nudge to complete first lesson. */
@@ -293,7 +230,7 @@ export async function sendDay1Email(to: string, name: string): Promise<void> {
               </td></tr>
               <tr><td style="padding:8px 0">
                 <a href="${BASE_URL}/tutorial" style="color:#4f46e5;font-weight:600;text-decoration:none">💡 See how hints work</a>
-                <span style="color:#9ca3af;font-size:13px;display:block">Lessons are free. Upgrade only if you want detailed hints later on.</span>
+                <span style="color:#9ca3af;font-size:13px;display:block">Everything on uByte is free — every lesson, every language.</span>
               </td></tr>
             </table>
           </div>
@@ -331,7 +268,7 @@ export async function sendDay3Email(to: string, name: string): Promise<void> {
             <p style="color:#6b7280;margin:0 0 16px;font-size:14px">Pick a language, open the first tutorial step, and run your first piece of code. The feeling of seeing it work is addictive.</p>
             <a href="${BASE_URL}/tutorial/go" style="display:inline-block;padding:12px 24px;background:#4f46e5;color:#fff;border-radius:8px;text-decoration:none;font-weight:600;font-size:14px">Open tutorials →</a>
           </div>
-          <p style="color:#6b7280;font-size:14px">Every lesson is free, and if you ever get stuck you can unlock detailed hints later without leaving the lesson.</p>
+          <p style="color:#6b7280;font-size:14px">Every lesson is free, and tricky steps include a built-in hint if you get stuck.</p>
           <a href="${BASE_URL}/tutorial" style="color:#4f46e5;font-size:14px">See how hints work →</a>
           <hr style="border:none;border-top:1px solid #e5e7eb;margin:24px 0">
           ${unsubFooter(to)}
@@ -366,7 +303,7 @@ export async function sendDay7Email(to: string, name: string): Promise<void> {
           </div>
           <div style="background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:20px;margin:16px 0">
             <p style="margin:0 0 4px;font-weight:700">💡 Want extra help?</p>
-            <p style="color:#6b7280;margin:0 0 16px;font-size:14px">Lessons stay free. Pro is only for learners who want detailed hints and extra guidance without switching tabs.</p>
+            <p style="color:#6b7280;margin:0 0 16px;font-size:14px">Stuck on a step? The feedback tells you what's off, and tricky steps include a hint — free, like everything else on uByte.</p>
             <a href="${BASE_URL}/tutorial" style="color:#4f46e5;font-size:14px;font-weight:600">Continue learning →</a>
           </div>
           <hr style="border:none;border-top:1px solid #e5e7eb;margin:24px 0">
@@ -443,9 +380,6 @@ export async function sendWeeklyDigestEmail(opts: {
               <tr>
                 <td style="padding:4px 0"><a href="${BASE_URL}/leaderboard" style="color:#4f46e5;text-decoration:none">🏆 See the leaderboard</a></td>
               </tr>
-              <tr>
-                <td style="padding:4px 0"><a href="${BASE_URL}/tutorial" style="color:#4f46e5;text-decoration:none">💡 Learn how paid hints work</a></td>
-              </tr>
             </table>
           </div>
 
@@ -454,57 +388,6 @@ export async function sendWeeklyDigestEmail(opts: {
       </div>
     `,
   }, { context: "sendWeeklyDigestEmail" });
-}
-
-/** Sent after a user successfully upgrades to Pro or Yearly. */
-export async function sendUpgradeEmail(
-  to: string,
-  name: string,
-  plan: string
-): Promise<void> {
-  const resend = getResend();
-  if (!resend) return;
-
-  const firstName = name.split(" ")[0];
-  const planLabel = plan.includes("yearly") ? "Yearly Pro" : "Monthly Pro";
-  await sendEmail(resend, {
-    from: FROM,
-    to,
-    subject: `Welcome to ${planLabel}, ${firstName}! 🎉 — uByte`,
-    html: `
-      <div style="font-family:sans-serif;max-width:520px;margin:auto;color:#18181b">
-        <div style="background:#4f46e5;padding:32px;border-radius:12px 12px 0 0;text-align:center">
-          <span style="color:#fff;font-size:28px;font-weight:800;letter-spacing:-1px">uByte</span>
-        </div>
-        <div style="background:#f9fafb;padding:32px;border-radius:0 0 12px 12px;border:1px solid #e5e7eb;border-top:none">
-          <h2 style="margin:0 0 8px">You're officially Pro, ${firstName}! 🚀</h2>
-          <p style="color:#6b7280">Your <strong>${planLabel}</strong> is now active. Here's what you just unlocked:</p>
-          <table style="width:100%;border-collapse:collapse;margin:20px 0">
-            <tr><td style="padding:10px 0;border-bottom:1px solid #e5e7eb">
-              <strong>💡 Hints when you're stuck</strong><br>
-              <span style="color:#6b7280;font-size:14px">Hit a wall in any lesson and ask for a detailed hint without leaving the page.</span>
-            </td></tr>
-            <tr><td style="padding:10px 0;border-bottom:1px solid #e5e7eb">
-              <strong>🧭 Extra guidance inside lessons</strong><br>
-              <span style="color:#6b7280;font-size:14px">Get unstuck faster with more context while you work through the tutorial flow.</span>
-            </td></tr>
-            <tr><td style="padding:10px 0;border-bottom:1px solid #e5e7eb">
-              <strong>📚 All lessons still included</strong><br>
-              <span style="color:#6b7280;font-size:14px">Your upgrade adds help, not paywalls. Every tutorial stays available across all 9 languages.</span>
-            </td></tr>
-            <tr><td style="padding:10px 0">
-              <strong>⚡ Faster momentum</strong><br>
-              <span style="color:#6b7280;font-size:14px">Spend less time stuck and more time finishing lessons, building streaks, and moving forward.</span>
-            </td></tr>
-          </table>
-          <div style="text-align:center;margin:24px 0">
-            <a href="${BASE_URL}" style="display:inline-block;padding:14px 28px;background:#4f46e5;color:#fff;border-radius:8px;text-decoration:none;font-weight:700;font-size:15px">Start learning →</a>
-          </div>
-          <p style="color:#9ca3af;font-size:12px;text-align:center">You're receiving this because you just upgraded to ${planLabel} on uByte.</p>
-        </div>
-      </div>
-    `,
-  }, { context: "sendUpgradeEmail" });
 }
 
 /** Day 14 — win-back for users who haven't logged in since signup week. */
@@ -530,8 +413,8 @@ export async function sendDay14WinBackEmail(to: string, name: string): Promise<v
             <p style="color:#6b7280;margin:0 0 16px;font-size:14px">Even 10 minutes a day adds up. Start with one lesson — that's all it takes to build momentum again.</p>
             <a href="${BASE_URL}/tutorial/go" style="display:inline-block;padding:12px 24px;background:#4f46e5;color:#fff;border-radius:8px;text-decoration:none;font-weight:600;font-size:14px">Resume my journey →</a>
           </div>
-          <p style="color:#6b7280;font-size:14px">Need a little help once you're back? Lessons stay free, and detailed hints are there if you want them.</p>
-          <a href="${BASE_URL}/tutorial" style="color:#4f46e5;font-size:14px;font-weight:600">See hint pricing →</a>
+          <p style="color:#6b7280;font-size:14px">Need a little help once you're back? Everything is free, and instant feedback on every step helps you get unstuck.</p>
+          <a href="${BASE_URL}/tutorial" style="color:#4f46e5;font-size:14px;font-weight:600">See how hints work →</a>
           <hr style="border:none;border-top:1px solid #e5e7eb;margin:24px 0">
           ${unsubFooter(to)}
         </div>
@@ -564,7 +447,7 @@ export async function sendDay30WinBackEmail(to: string, name: string): Promise<v
             <table style="width:100%;border-collapse:collapse;font-size:14px;color:#6b7280">
               <tr><td style="padding:6px 0;border-bottom:1px solid #f3f4f6">📖 Interactive coding lessons in 9 languages</td></tr>
               <tr><td style="padding:6px 0;border-bottom:1px solid #f3f4f6">💾 Saved progress, bookmarks, and streaks</td></tr>
-              <tr><td style="padding:6px 0">💡 Optional detailed hints when you want extra help</td></tr>
+              <tr><td style="padding:6px 0">✅ Instant feedback on every step</td></tr>
             </table>
           </div>
           <div style="text-align:center;margin:24px 0">
@@ -578,130 +461,6 @@ export async function sendDay30WinBackEmail(to: string, name: string): Promise<v
     `,
   }, { context: "sendDay30WinBackEmail" });
 }
-
-/** Trial ending soon — sent 2 days before trial expiry. */
-export async function sendTrialEndingEmail(
-  to: string,
-  name: string,
-  daysLeft: number,
-  plan: "trial" | "trial_yearly"
-): Promise<void> {
-  const resend = getResend();
-  if (!resend) return;
-
-  const firstName = name.split(" ")[0];
-  const planType = plan === "trial_yearly" ? "Yearly" : "Monthly";
-  const isUrgent = daysLeft <= 1;
-
-  await sendEmail(resend, {
-    from: FROM,
-    to,
-    subject: isUrgent
-      ? `⚠️ Your uByte trial ends tomorrow — subscribe to keep access`
-      : `Your uByte free trial ends in ${daysLeft} days`,
-    html: `
-      <div style="font-family:sans-serif;max-width:520px;margin:auto;color:#18181b">
-        <div style="background:${isUrgent ? "#b45309" : "#4f46e5"};padding:24px 32px;border-radius:12px 12px 0 0">
-          <span style="color:#fff;font-size:22px;font-weight:800">uByte</span>
-          <p style="color:${isUrgent ? "#fde68a" : "#c7d2fe"};margin:4px 0 0;font-size:13px">
-            ${isUrgent ? "Trial ending tomorrow" : `Trial ending in ${daysLeft} days`}
-          </p>
-        </div>
-        <div style="background:#f9fafb;padding:32px;border-radius:0 0 12px 12px;border:1px solid #e5e7eb;border-top:none">
-          <h2 style="margin:0 0 8px">${isUrgent ? `⚠️ Last day, ${firstName}!` : `Hey ${firstName}, your trial is almost up`}</h2>
-          <p style="color:#6b7280">
-            Your 7-day free trial ${isUrgent ? "ends tomorrow" : `ends in ${daysLeft} days`}.
-            After that, you'll lose access to all Pro features unless you subscribe.
-          </p>
-          <div style="background:#fff;border:2px solid ${isUrgent ? "#b45309" : "#4f46e5"};border-radius:10px;padding:20px;margin:20px 0">
-            <p style="margin:0 0 4px;font-weight:700;color:${isUrgent ? "#b45309" : "#4f46e5"}">What you'll keep with a subscription:</p>
-            <table style="width:100%;border-collapse:collapse;margin:12px 0;font-size:14px;color:#6b7280">
-              <tr><td style="padding:6px 0;border-bottom:1px solid #f3f4f6">📖 Unlimited tutorials in all 9 languages</td></tr>
-              <tr><td style="padding:6px 0;border-bottom:1px solid #f3f4f6">💡 Detailed hints when you're stuck in a lesson</td></tr>
-              <tr><td style="padding:6px 0">🧭 Extra help that keeps you moving without leaving the editor</td></tr>
-            </table>
-            <a href="${BASE_URL}/tutorial" style="display:inline-block;padding:12px 24px;background:${isUrgent ? "#b45309" : "#4f46e5"};color:#fff;border-radius:8px;text-decoration:none;font-weight:600;font-size:14px">
-              Subscribe to ${planType} Pro →
-            </a>
-          </div>
-          <p style="color:#9ca3af;font-size:12px;text-align:center">No charge during the trial. Cancel anytime after subscribing.</p>
-          <hr style="border:none;border-top:1px solid #e5e7eb;margin:24px 0">
-          <p style="color:#9ca3af;font-size:11px;text-align:center">
-            You're receiving this because you're on a free trial at uByte.<br>
-            <a href="${BASE_URL}/settings" style="color:#9ca3af">Manage preferences</a>
-          </p>
-        </div>
-      </div>
-    `,
-  }, { context: "sendTrialEndingEmail" });
-}
-
-/** Password reset — sent when a user requests a password reset. */
-export async function sendPasswordResetEmail(
-  to: string,
-  name: string,
-  resetToken: string
-): Promise<void> {
-  const resend = getResend();
-  if (!resend) {
-    logMissingResendApiKey("sendPasswordResetEmail");
-    if (process.env.NODE_ENV !== "production") {
-      console.info(`[email] password-reset token for ${to}: ${resetToken}`);
-    }
-    return;
-  }
-
-  const resetLink = `${BASE_URL}/reset-password?token=${resetToken}`;
-  await sendEmail(resend, {
-    from: FROM,
-    to,
-    subject: "Reset your password — uByte",
-    html: `
-      <div style="font-family:sans-serif;max-width:480px;margin:auto">
-        <h2 style="color:#4f46e5">Reset your password</h2>
-        <p>Hi ${name},</p>
-        <p>Click the button below to reset your password. This link expires in 1 hour.</p>
-        <a href="${resetLink}" style="display:inline-block;margin:16px 0;padding:12px 24px;background:#4f46e5;color:#fff;border-radius:8px;text-decoration:none;font-weight:600">Reset password</a>
-        <p style="color:#6b7280;font-size:13px">If you didn't request this, you can safely ignore this email.</p>
-        <p style="color:#6b7280;font-size:12px">Or copy this link: ${resetLink}</p>
-      </div>
-    `,
-  }, { context: "sendPasswordResetEmail", idempotencyKey: idempotencyKey("password-reset", resetToken) });
-}
-
-/**
- * Forgot-password was requested but the account only has Google sign-in (no local password yet).
- * Explains why no reset link was sent and how to sign in or add a password.
- */
-export async function sendPasswordResetGoogleOnlyEmail(to: string, name: string): Promise<void> {
-  const resend = getResend();
-  if (!resend) {
-    logMissingResendApiKey("sendPasswordResetGoogleOnlyEmail");
-    return;
-  }
-
-  const safeName = escapeHtml(name);
-  await sendEmail(resend, {
-    from: FROM,
-    to,
-    subject: "Your uByte account uses Google sign-in",
-    html: `
-      <div style="font-family:sans-serif;max-width:480px;margin:auto">
-        <h2 style="color:#4f46e5">Password reset</h2>
-        <p>Hi ${safeName},</p>
-        <p>We received a request to reset the password for <strong>${escapeHtml(to)}</strong>.</p>
-        <p>This account was created with <strong>Google sign-in</strong> and does not have a separate uByte password yet, so there is no reset link to send.</p>
-        <p><strong>To sign in:</strong> use <strong>Continue with Google</strong> on the <a href="${BASE_URL}/login">login page</a>.</p>
-        <p>If you want to use email and password as well, sign in with Google, open <a href="${BASE_URL}/settings">Settings</a>, and add a password under Security.</p>
-        <p style="color:#6b7280;font-size:13px">If you did not request this, you can ignore this email.</p>
-      </div>
-    `,
-  }, {
-    context: "sendPasswordResetGoogleOnlyEmail",
-    idempotencyKey: idempotencyKey("forgot-password-google-only", to),
-  });
-}
-
 
 /** Contact form submission — forwards user message to the support inbox. */
 export async function sendContactEmail(opts: {

@@ -22,9 +22,7 @@ CREATE TABLE IF NOT EXISTS users (
   email_verification_expires_at TEXT,
   failed_login_attempts INTEGER DEFAULT 0,
   locked_until TEXT,
-  token_version INTEGER DEFAULT 0,
-  plan TEXT DEFAULT 'free',
-  paddle_customer_id TEXT
+  token_version INTEGER DEFAULT 0
 );
 
 CREATE TABLE IF NOT EXISTS progress (
@@ -77,20 +75,6 @@ CREATE TABLE IF NOT EXISTS password_reset_tokens (
   created_at TEXT DEFAULT (NOW()::text)
 );
 
-CREATE TABLE IF NOT EXISTS subscriptions (
-  id SERIAL PRIMARY KEY,
-  user_id INTEGER NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
-  stripe_customer_id TEXT,
-  stripe_subscription_id TEXT,
-  stripe_price_id TEXT,
-  status TEXT DEFAULT 'inactive',
-  current_period_start TEXT,
-  current_period_end TEXT,
-  cancel_at_period_end INTEGER DEFAULT 0,
-  created_at TEXT DEFAULT (NOW()::text),
-  updated_at TEXT DEFAULT (NOW()::text)
-);
-
 CREATE TABLE IF NOT EXISTS ratings (
   id SERIAL PRIMARY KEY,
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -127,17 +111,12 @@ CREATE TABLE IF NOT EXISTS rate_limits (
 );
 CREATE INDEX IF NOT EXISTS idx_rate_limits_key_hit ON rate_limits(key, hit_at);
 
--- Site-wide settings (feature flags, pricing). See src/lib/db/site-settings.ts.
+-- Site-wide settings (feature flags, limits). See src/lib/db/site-settings.ts.
 CREATE TABLE IF NOT EXISTS site_settings (
   key TEXT PRIMARY KEY,
   value TEXT NOT NULL,
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
-INSERT INTO site_settings (key, value)
-VALUES
-  ('monthly_price_cents', '999'),
-  ('yearly_price_cents', '4999')
-ON CONFLICT (key) DO NOTHING;
 
 -- Contact messages from the /contact form (stored for admin review)
 CREATE TABLE IF NOT EXISTS contact_messages (

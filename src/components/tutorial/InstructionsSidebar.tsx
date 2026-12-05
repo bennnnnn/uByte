@@ -4,7 +4,6 @@ import { useEffect, useRef } from "react";
 import Link from "next/link";
 import TutorialRating from "@/components/TutorialRating";
 import InlineRatingNudge from "@/components/tutorial/InlineRatingNudge";
-import TutorialHintPanel from "@/components/tutorial/TutorialHintPanel";
 import { useAuth } from "@/components/AuthProvider";
 import { tutorialUrl } from "@/lib/urls";
 import type { TutorialStep } from "@/lib/tutorial-steps";
@@ -38,7 +37,6 @@ interface Props {
   allTutorials: { slug: string; title: string; order: number; difficulty: string; estimatedMinutes: number }[];
   /** After passing a step, advances and may carry code for cumulative (`carryForward`) lessons. */
   onContinueAfterPass?: () => void;
-  onRequestHint: () => void;
 }
 
 export default function InstructionsSidebar({
@@ -50,12 +48,10 @@ export default function InstructionsSidebar({
   nextTutorial,
   allTutorials,
   onContinueAfterPass,
-  onRequestHint,
 }: Props) {
-  const { stepIndex, status, completedSteps, skippedSteps, tutorialDone, aiFeedback, aiFeedbackLoading, aiFeedbackUpgrade, aiFeedbackLoginRequired, failCount } = progress;
+  const { stepIndex, status, completedSteps, skippedSteps, tutorialDone } = progress;
   const { profile } = useAuth();
   const isGuest = !profile;
-  const aiHintActive = aiFeedbackLoading || !!aiFeedback || aiFeedbackUpgrade || aiFeedbackLoginRequired;
   const dotsRef = useRef<HTMLDivElement>(null);
 
   // Scroll active step dot into view when step or done-state changes
@@ -106,8 +102,6 @@ export default function InstructionsSidebar({
           ))}
         </div>
 
-        <TutorialHintPanel progress={progress} onRequestHint={onRequestHint} />
-
         {status === "passed" && (
           <div className="mt-6 rounded-lg border border-emerald-300 bg-emerald-50 p-4  ">
             {step.successMessage ? (
@@ -157,14 +151,6 @@ export default function InstructionsSidebar({
           isLoggedIn={!isGuest}
         />
 
-        {status === "failed" && failCount >= 3 && !isGuest && !aiHintActive && (
-          <div className="mt-6 rounded-lg border border-indigo-200 bg-indigo-50 p-4  ">
-            <p className="text-sm font-semibold text-indigo-800 ">Need help?</p>
-            <p className="mt-1 text-xs text-indigo-700 ">
-              Use the <strong>Get hint</strong> section above for a step-by-step walkthrough.
-            </p>
-          </div>
-        )}
       </div>
 
       {/* Step dots — shows current section's steps; switches to next section's steps when done */}

@@ -7,6 +7,8 @@ export const metadata: Metadata = {
   description: "Terms and conditions for using uByte.",
   alternates: { canonical: absoluteUrl("/terms") },
   openGraph: {
+    siteName: APP_NAME,
+    locale: "en_US",
     type: "website",
     url: absoluteUrl("/terms"),
     title: `Terms of Service | ${APP_NAME}`,
@@ -21,7 +23,7 @@ export const metadata: Metadata = {
   },
 };
 
-const UPDATED = "3 March 2026";
+const UPDATED = "5 December 2026";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -47,16 +49,13 @@ export default function TermsPage() {
       </Section>
 
       <Section title="Your Account">
-        <p>One account per person. You are responsible for maintaining the confidentiality of your credentials and for all activity under your account. Notify us immediately if you suspect unauthorised access.</p>
+        <p>One account per person. You sign in with your Google account and are responsible for keeping that Google account secure and for all activity under your uByte account. Notify us immediately if you suspect unauthorised access.</p>
         <p>You may not create accounts for others, use bots to create accounts, or share your account.</p>
       </Section>
 
-      <Section title="Plans, Payments, and Refunds">
-        <p><strong>Free access</strong> — all tutorials and lesson content are available for free as described on the pricing page.</p>
-        <p><strong>Pro subscription</strong> — paid subscriptions are billed monthly or annually through Paddle, our Merchant of Record. By subscribing, you agree to Paddle&apos;s <a href="https://www.paddle.com/legal/terms" target="_blank" rel="noopener noreferrer" className="text-indigo-600 hover:underline">Terms of Service</a>. Paddle handles all payment processing, invoicing, and sales tax/VAT.</p>
-        <p><strong>Automatic renewal</strong> — subscriptions renew automatically at the end of each billing period unless cancelled. You can cancel at any time from your Paddle subscription management portal.</p>
-        <p><strong>Refunds</strong> — if you are not satisfied with your Pro subscription, you may request a refund within 7 days of your initial purchase by contacting <a href="mailto:support@ubyte.dev" className="text-indigo-600 hover:underline">support@ubyte.dev</a>. Refunds are processed through Paddle. After the 7-day window, no refunds will be issued for the current billing period, but you may cancel to prevent future charges.</p>
-        <p><strong>Price changes</strong> — we may change subscription prices with 30 days&apos; notice via email. Changes take effect at the next billing cycle.</p>
+      <Section title="Free Service">
+        <p>uByte is free. All tutorials, lesson content, saved progress, and other features are available to every user at no cost. There are no paid plans, subscriptions, or in-app purchases, and we do not collect payment information.</p>
+        <p>To keep the Service fast and affordable to run, some features (such as the AI tutor and code execution) are subject to reasonable usage limits that apply equally to all users.</p>
       </Section>
 
       <Section title="Acceptable Use">
@@ -83,7 +82,7 @@ export default function TermsPage() {
       </Section>
 
       <Section title="Automated Code Feedback">
-        <p>Pro users may receive code feedback generated with third-party AI services. Those responses are informational and may contain errors. We are not liable for actions taken based on automated feedback.</p>
+        <p>Signed-in users may ask the in-lesson AI tutor questions; its replies are generated with third-party AI services. Those responses are informational and may contain errors. We are not liable for actions taken based on automated feedback.</p>
       </Section>
 
       <Section title="Leaderboard and Public Profile Data">
@@ -109,7 +108,6 @@ export default function TermsPage() {
 
       <Section title="Termination">
         <p>You may delete your account at any time from Profile → Settings. We may suspend or terminate your account for violations of these Terms. Upon termination, your data is deleted as described in our Privacy Policy.</p>
-        <p>If you have an active paid subscription at the time of account deletion, your subscription will be cancelled and no further charges will occur. No partial-period refunds are issued for voluntary deletion.</p>
       </Section>
 
       <Section title="Governing Law">

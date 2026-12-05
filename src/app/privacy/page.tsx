@@ -7,6 +7,8 @@ export const metadata: Metadata = {
   description: "How uByte collects, uses, and protects your personal data.",
   alternates: { canonical: absoluteUrl("/privacy") },
   openGraph: {
+    siteName: APP_NAME,
+    locale: "en_US",
     type: "website",
     url: absoluteUrl("/privacy"),
     title: `Privacy Policy | ${APP_NAME}`,
@@ -21,7 +23,7 @@ export const metadata: Metadata = {
   },
 };
 
-const UPDATED = "3 March 2026";
+const UPDATED = "5 December 2026";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -52,13 +54,12 @@ export default function PrivacyPage() {
       </Section>
 
       <Section title="Data We Collect">
-        <p><strong>Account data</strong> — when you register, we collect your name, email address, and a hashed password (we never store your password in plain text). If you sign in with Google, we receive your name, email, and Google account ID.</p>
+        <p><strong>Account data</strong> — you sign up and sign in with Google. When you do, we receive your name, email address, and Google account ID from Google. We never ask for or receive your Google password, and new accounts have no uByte password. Accounts created before we moved to Google-only sign-in may still have a legacy hashed password on file; it is no longer used to sign in and is deleted together with your account.</p>
         <p><strong>Learning progress</strong> — tutorial step completions, bookmarks, XP points, streaks, and achievements.</p>
         <p><strong>Code submissions</strong> — code you write and run in tutorials is sent to third-party execution services (see &ldquo;Third-Party Services&rdquo; below) to produce output. We do not permanently store the code you run unless you explicitly share a snippet.</p>
         <p><strong>Shared snippets</strong> — if you click &ldquo;Share&rdquo; in the Playground, the snippet is stored on our servers and accessible via its unique link.</p>
-        <p><strong>Payment data</strong> — subscriptions are processed by Paddle, our Merchant of Record. We never see or store your card details. We receive a Paddle customer ID and subscription status to activate your plan.</p>
-        <p><strong>Automated code feedback</strong> — Pro users may request code feedback generated with third-party AI services. Your code and the step context are sent to a third-party AI API to generate a response. We cache those responses briefly to reduce API costs.</p>
-        <p><strong>Usage and analytics</strong> — we collect page views and conversion events via Vercel Analytics (privacy-friendly, no cross-site tracking, no cookies). Error reports are collected via Sentry.</p>
+        <p><strong>AI tutor messages</strong> — if you are signed in and ask a question in a lesson&apos;s Ask tab, your message, the step context and your current code are sent to a third-party AI API to generate a reply. The conversation is stored so it appears in the lesson&apos;s discussion.</p>
+        <p><strong>Usage and analytics</strong> — we collect page views and product usage events via Vercel Analytics (privacy-friendly, no cross-site tracking, no cookies). Error reports are collected via Sentry.</p>
         <p><strong>Push notification subscriptions</strong> — if you consent to notifications, we store your browser push endpoint and encryption keys to deliver streak reminders.</p>
         <p><strong>Contact messages</strong> — if you contact us via the contact form or email, we retain your message to respond to it.</p>
       </Section>
@@ -66,8 +67,8 @@ export default function PrivacyPage() {
       <Section title="How We Use Your Data">
         <ul className="list-disc space-y-1 pl-5">
           <li>Provide and personalise the Service (progress tracking, XP, streaks, achievements)</li>
-          <li>Process your subscription and activate Pro features</li>
-          <li>Send transactional emails (email verification, welcome, streak reminders, receipt)</li>
+          <li>Generate AI tutor replies when you ask a question in a lesson</li>
+          <li>Send transactional emails (welcome, account security notices, streak reminders)</li>
           <li>Send push notifications if you have opted in (streak reminders only)</li>
           <li>Detect and prevent abuse, fraud, and security incidents</li>
           <li>Improve the platform using aggregated, anonymised analytics</li>
@@ -79,24 +80,22 @@ export default function PrivacyPage() {
       <Section title="Legal Basis (GDPR)">
         <p>If you are in the European Economic Area (EEA) or UK, our legal bases for processing are:</p>
         <ul className="list-disc space-y-1 pl-5">
-          <li><strong>Contract</strong> — processing necessary to provide the Service you signed up for (account, progress, payments)</li>
+          <li><strong>Contract</strong> — processing necessary to provide the Service you signed up for (account and progress)</li>
           <li><strong>Legitimate interests</strong> — security, fraud prevention, analytics, and improving the Service</li>
           <li><strong>Consent</strong> — push notifications (you can withdraw at any time via your browser settings)</li>
-          <li><strong>Legal obligation</strong> — retaining payment records as required by law</li>
         </ul>
       </Section>
 
       <Section title="Third-Party Services">
         <p>We share data with the following processors, only to the extent necessary to operate the Service:</p>
         <ul className="list-disc space-y-1 pl-5">
-          <li><strong>Paddle</strong> (paddle.com) — payment processing and subscription management. Paddle is the Merchant of Record and has its own <a href="https://www.paddle.com/legal/privacy" target="_blank" rel="noopener noreferrer" className="text-indigo-600 hover:underline">Privacy Policy</a>.</li>
           <li><strong>Neon</strong> (neon.tech) — PostgreSQL database hosting. Data is stored in the US.</li>
           <li><strong>Vercel</strong> (vercel.com) — hosting and edge network. Logs request metadata for a limited period.</li>
           <li><strong>Resend</strong> (resend.com) — transactional email delivery.</li>
           <li><strong>Judge0</strong> — code execution for Python, JavaScript, Java, C++, and Rust. Code is sent to Judge0 servers for compilation and is not permanently stored by them.</li>
           <li><strong>Go Playground</strong> (go.dev) — code execution and formatting for Go. Subject to Google&apos;s <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" className="text-indigo-600 hover:underline">Privacy Policy</a>.</li>
-          <li><strong>Vercel AI Gateway</strong> — AI code hints and feedback for Pro users. Code context is routed through Vercel&apos;s AI Gateway (ai.vercel.dev) and is subject to <a href="https://vercel.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer" className="text-indigo-600 hover:underline">Vercel&apos;s Privacy Policy</a>.</li>
-          <li><strong>Sentry</strong> (sentry.io) — error monitoring. May capture stack traces and request metadata (never passwords or payment data).</li>
+          <li><strong>Vercel AI Gateway</strong> — AI code hints and feedback for all users. Code context is routed through Vercel&apos;s AI Gateway (ai.vercel.dev) and is subject to <a href="https://vercel.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer" className="text-indigo-600 hover:underline">Vercel&apos;s Privacy Policy</a>.</li>
+          <li><strong>Sentry</strong> (sentry.io) — error monitoring. May capture stack traces and request metadata (never passwords).</li>
           <li><strong>Google OAuth</strong> — sign-in with Google. Subject to Google&apos;s Privacy Policy.</li>
         </ul>
       </Section>
@@ -117,9 +116,9 @@ export default function PrivacyPage() {
           <li><strong>Account data</strong> — retained until you delete your account</li>
           <li><strong>Learning progress</strong> — retained until account deletion</li>
           <li><strong>Shared code snippets</strong> — retained until you delete them or your account is closed; we may also purge inactive snippets after 12 months</li>
-          <li><strong>Payment records</strong> — retained for 7 years as required by tax law (managed by Paddle)</li>
           <li><strong>Email logs</strong> — basic send/bounce records retained for 90 days</li>
           <li><strong>Error logs</strong> — retained in Sentry for 90 days</li>
+          <li><strong>Historical billing records</strong> — uByte used to offer an optional paid plan, processed by Paddle as Merchant of Record. uByte no longer takes payments. If you paid in the past, Paddle may retain the transaction records it is legally required to keep for tax purposes (see Paddle&apos;s <a href="https://www.paddle.com/legal/privacy" target="_blank" rel="noopener noreferrer" className="text-indigo-600 hover:underline">Privacy Policy</a>). We no longer use the plan or Paddle customer-ID details we once stored and are deleting them from our own systems</li>
         </ul>
       </Section>
 
@@ -153,7 +152,7 @@ export default function PrivacyPage() {
       </Section>
 
       <Section title="Security">
-        <p>We implement industry-standard security measures including HTTPS everywhere, HTTP-only signed cookies, bcrypt password hashing, CSRF protection, rate limiting on authentication endpoints, and input validation. No system is perfectly secure; we cannot guarantee absolute security, but we take reasonable precautions and will notify affected users of any breach as required by law.</p>
+        <p>We implement industry-standard security measures including HTTPS everywhere, HTTP-only signed cookies, Google sign-in (so we never handle your password), CSRF protection, rate limiting on authentication endpoints, and input validation. No system is perfectly secure; we cannot guarantee absolute security, but we take reasonable precautions and will notify affected users of any breach as required by law.</p>
       </Section>
 
       <Section title="Changes to This Policy">

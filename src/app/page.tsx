@@ -1,56 +1,80 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { unstable_rethrow } from "next/navigation";
 import { getTotalLessonCount } from "@/lib/tutorial-steps";
 import { ALL_LANGUAGE_KEYS } from "@/lib/languages/registry";
-import { APP_NAME } from "@/lib/constants";
 import { getPopularLanguages, getFallbackPopularLanguages } from "@/lib/db/home-popular";
 import { resolveHomeContinue } from "@/lib/retention-home";
-import { absoluteUrl, SITE_KEYWORDS, buildSiteSearchJsonLd } from "@/lib/seo";
+import {
+  absoluteUrl,
+  SITE_KEYWORDS,
+  SITE_DESCRIPTION,
+  buildSiteSearchJsonLd,
+  buildOrganizationJsonLd,
+  buildFaqJsonLd,
+  buildCourseListJsonLd,
+} from "@/lib/seo";
+import { tutorialLangUrl } from "@/lib/urls";
 import { getCurrentUser } from "@/lib/auth";
+import { APP_NAME } from "@/lib/constants";
 import type { SupportedLanguage } from "@/lib/languages/types";
 import HomeHero from "@/components/home/HomeHero";
+import LanguageMarquee from "@/components/home/LanguageMarquee";
+import FeatureBento from "@/components/home/FeatureBento";
 import StepsSection from "@/components/home/StepsSection";
 import TrendingSection from "@/components/home/TrendingSection";
-import ValuePropBanner from "@/components/home/ValuePropBanner";
+import HomeFaq, { HOME_FAQ } from "@/components/home/HomeFaq";
+import FinalCta from "@/components/home/FinalCta";
 import ContinueBanner from "@/components/ContinueBanner";
 import StrugglePracticeSection from "@/components/home/StrugglePracticeSection";
 import GoogleOAuthError from "@/components/GoogleOAuthError";
 import FadeInSection from "@/components/home/FadeInSection";
 
+const HOME_TITLE = "uByte — Learn to Code Free with Interactive Tutorials";
+const HOME_SHARE_DESCRIPTION =
+  "Free, interactive coding tutorials in 9 languages. Write and run real code in your browser — no setup, instant feedback, 100% free.";
+
 export const metadata: Metadata = {
-  title: "uByte — Interactive Coding Tutorials",
-  description:
-    "Master Go, Python, TypeScript, SQL, Java, Rust, C++ and C# with interactive tutorials. Every lesson is free. Pay only when you want detailed hints.",
+  // `absolute` bypasses the "%s | uByte" template so the brand isn't repeated.
+  title: { absolute: HOME_TITLE },
+  description: SITE_DESCRIPTION,
   keywords: [...SITE_KEYWORDS],
   alternates: { canonical: absoluteUrl("/") },
   openGraph: {
-    title: "uByte — Learn to Code With Interactive Tutorials",
-    description:
-      "Step-by-step coding tutorials that run in your browser. 9 languages. Free lessons. Optional paid hints.",
+    title: HOME_TITLE,
+    description: HOME_SHARE_DESCRIPTION,
     type: "website",
+    siteName: APP_NAME,
+    locale: "en_US",
     url: absoluteUrl("/"),
     images: [
       {
         url: absoluteUrl("/opengraph-image"),
         width: 1200,
         height: 630,
-        alt: "uByte — Interactive Coding Tutorials",
+        alt: "uByte — Learn to code for free with interactive tutorials",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "uByte — Learn to Code With Interactive Tutorials",
-    description:
-      "Step-by-step coding tutorials that run in your browser. 9 languages. Free lessons. Optional paid hints.",
+    title: HOME_TITLE,
+    description: HOME_SHARE_DESCRIPTION,
     images: [absoluteUrl("/opengraph-image")],
   },
 };
 
 export default async function Home() {
   const [user, popularLanguages] = await Promise.all([
-    getCurrentUser(),
-    getPopularLanguages(),
+    // getCurrentUser() hits the DB for signed-in visitors (token-version check).
+    // If the DB is down, render the guest homepage instead of a 500.
+    getCurrentUser().catch((err) => {
+      unstable_rethrow(err); // never swallow Next.js dynamic-rendering signals (cookies())
+      console.error("[home] getCurrentUser failed; rendering guest view", err);
+      return null;
+    }),
+    // Learner counts only affect ordering — never let a DB hiccup take down the homepage.
+    getPopularLanguages().catch(() => []),
   ]);
 
   let leftOff: { href: string; label: string } | null = null;
@@ -59,11 +83,17 @@ export default async function Home() {
   let struggleCards: { href: string; langLabel: string; line1: string }[] = [];
 
   if (user) {
-    const resolved = await resolveHomeContinue(user.userId);
-    leftOff = resolved.leftOff;
-    continueLang = resolved.continueLang;
-    continueTutorialList = resolved.continueTutorialList;
-    struggleCards = resolved.struggleCards;
+    try {
+      const resolved = await resolveHomeContinue(user.userId);
+      leftOff = resolved.leftOff;
+      continueLang = resolved.continueLang;
+      continueTutorialList = resolved.continueTutorialList;
+      struggleCards = resolved.struggleCards;
+    } catch (err) {
+      unstable_rethrow(err);
+      // "Continue where you left off" is a nicety — skip it if the DB is unavailable.
+      console.error("[home] resolveHomeContinue failed; omitting continue section", err);
+    }
   }
 
   const totalLessonCount = ALL_LANGUAGE_KEYS.reduce(
@@ -75,21 +105,19 @@ export default async function Home() {
     .map((lang) => popularLanguages.find((p) => p.slug === lang.slug) ?? lang)
     .sort((a, b) => b.learnerCount - a.learnerCount);
 
-  const websiteJsonLd = buildSiteSearchJsonLd();
-  const orgJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    name: APP_NAME,
-    url: absoluteUrl("/"),
-    sameAs: [] as string[],
-  };
+  const jsonLd = [
+    buildSiteSearchJsonLd(),
+    buildOrganizationJsonLd(),
+    buildCourseListJsonLd("Free programming courses", ALL_LANGUAGE_KEYS.map(tutorialLangUrl)),
+    // FAQ is only rendered for guests — keep markup in sync with visible content.
+    ...(user ? [] : [buildFaqJsonLd(HOME_FAQ)]),
+  ];
 
   return (
     <div className="min-h-0 flex-1">
       <script
-        async
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify([websiteJsonLd, orgJsonLd]) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
       <Suspense>
@@ -100,7 +128,7 @@ export default async function Home() {
         totalLessons={totalLessonCount}
         leftOff={leftOff}
         continueLang={continueLang}
-        isLoggedInServer={!!user}
+        serverUserName={user?.name ?? null}
       />
 
       {user ? (
@@ -109,15 +137,13 @@ export default async function Home() {
 
           {leftOff && continueTutorialList.length > 0 && (
             <section>
-              <div className="mb-4 flex items-center justify-between">
-                <div>
-                  <p className="mb-0.5 text-xs font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">
-                    Your active track
-                  </p>
-                  <h2 className="text-xl font-bold text-zinc-900 dark:text-zinc-100">
-                    Keep the momentum going
-                  </h2>
-                </div>
+              <div className="mb-4">
+                <p className="mb-0.5 text-xs font-bold uppercase tracking-widest text-indigo-600">
+                  Your active track
+                </p>
+                <h2 className="text-2xl font-black tracking-tight text-zinc-900">
+                  Keep the momentum going
+                </h2>
               </div>
               <ContinueBanner lang={continueLang} tutorials={continueTutorialList} />
             </section>
@@ -127,23 +153,38 @@ export default async function Home() {
         </div>
       ) : (
         <>
-          <div className="mx-auto max-w-6xl space-y-20 px-4 py-16 sm:px-6 lg:px-8">
-            <FadeInSection>
-              <StepsSection />
-            </FadeInSection>
+          <LanguageMarquee />
 
-            <FadeInSection delay={100}>
-              <TrendingSection languages={popularLangs} />
-            </FadeInSection>
-          </div>
-
-          <FadeInSection delay={50}>
-            <div className="px-4 sm:px-6 lg:px-8">
-              <div className="mx-auto max-w-6xl">
-                <ValuePropBanner />
-              </div>
+          <div className="relative isolate overflow-hidden">
+            {/* soft ambient colour behind the light sections */}
+            <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+              <div className="absolute left-1/2 top-[8%] h-[600px] w-[900px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(99,102,241,0.10),transparent)]" />
+              <div className="absolute right-0 top-[45%] h-[500px] w-[700px] rounded-full bg-[radial-gradient(closest-side,rgba(217,70,239,0.08),transparent)]" />
+              <div className="absolute left-0 top-[70%] h-[500px] w-[700px] rounded-full bg-[radial-gradient(closest-side,rgba(34,211,238,0.08),transparent)]" />
             </div>
-          </FadeInSection>
+
+            <div className="mx-auto max-w-6xl space-y-28 px-4 py-24 sm:px-6 lg:px-8">
+              <FadeInSection>
+                <FeatureBento />
+              </FadeInSection>
+
+              <FadeInSection>
+                <StepsSection />
+              </FadeInSection>
+
+              <FadeInSection>
+                <TrendingSection languages={popularLangs} />
+              </FadeInSection>
+
+              <FadeInSection>
+                <HomeFaq />
+              </FadeInSection>
+
+              <FadeInSection>
+                <FinalCta />
+              </FadeInSection>
+            </div>
+          </div>
         </>
       )}
     </div>

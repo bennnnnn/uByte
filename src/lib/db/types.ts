@@ -2,6 +2,7 @@ export interface User {
   id: number;
   name: string;
   email: string;
+  /** Legacy column (email/password sign-in was removed). Never read by the app. */
   password_hash: string;
   google_id: string | null;
   avatar: string;
@@ -23,9 +24,6 @@ export interface User {
   locked_until: string | null;
   token_version: number;
   streak_freezes: number;
-  plan: string;
-  paddle_customer_id: string | null;
-  subscription_expires_at?: string | null;
   onboarding_goal?: string | null;
   onboarding_lang?: string | null;
   email_marketing: number;
@@ -86,15 +84,6 @@ export interface Achievement {
   unlocked_at: string;
 }
 
-export interface PasswordResetToken {
-  id: number;
-  user_id: number;
-  token: string;
-  expires_at: string;
-  used: number;
-  created_at: string;
-}
-
 export interface AdminUserRow {
   id: number;
   name: string;
@@ -109,7 +98,6 @@ export interface AdminUserRow {
   banned: boolean;
   completed_count: number;
   bookmark_count: number;
-  plan: string;
   email_verified: number;
   admin_slug: string | null;
 }
@@ -126,17 +114,14 @@ export interface AdminGrowthSnapshot {
   total_users: number;
   activated: number;
   engaged_5plus: number;
-  pro_subscribers: number;
   signup_by_day: { date: string; count: number }[];
   never_started_count: number;
   went_cold_count: number;
-  at_risk_pro_count: number;
   never_started_sample: {
     id: number;
     name: string;
     email: string;
     created_at: string;
-    plan: string;
   }[];
 }
 
@@ -148,16 +133,4 @@ export interface TutorialMessage {
   is_ai: boolean;
   content: string;
   created_at: string;
-}
-
-export interface AdminRevenueStats {
-  proSubscribers: number;
-  monthlySubscribers: number;
-  yearlySubscribers: number;
-  revenueToday: number;
-  revenueThisWeek: number;
-  revenueThisMonth: number;
-  revenueThisYear?: number;
-  revenueByDay: { date: string; revenue: number }[];
-  revenueByPeriod?: { date: string; revenue: number }[];
 }

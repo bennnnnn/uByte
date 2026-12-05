@@ -2,7 +2,7 @@
  * AuditTab — chronological log of admin actions.
  *
  * Shows a read-only table of every admin action (ban, delete, promote,
- * plan change, etc.) with the admin who performed it, the target user,
+ * reset progress, etc.) with the admin who performed it, the target user,
  * and a timestamp.
  */
 

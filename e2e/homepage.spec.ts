@@ -20,12 +20,6 @@ test.describe("Homepage", () => {
     await expect(page.locator("header")).toBeVisible();
   });
 
-  test("shows pricing page from nav", async ({ page }) => {
-    await page.goto("/pricing");
-    await expect(page).toHaveURL(/pricing/);
-    await expect(page.locator("h1, h2").first()).toBeVisible();
-  });
-
   test("shows tutorial listing for Go", async ({ page }) => {
     await page.goto("/tutorial/go");
     await expect(page).toHaveURL(/tutorial\/go/);

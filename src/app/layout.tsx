@@ -7,13 +7,12 @@ import { ToastProvider } from "@/components/Toast";
 import SiteHeader from "@/components/layout/SiteHeader";
 import MobileStandaloneHeader from "@/components/layout/MobileStandaloneHeader";
 import SiteFooter from "@/components/layout/SiteFooter";
-import EmailVerificationBanner from "@/components/EmailVerificationBanner";
 import LazyCookieConsentAndAnalytics from "@/components/LazyCookieConsentAndAnalytics";
 import SiteBanner from "@/components/SiteBanner";
 // "use client" wrapper that lazy-loads non-critical widgets with ssr:false
 import DeferredWidgets from "@/components/layout/DeferredWidgets";
 import { APP_NAME } from "@/lib/constants";
-import { SITE_KEYWORDS, absoluteUrl, siteOrigin } from "@/lib/seo";
+import { SITE_KEYWORDS, SITE_DESCRIPTION, absoluteUrl, siteOrigin } from "@/lib/seo";
 import Script from "next/script";
 import { getSiteBanner } from "@/lib/db/site-banner";
 import { unstable_cache } from "next/cache";
@@ -51,11 +50,10 @@ export const metadata: Metadata = {
   category: "education",
   referrer: "origin-when-cross-origin",
   title: {
-    default: "uByte - Interactive Coding Tutorials",
+    default: "uByte — Learn to Code Free with Interactive Tutorials",
     template: "%s | uByte",
   },
-  description:
-    "Interactive coding tutorials in Go, Python, TypeScript, SQL, JavaScript, Java, Rust, C++, and C#. Write real code in your browser with zero setup.",
+  description: SITE_DESCRIPTION,
   keywords: [...SITE_KEYWORDS],
   authors: [{ name: APP_NAME }],
   creator: APP_NAME,
@@ -71,18 +69,19 @@ export const metadata: Metadata = {
     type: "website",
     siteName: APP_NAME,
     locale: "en_US",
-    title: "uByte - Interactive Coding Tutorials",
+    title: "uByte — Learn to Code Free with Interactive Tutorials",
     description:
-      "Learn Go, Python, TypeScript, SQL, JavaScript, Java, Rust, C++, and C# with interactive tutorials that run right in your browser.",
-    images: [{ url: "/api/og", width: 1200, height: 630, alt: "uByte — Interactive Coding Tutorials" }],
+      "Free, interactive coding tutorials in 9 languages. Write and run real code in your browser — no setup, instant feedback, 100% free.",
+    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "uByte — Learn to code for free" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "uByte - Interactive Coding Tutorials",
+    title: "uByte — Learn to Code Free with Interactive Tutorials",
     description:
-      "Interactive programming tutorials across 9 languages with live code, saved progress, and zero setup.",
-    images: [absoluteUrl("/api/og")],
+      "Free, interactive coding tutorials in 9 languages with live code, saved progress and zero setup.",
+    images: [absoluteUrl("/opengraph-image")],
   },
+  formatDetection: { telephone: false, email: false, address: false },
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
@@ -105,17 +104,8 @@ export default async function RootLayout({
   const bannerData = await getCachedBanner();
 
   return (
-    <html lang="en" suppressHydrationWarning>
-      <head>
-        {/* beforeInteractive places this in <head>, running before any JS hydration.
-            Prevents FOUC for dark mode and does NOT block <body> rendering the way
-            a raw <script> tag inside <body> does. */}
-        <Script
-          id="theme-init"
-          strategy="beforeInteractive"
-          dangerouslySetInnerHTML={{ __html: `(function(){try{var p=location.pathname,t=localStorage.getItem('theme'),isTut=p.indexOf('/tutorial/')===0;if(isTut&&(t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches))){document.documentElement.classList.add('dark')}else{document.documentElement.classList.add('light')}}catch(e){document.documentElement.classList.add('light')}})()` }}
-        />
-      </head>
+    // Light mode everywhere (dark mode was retired; the code editor has its own dark styling).
+    <html lang="en" className="light" suppressHydrationWarning>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
@@ -132,7 +122,6 @@ export default async function RootLayout({
             <SiteBanner initialData={bannerData} />
             <SiteHeader />
             <MobileStandaloneHeader />
-            <EmailVerificationBanner />
             {/* Home: scrollable content. /tutorial/[lang]: sidebar + content from tutorial layout */}
             <main id="main-content" className="flex min-h-0 flex-1 flex-col overflow-x-clip bg-surface-page">
               <ErrorBoundary>{children}</ErrorBoundary>

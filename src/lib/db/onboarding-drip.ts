@@ -4,7 +4,8 @@
  * email_type values: 'day1' | 'day3' | 'day7'
  *
  * The table is auto-created on first use (CREATE TABLE IF NOT EXISTS).
- * The welcome email (day0) is sent inline from /api/auth/signup and is
+ * The welcome email (day0) is sent inline from the Google sign-in routes
+ * (/api/auth/google/callback, /api/auth/google-id-token) for new users and is
  * not logged here since it fires exactly once.
  */
 import { getSql } from "./client";
@@ -14,7 +15,7 @@ async function ensureTable(): Promise<void> {
   /* schema via npm run migrate */
 }
 
-export type DripEmailType = "day1" | "day3" | "day7" | "day14" | "day30" | "trial_ending_2d" | "trial_ending_1d";
+export type DripEmailType = "day1" | "day3" | "day7" | "day14" | "day30";
 
 /** Returns true if the given email type has already been sent to this user. */
 export async function hasReceivedDripEmail(
@@ -100,32 +101,4 @@ export async function getUsersForWinBack(
       )
   `;
   return rows as Array<{ id: number; name: string; email: string }>;
-}
-
-/**
- * Returns users whose trial ends in ~N days and haven't received the warning email.
- * email_type: 'trial_ending_2d' | 'trial_ending_1d'
- */
-export async function getUsersForTrialEndingWarning(
-  daysUntilExpiry: number,
-  emailType: string
-): Promise<Array<{ id: number; name: string; email: string; plan: string; daysLeft: number }>> {
-  await ensureTable();
-  const sql = getSql();
-  const rows = await sql`
-    SELECT u.id, u.name, u.email, u.plan,
-           EXTRACT(DAY FROM (u.subscription_expires_at::timestamptz - NOW()))::int AS "daysLeft"
-    FROM users u
-    WHERE
-      u.email_verified = 1
-      AND u.plan IN ('trial', 'trial_yearly')
-      AND u.subscription_expires_at IS NOT NULL
-      AND u.subscription_expires_at::timestamptz >= NOW() + INTERVAL '1 day' * ${daysUntilExpiry - 0.5}
-      AND u.subscription_expires_at::timestamptz <  NOW() + INTERVAL '1 day' * ${daysUntilExpiry + 0.5}
-      AND NOT EXISTS (
-        SELECT 1 FROM onboarding_email_log l
-        WHERE l.user_id = u.id AND l.email_type = ${emailType}
-      )
-  `;
-  return rows as Array<{ id: number; name: string; email: string; plan: string; daysLeft: number }>;
 }

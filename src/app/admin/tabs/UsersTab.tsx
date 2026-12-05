@@ -2,7 +2,7 @@
  * UsersTab — paginated, server-searched user management table.
  *
  * - Search by name or email (debounced 400 ms, server-side)
- * - Filter by plan (see plan-labels.ts for meanings)
+ * - Filter by email-verified status
  * - 25 rows per page with full pagination controls
  * - Inline confirmation modal instead of browser alert/confirm
  * - Portal-rendered actions dropdown for correct z-index stacking
@@ -18,12 +18,6 @@ import { Spinner } from "../components";
 import { formatDate } from "../utils";
 import type { AdminUser } from "../types";
 import type { AdminData } from "../hooks";
-import {
-  ADMIN_PLAN_FILTERS,
-  ADMIN_PLAN_HELP,
-  ADMIN_SET_PLAN_OPTIONS,
-  formatAdminPlanLabel,
-} from "../plan-labels";
 
 const PAGE_SIZE = 25;
 
@@ -48,7 +42,6 @@ export default function UsersTab({ data }: Props) {
   const [page,        setPage]        = useState(1);
   const [search,      setSearch]      = useState("");
   const [debouncedQ,  setDebouncedQ]  = useState("");
-  const [planFilter,  setPlanFilter]  = useState("");
   const [verifiedFilter, setVerifiedFilter] = useState("");
   const [loading,     setLoading]     = useState(true);
   const [error,       setError]       = useState("");
@@ -61,7 +54,6 @@ export default function UsersTab({ data }: Props) {
     userId: number;
     action: string;
     label: string;
-    extra?: { plan?: string };
     danger?: boolean;
   } | null>(null);
   const [actionToast,      setActionToast]      = useState<{ msg: string; ok: boolean } | null>(null);
@@ -76,13 +68,12 @@ export default function UsersTab({ data }: Props) {
   }, [search]);
 
   /* ── Fetch users ──────────────────────────────────────────────────────── */
-  const fetchUsers = useCallback(async (q: string, pg: number, plan: string, verified: string) => {
+  const fetchUsers = useCallback(async (q: string, pg: number, verified: string) => {
     setLoading(true);
     setError("");
     try {
       const params = new URLSearchParams({ page: String(pg), limit: String(PAGE_SIZE) });
       if (q.trim())   params.set("search", q.trim());
-      if (plan)       params.set("plan", plan);
       if (verified)   params.set("verified", verified);
       const res = await fetch(`/api/admin/users?${params}`, { credentials: "same-origin" });
       if (res.status === 403) { setUsers([]); setTotal(0); setTotalPages(1); return; }
@@ -99,14 +90,13 @@ export default function UsersTab({ data }: Props) {
   }, []);
 
   useEffect(() => {
-    fetchUsers(debouncedQ, page, planFilter, verifiedFilter);
-  }, [debouncedQ, page, planFilter, verifiedFilter, fetchUsers]);
+    fetchUsers(debouncedQ, page, verifiedFilter);
+  }, [debouncedQ, page, verifiedFilter, fetchUsers]);
 
   /* ── Action handler ───────────────────────────────────────────────────── */
   const doAction = useCallback(async (
     userId: number,
     action: string,
-    extra?: { plan?: string },
   ) => {
     setActionsOpen(null);
     setAnchorRect(null);
@@ -116,7 +106,7 @@ export default function UsersTab({ data }: Props) {
       const res = await apiFetch("/api/admin/users", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action, userId, ...extra }),
+        body: JSON.stringify({ action, userId }),
       });
       const json = await res.json();
       if (!res.ok) {
@@ -136,7 +126,6 @@ export default function UsersTab({ data }: Props) {
           if (action === "unban_user")     return { ...u, banned: false };
           if (action === "set_admin")      return { ...u, is_admin: 1, admin_role: "limited" };
           if (action === "remove_admin")   return { ...u, is_admin: 0, admin_role: null };
-          if (action === "set_plan" && extra?.plan) return { ...u, plan: extra.plan };
           return u;
         }));
       }
@@ -150,23 +139,15 @@ export default function UsersTab({ data }: Props) {
     }
   }, []);
 
-  /* ── Summary stats ────────────────────────────────────────────────────── */
-  const proCount = "—";
-
   return (
     <div className="space-y-5">
 
       {/* ── Summary stat cards ────────────────────────────────────────── */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <StatCard label="Total users"     value={total.toLocaleString()} loading={loading} />
-        <StatCard label="Pro subscribers" value={String(proCount)} />
-        <StatCard label="Completions"     value={totalCompletions.toLocaleString()} />
-        <StatCard label="Showing"         value={loading ? "…" : `${users.length} / ${total}`} />
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <StatCard label="Total users" value={total.toLocaleString()} loading={loading} />
+        <StatCard label="Completions" value={totalCompletions.toLocaleString()} />
+        <StatCard label="Showing"     value={loading ? "…" : `${users.length} / ${total}`} />
       </div>
-
-      <p className="rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs leading-relaxed text-zinc-600 dark:border-zinc-700 dark:bg-zinc-800/50 dark:text-zinc-400">
-        {ADMIN_PLAN_HELP}
-      </p>
 
       {/* ── Toolbar ───────────────────────────────────────────────────── */}
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -198,24 +179,6 @@ export default function UsersTab({ data }: Props) {
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
-          {/* Plan filter pills */}
-          <div className="flex gap-1 flex-wrap">
-            {ADMIN_PLAN_FILTERS.map((f) => (
-              <button
-                key={f.value}
-                type="button"
-                onClick={() => { setPlanFilter(f.value); setPage(1); }}
-                className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
-                  planFilter === f.value
-                    ? "bg-indigo-600 text-white"
-                    : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-700"
-                }`}
-              >
-                {f.label}
-              </button>
-            ))}
-          </div>
-
           {/* Email verified filter pills */}
           <div className="flex gap-1 flex-wrap">
             {VERIFIED_FILTERS.map((f) => (
@@ -296,7 +259,6 @@ export default function UsersTab({ data }: Props) {
                         <td className="px-4 py-3">
                           <div className="flex flex-wrap items-center gap-1.5">
                             <span className="font-medium text-zinc-900 dark:text-zinc-100">{u.name}</span>
-                            <PlanBadge plan={u.plan ?? "free"} />
                             {u.is_admin === 1 && (
                               <Badge color={u.admin_role === "super" ? "violet" : "indigo"}>
                                 {u.admin_role === "super" ? "super admin" : "limited admin"}
@@ -344,13 +306,12 @@ export default function UsersTab({ data }: Props) {
                                 banned={u.banned}
                                 isAdmin={u.is_admin === 1}
                                 isSuperAdmin={isSuperAdmin}
-                                plan={u.plan ?? "free"}
                                 name={u.name}
                                 anchorRect={anchorRect}
-                                onAction={(action, label, extra, danger) => {
+                                onAction={(action, label, danger) => {
                                   setActionsOpen(null);
                                   setAnchorRect(null);
-                                  setConfirmState({ userId: u.id, action, label, extra, danger });
+                                  setConfirmState({ userId: u.id, action, label, danger });
                                 }}
                               />
                               <div
@@ -428,7 +389,7 @@ export default function UsersTab({ data }: Props) {
         <ConfirmModal
           label={confirmState.label}
           danger={confirmState.danger}
-          onConfirm={() => doAction(confirmState.userId, confirmState.action, confirmState.extra)}
+          onConfirm={() => doAction(confirmState.userId, confirmState.action)}
           onCancel={() => setConfirmState(null)}
         />
       )}
@@ -460,23 +421,6 @@ function StatCard({ label, value, loading }: { label: string; value: string; loa
         : <p className="mt-1 text-2xl font-black tabular-nums text-zinc-900 dark:text-zinc-100">{value}</p>
       }
     </div>
-  );
-}
-
-function PlanBadge({ plan }: { plan: string }) {
-  const p = plan.toLowerCase();
-  const cls =
-    p === "yearly" || p === "trial_yearly" ? "bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300" :
-    p === "pro"       ? "bg-indigo-100 text-indigo-800 dark:bg-indigo-900/40 dark:text-indigo-300" :
-    p === "monthly"   ? "bg-violet-100 text-violet-800 dark:bg-violet-900/40 dark:text-violet-300" :
-    p === "canceling" ? "bg-orange-100 text-orange-800 dark:bg-orange-900/40 dark:text-orange-300" :
-    p === "trial"     ? "bg-cyan-100 text-cyan-800 dark:bg-cyan-900/40 dark:text-cyan-300" :
-                        "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400";
-  const label = formatAdminPlanLabel(plan);
-  return (
-    <span title={label} className={`max-w-[9rem] truncate rounded-full px-2 py-0.5 text-[10px] font-semibold ${cls}`}>
-      {label}
-    </span>
   );
 }
 
@@ -546,18 +490,18 @@ function ConfirmModal({ label, danger, onConfirm, onCancel }: {
 /** Actions dropdown rendered via portal to escape table overflow clipping. */
 function ActionsMenu({
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  userId: _userId, isMe, banned, isAdmin, isSuperAdmin, plan, name, anchorRect, onAction,
+  userId: _userId, isMe, banned, isAdmin, isSuperAdmin, name, anchorRect, onAction,
 }: {
-  userId: number; isMe: boolean; banned: boolean; isAdmin: boolean; isSuperAdmin: boolean; plan: string; name: string;
+  userId: number; isMe: boolean; banned: boolean; isAdmin: boolean; isSuperAdmin: boolean; name: string;
   anchorRect: DOMRect;
-  onAction: (action: string, label: string, extra?: { plan?: string }, danger?: boolean) => void;
+  onAction: (action: string, label: string, danger?: boolean) => void;
 }) {
   const btn = "flex w-full items-center gap-2 px-3 py-2 text-left text-xs transition-colors hover:bg-zinc-50 dark:hover:bg-zinc-800/60";
   const divider = <div className="my-1 border-t border-zinc-100 dark:border-zinc-800" />;
 
   const winW       = typeof window !== "undefined" ? window.innerWidth  : 800;
   const winH       = typeof window !== "undefined" ? window.innerHeight : 600;
-  const menuHeight = 420; // approximate rendered height (plan options + actions)
+  const menuHeight = 260; // approximate rendered height (status + danger actions)
   const left       = Math.max(8, Math.min(anchorRect.right - 272, winW - 280));
   const spaceBelow = winH - anchorRect.bottom;
   const top        = spaceBelow < menuHeight + 10
@@ -579,7 +523,7 @@ function ActionsMenu({
             <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
             Unban user
           </button>
-        : <button type="button" onClick={() => onAction("ban_user", `Ban ${name}? They won't be able to log in.`, undefined, false)} className={`${btn} text-amber-600 dark:text-amber-400`}>
+        : <button type="button" onClick={() => onAction("ban_user", `Ban ${name}? They won't be able to log in.`, false)} className={`${btn} text-amber-600 dark:text-amber-400`}>
             <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M18.364 18.364A9 9 0 0 0 5.636 5.636m12.728 12.728A9 9 0 0 1 5.636 5.636m12.728 12.728L5.636 5.636" /></svg>
             Ban user
           </button>
@@ -597,42 +541,16 @@ function ActionsMenu({
 
       {divider}
 
-      {/* Plan section */}
-      <div className="px-3 pb-1">
-        <p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">Set plan</p>
-      </div>
-      {ADMIN_SET_PLAN_OPTIONS.map((opt) => (
-        <button
-          key={opt.value}
-          type="button"
-          disabled={plan === opt.value}
-          title={opt.hint}
-          onClick={() =>
-            onAction("set_plan", `Set ${name} to “${opt.label}”? ${opt.hint}`, { plan: opt.value })
-          }
-          className="flex w-full flex-col gap-0.5 border-0 bg-transparent px-3 py-2.5 text-left text-xs text-zinc-600 transition-colors hover:bg-zinc-50 disabled:cursor-default disabled:opacity-40 dark:text-zinc-400 dark:hover:bg-zinc-800/60"
-        >
-          <span className="flex w-full items-center gap-2">
-            <PlanDot plan={opt.value} />
-            <span className="font-semibold text-zinc-700 dark:text-zinc-200">{opt.label}</span>
-            {plan === opt.value && <span className="ml-auto shrink-0 text-[10px] text-zinc-400">current</span>}
-          </span>
-          <span className="pl-5 text-[10px] font-normal leading-snug text-zinc-400">{opt.hint}</span>
-        </button>
-      ))}
-
-      {divider}
-
       {/* Danger zone */}
       <div className="px-3 pb-1">
         <p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">Danger</p>
       </div>
-      <button type="button" onClick={() => onAction("reset_progress", `Reset all progress for ${name}? This cannot be undone.`, undefined, true)} className={`${btn} text-amber-600 dark:text-amber-400`}>
+      <button type="button" onClick={() => onAction("reset_progress", `Reset all progress for ${name}? This cannot be undone.`, true)} className={`${btn} text-amber-600 dark:text-amber-400`}>
         <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
         Reset progress
       </button>
       {!isMe && (
-        <button type="button" onClick={() => onAction("delete_user", `Permanently delete ${name} and all their data? This cannot be undone.`, undefined, true)} className={`${btn} text-red-600 dark:text-red-400`}>
+        <button type="button" onClick={() => onAction("delete_user", `Permanently delete ${name} and all their data? This cannot be undone.`, true)} className={`${btn} text-red-600 dark:text-red-400`}>
           <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
           Delete user
         </button>
@@ -667,14 +585,4 @@ function VerifiedBadge({ verified }: { verified: boolean }) {
       unverified
     </span>
   );
-}
-
-function PlanDot({ plan }: { plan: string }) {
-  const color =
-    plan === "yearly"  ? "bg-amber-400" :
-    plan === "pro"     ? "bg-indigo-500" :
-    plan === "monthly" ? "bg-violet-500" :
-    plan === "free"    ? "bg-zinc-300 dark:bg-zinc-600" :
-                         "bg-zinc-300 dark:bg-zinc-600";
-  return <span className={`mt-0.5 h-2 w-2 shrink-0 rounded-full ${color}`} />;
 }

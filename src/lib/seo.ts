@@ -29,8 +29,19 @@ export const SITE_KEYWORDS = [
   "SQL tutorial",
   "interactive programming lessons",
   "free coding lessons",
+  "free coding course",
+  "learn to code for free",
+  "coding for beginners",
   "online programming course",
+  "online code playground",
 ];
+
+/** Short, keyword-rich default description used across metadata + JSON-LD. */
+export const SITE_DESCRIPTION =
+  "Learn to code free with interactive tutorials in Python, JavaScript, Go, SQL, Rust and more. Write and run real code in your browser — no setup, instant feedback.";
+
+/** Logo used in structured data (PNG, square, crawlable). */
+export const SITE_LOGO_PATH = "/api/pwa-icon?size=512";
 
 export function absoluteUrl(path = "/"): string {
   if (!path || path === "/") return baseUrl;
@@ -100,10 +111,9 @@ export function buildOrganizationJsonLd() {
     "@type": "Organization",
     name: APP_NAME,
     url: absoluteUrl("/"),
-    logo: absoluteUrl("/icon.png"),
+    logo: absoluteUrl(SITE_LOGO_PATH),
     sameAs: [],
-    description:
-      "uByte offers interactive programming tutorials with free lessons and optional paid hints for Go, Python, JavaScript, Java, Rust, C++, C#, TypeScript, and SQL.",
+    description: SITE_DESCRIPTION,
   };
 }
 
@@ -111,12 +121,13 @@ export function buildCourseJsonLd({
   name,
   description,
   url,
-  lessonCount,
+  totalMinutes,
 }: {
   name: string;
   description: string;
   url: string;
-  lessonCount?: number;
+  /** Sum of the tutorials' estimated minutes — becomes courseWorkload. */
+  totalMinutes?: number;
 }) {
   return {
     "@context": "https://schema.org",
@@ -124,18 +135,26 @@ export function buildCourseJsonLd({
     name,
     description,
     url: absoluteUrl(url),
+    inLanguage: "en",
+    isAccessibleForFree: true,
+    educationalLevel: "Beginner",
     provider: {
       "@type": "Organization",
       name: APP_NAME,
       url: absoluteUrl("/"),
     },
-    ...(lessonCount !== undefined && {
-      hasCourseInstance: {
-        "@type": "CourseInstance",
-        courseMode: "online",
-        courseWorkload: `PT${Math.ceil(lessonCount * 5)}M`,
-      },
-    }),
+    offers: {
+      "@type": "Offer",
+      category: "Free",
+      price: 0,
+      priceCurrency: "USD",
+      availability: "https://schema.org/InStock",
+    },
+    hasCourseInstance: {
+      "@type": "CourseInstance",
+      courseMode: "online",
+      ...(totalMinutes ? { courseWorkload: `PT${Math.round(totalMinutes)}M` } : {}),
+    },
   };
 }
 
@@ -172,7 +191,24 @@ export function buildArticleJsonLd({
       "@type": "Organization",
       name: APP_NAME,
       url: absoluteUrl("/"),
-      logo: { "@type": "ImageObject", url: absoluteUrl("/icon.png") },
+      logo: { "@type": "ImageObject", url: absoluteUrl(SITE_LOGO_PATH) },
     },
+  };
+}
+
+/**
+ * Summary-style ItemList of course URLs for a hub page. Full Course details
+ * live on each course's own page (Google's recommended "summary page" pattern).
+ */
+export function buildCourseListJsonLd(name: string, urls: string[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name,
+    itemListElement: urls.map((url, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      url: absoluteUrl(url),
+    })),
   };
 }

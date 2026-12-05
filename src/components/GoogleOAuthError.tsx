@@ -12,6 +12,7 @@ const MESSAGES: Record<string, string> = {
   oauth_email_not_verified: "Your Google account email must be verified before you can sign in.",
   account_locked: "This account is temporarily locked. Please try again later.",
   oauth_failed: "Google sign-in failed. Please try again.",
+  registration_closed: "New sign-ups are paused right now. Existing accounts can still sign in.",
   google_account_link_conflict:
     "This Google account is already linked to another uByte profile, or your profile is linked to a different Google account. Contact support if you need help.",
 };

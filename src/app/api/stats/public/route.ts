@@ -1,5 +1,5 @@
 /**
- * Public stats endpoint — used by the pricing page for social proof.
+ * Public stats endpoint — lightweight social-proof numbers for marketing surfaces.
  * Returns user count, rounded to nearest hundred for a cleaner display.
  * No auth required; cached for 10 minutes on the CDN.
  */

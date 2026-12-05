@@ -8,9 +8,6 @@ import UserMenuDropdown from "./auth/UserMenuDropdown";
 import NotificationPopover from "./auth/NotificationPopover";
 import { buildAuthPageHref } from "@/lib/auth-redirect";
 
-const linkBase =
-  "rounded-lg px-3 py-2 text-sm font-medium text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200";
-
 export default function AuthButtons() {
   const { user, loading, notificationUnreadCount, setNotificationUnreadCount } = useAuth();
   const pathname = usePathname();
@@ -41,9 +38,9 @@ export default function AuthButtons() {
   }, [menuOpen]);
 
   if (loading) {
-    // w-9 matches the mobile icon; md:w-56 approximates "Pricing · Log in · Sign up"
+    // w-9 matches the mobile icon; md:w-44 approximates "Log in · Sign up"
     // on desktop to prevent a layout shift when auth state resolves.
-    return <div className="h-9 w-9 animate-pulse rounded-lg bg-zinc-200 dark:bg-zinc-800 md:w-56" />;
+    return <div className="h-9 w-9 animate-pulse rounded-lg bg-zinc-200 dark:bg-zinc-800 md:w-44" />;
   }
 
   if (user) {
