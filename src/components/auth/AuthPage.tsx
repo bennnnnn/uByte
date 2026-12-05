@@ -7,7 +7,6 @@ import { useAuth } from "@/components/AuthProvider";
 import GoogleIcon from "@/components/auth/GoogleIcon";
 import GoogleOAuthError from "@/components/GoogleOAuthError";
 import {
-  buildAuthPageHref,
   buildGoogleAuthHref,
   getSafeNextPath,
   type AuthPageMode,
@@ -38,12 +37,6 @@ const LOGIN_QUICK_FACTS = [
   { value: "9", label: "languages ready" },
   { value: "Live", label: "code execution" },
   { value: "Saved", label: "progress & bookmarks" },
-];
-
-const GOOGLE_BENEFITS = [
-  "No new password to remember",
-  "No confirmation email — you’re in right away",
-  "Progress, XP, and bookmarks sync across devices",
 ];
 
 export default function AuthPage({ variant }: { variant: AuthPageMode }) {
@@ -160,9 +153,7 @@ export default function AuthPage({ variant }: { variant: AuthPageMode }) {
                 )}
               </h2>
               <p className="mt-1.5 text-sm leading-6 text-zinc-600 dark:text-zinc-400 lg:mt-2">
-                {isSignupPage
-                  ? "One click with your Google account. After that, you’ll choose a language and jump into your first free lesson."
-                  : "Use your Google account to get back to your saved lessons, bookmarks, and streaks."}
+                {isSignupPage ? "One click with Google. Every lesson is free." : "Pick up right where you left off."}
               </p>
             </div>
 
@@ -177,32 +168,6 @@ export default function AuthPage({ variant }: { variant: AuthPageMode }) {
               <GoogleIcon className="h-5 w-5 shrink-0" />
               Continue with Google
             </a>
-
-            <ul className="mt-5 space-y-2 text-sm text-zinc-600 dark:text-zinc-400">
-              {GOOGLE_BENEFITS.map((benefit) => (
-                <li key={benefit} className="flex items-start gap-2.5">
-                  <span aria-hidden className="mt-0.5 text-xs font-black text-indigo-600 dark:text-indigo-400">✓</span>
-                  <span>{benefit}</span>
-                </li>
-              ))}
-            </ul>
-
-            {!isSignupPage && (
-              <p className="mt-5 rounded-2xl border border-indigo-100 bg-indigo-50/70 px-4 py-3 text-xs leading-5 text-indigo-900 dark:border-indigo-900/50 dark:bg-indigo-950/30 dark:text-indigo-200">
-                Signed up with email before? Continue with the Google account that uses the same email address —
-                your progress is still there.
-              </p>
-            )}
-
-            <p className="mt-5 text-sm text-zinc-600 dark:text-zinc-400">
-              {isSignupPage ? "Already have an account? " : "New to uByte? "}
-              <Link
-                href={buildAuthPageHref(isSignupPage ? "login" : "signup", nextPath)}
-                className="font-semibold text-indigo-600 hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300"
-              >
-                {isSignupPage ? "Sign in" : "Sign up free"}
-              </Link>
-            </p>
 
             <div className="mt-6 border-t border-zinc-100 pt-5 text-sm text-zinc-600 dark:border-zinc-800 dark:text-zinc-400">
               <p className="leading-6">
