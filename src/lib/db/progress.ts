@@ -112,19 +112,21 @@ export async function markComplete(
   userId: number,
   tutorialSlug: string,
   language: string = DEFAULT_LANG
-): Promise<void> {
+): Promise<boolean> {
   await ensureLanguageColumn();
   const sql = getSql();
   try {
     // Preferred path: uses the 3-column unique constraint
-    await sql`
+    const inserted = await sql`
       INSERT INTO progress (user_id, tutorial_slug, language)
       VALUES (${userId}, ${tutorialSlug}, ${language})
       ON CONFLICT (user_id, language, tutorial_slug) DO NOTHING
+      RETURNING user_id
     `;
+    return inserted.length > 0;
   } catch {
     // Fallback: constraint might not exist yet — use safe WHERE NOT EXISTS insert
-    await sql`
+    const inserted = await sql`
       INSERT INTO progress (user_id, tutorial_slug, language)
       SELECT ${userId}, ${tutorialSlug}, ${language}
       WHERE NOT EXISTS (
@@ -133,7 +135,9 @@ export async function markComplete(
           AND tutorial_slug = ${tutorialSlug}
           AND COALESCE(language, ${DEFAULT_LANG}) = ${language}
       )
+      RETURNING user_id
     `;
+    return inserted.length > 0;
   }
 }
 

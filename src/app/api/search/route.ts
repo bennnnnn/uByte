@@ -5,6 +5,7 @@ import { getAllTutorials } from "@/lib/tutorials";
 import { getAllStepsForLanguage } from "@/lib/tutorial-steps";
 import { getAllLanguageSlugs, isSupportedLanguage } from "@/lib/languages/registry";
 import type { SupportedLanguage } from "@/lib/languages/types";
+import lessons from "../../../../content/fastapi/lessons.json";
 
 interface SearchResult {
   slug: string;
@@ -95,9 +96,18 @@ export const GET = withErrorHandling("GET /api/search", async (request: NextRequ
   const lower = q.toLowerCase();
   let results: (SearchResult & { score: number })[] = [];
 
+  if (!langParam || langParam === "fastapi") {
+    for (const { slug, title, description } of lessons) {
+      const inTitle = title.toLowerCase().includes(lower);
+      if (inTitle || description.toLowerCase().includes(lower)) {
+        results.push({ slug, title, matchType: "tutorial", excerpt: description,
+          lang: "fastapi", score: inTitle ? 80 : 60 });
+      }
+    }
+  }
   if (langParam && isSupportedLanguage(langParam)) {
     results = searchLanguage(langParam as SupportedLanguage, lower, q);
-  } else {
+  } else if (langParam !== "fastapi") {
     for (const lang of getAllLanguageSlugs()) {
       if (isSupportedLanguage(lang)) {
         results.push(...searchLanguage(lang as SupportedLanguage, lower, q));

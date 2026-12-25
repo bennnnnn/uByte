@@ -62,9 +62,14 @@ describe("checkBadges", () => {
   it("unlocks all_done when all tutorials completed", async () => {
     // getAllTutorials mock returns 5 items per language call.
     // ALL_LANGUAGE_KEYS has 9 languages, so total = 9 * 5 = 45.
-    mockGetProgressCount.mockResolvedValue(45);
+    mockGetProgressCount.mockResolvedValueOnce(45).mockResolvedValue(0);
     const unlocked = await checkBadges(1);
     expect(unlocked).toContain("all_done");
+  });
+
+  it("excludes framework courses from Polyglot", async () => {
+    mockGetProgressCount.mockResolvedValueOnce(45).mockResolvedValue(2);
+    expect(await checkBadges(1)).not.toContain("all_done");
   });
 
   it("does not re-unlock already earned badges", async () => {

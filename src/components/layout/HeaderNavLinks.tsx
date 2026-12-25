@@ -9,6 +9,7 @@ import { useAuth } from "@/components/AuthProvider";
 const ALL_LANGS = [
   { slug: "go",         icon: "🐹", label: "Go"         },
   { slug: "python",     icon: "🐍", label: "Python"     },
+  { slug: "fastapi",    icon: "⚡", label: "FastAPI"    },
   { slug: "javascript", icon: "🟨", label: "JavaScript" },
   { slug: "typescript", icon: "🔷", label: "TypeScript" },
   { slug: "java",       icon: "☕", label: "Java"       },
@@ -180,7 +181,7 @@ export default function HeaderNavLinks({ side = "left" }: { side?: "left" | "rig
           aria-current={pathname === "/tutorial" ? "page" : undefined}
           className="block px-3 py-2 text-xs font-semibold text-indigo-600 hover:text-indigo-500 dark:text-indigo-400"
         >
-          Browse all languages →
+          Browse all courses →
         </Link>
       </NavDropdown>
 

@@ -21,7 +21,7 @@ function isStandalonePath(pathname: string): boolean {
  */
 function isTutorialLangSubpath(pathname: string): boolean {
   const parts = pathname.split("/").filter(Boolean);
-  return parts.length >= 2 && parts[0] === "tutorial";
+  return parts.length >= 2 && parts[0] === "tutorial" && parts[1] !== "fastapi";
 }
 
 const LANG_ICONS: Record<string, string> = {
@@ -153,6 +153,9 @@ export default function MobileStandaloneHeader() {
             >
               <span className="text-base">📚</span>
               All tutorials
+            </Link>
+            <Link href="/tutorial/fastapi" onClick={close} className="block rounded-lg px-3 py-2 text-sm font-semibold hover:bg-zinc-100">
+              ⚡ FastAPI
             </Link>
             {languageSlugs.map((slug) => {
               const config = LANGUAGES[slug as keyof typeof LANGUAGES];
