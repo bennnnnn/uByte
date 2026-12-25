@@ -62,12 +62,16 @@ test("the course introduction renders markup and CSS in a sandbox", async ({ pag
   await expect(page).toHaveURL(course);
 });
 
-test("bookmarks jump inside the example and keep the lesson URL", async ({ page }) => {
+test("bookmarks jump inside the example and keep the lesson URL", async ({ page, isMobile }) => {
   await page.goto(course + "/links");
   await page.getByRole("button", { name: "Essential only" }).click();
   await page.getByRole("button", { name: /Try it Yourself/ }).click();
   const result = page.frameLocator('iframe[title="HTML result"]');
-  await result.getByRole("link", { name: "See opening hours" }).click();
+  // Wait for the expanded card to scroll into view before acting inside the frame.
+  await expect(page.locator("article section").first()).toBeInViewport({ ratio: 0.99 });
+  const bookmark = result.getByRole("link", { name: "See opening hours" });
+  if (isMobile) await bookmark.tap();
+  else await bookmark.click();
   await expect(result.locator("#hours")).toBeInViewport();
   await expect(page).toHaveURL(course + "/links");
 });
