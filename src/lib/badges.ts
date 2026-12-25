@@ -107,7 +107,11 @@ export async function checkBadges(
   if (!existing.has("all_done")) {
     const totalAcrossAll = getTotalTutorialsAllLangs();
     if (totalAcrossAll > 0 && totalCompletedCount >= totalAcrossAll) {
-      unlockPromises.push(tryUnlock("all_done"));
+      // Framework courses count toward milestones, not the language curriculum.
+      const frameworkCount = await getProgressCount(userId, "fastapi");
+      if (totalCompletedCount - frameworkCount >= totalAcrossAll) {
+        unlockPromises.push(tryUnlock("all_done"));
+      }
     }
   }
 

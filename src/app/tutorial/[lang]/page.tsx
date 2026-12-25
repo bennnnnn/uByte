@@ -231,6 +231,11 @@ export default async function TutorialLangLandingPage({
         intro={intro?.whatYoullLearn ?? config.seo.defaultDescription}
       />
 
+      {lang === "python" && (
+        <Link href="/tutorial/fastapi" className="mb-8 block rounded-xl border border-teal-200 bg-teal-50 p-4 font-semibold text-teal-900 hover:bg-teal-100">
+          Ready to build a Python API? Start the FastAPI course →
+        </Link>
+      )}
       <section className="mb-10 grid gap-4 lg:grid-cols-[1fr_1fr]">
         <div className="rounded-2xl border border-zinc-200 bg-surface-card p-6 shadow-sm dark:border-zinc-800">
           <p className="mb-2 text-xs font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">

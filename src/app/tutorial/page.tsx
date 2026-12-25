@@ -111,13 +111,13 @@ export default function TutorialsPage() {
             All tutorials · 100% free
           </p>
           <h1 className="mt-5 max-w-3xl text-4xl font-black tracking-tight text-zinc-900 sm:text-5xl">
-            Pick a language.{" "}
+            Pick a course.{" "}
             <span className="bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 bg-clip-text text-transparent">
               Start coding in seconds.
             </span>
           </h1>
           <p className="mt-4 max-w-2xl text-base leading-relaxed text-zinc-600 sm:text-lg">
-            Every track is a path of short, hands-on lessons that run right in your browser. No installs, instant
+            Learn nine languages and build APIs with FastAPI. Practice in your browser with instant
             feedback, and your progress is saved when you sign in.
           </p>
           <dl className="mt-8 grid max-w-xl grid-cols-3 gap-3">
@@ -137,6 +137,13 @@ export default function TutorialsPage() {
 
       {/* ── Language groups ──────────────────────────────────────────────── */}
       <div className="mx-auto max-w-6xl space-y-14 px-4 py-14 sm:px-6">
+        <Link href="/tutorial/fastapi" className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-teal-200 bg-teal-50 p-6 text-teal-950 hover:bg-teal-100">
+          <div>
+            <h2 className="text-xl font-bold">FastAPI for Python developers</h2>
+            <p className="mt-1 text-sm">Build a reading list API with editable Python and recorded responses.</p>
+          </div>
+          <span className="font-semibold">Explore course →</span>
+        </Link>
         {GROUPS.map((group) => {
           const items = langs.filter((l) => l.level === group.level);
           if (items.length === 0) return null;

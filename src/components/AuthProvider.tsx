@@ -72,7 +72,7 @@ interface AppDataContextType {
   viewCount: number;
   limited: boolean;
   recordView: (slug: string) => Promise<void>;
-  toggleProgress: (slug: string, lang?: string) => Promise<void>;
+  toggleProgress: (slug: string, lang?: string, onFailure?: () => void) => Promise<void>;
   /** Call when a step is passed (not skipped) to update the progress bar instantly. */
   incrementStepCount: (lang: string) => void;
   setNotificationUnreadCount: (count: number) => void;
@@ -283,7 +283,7 @@ export default function AuthProvider({ children }: { children: React.ReactNode }
     } catch { /* ignore */ }
   }, [user]);
 
-  const toggleProgress = useCallback(async (slug: string, lang: string = "go") => {
+  const toggleProgress = useCallback(async (slug: string, lang: string = "go", onFailure?: () => void) => {
     if (!user) return;
     // Always mark as completed — never untoggle. The hook (useStepProgress) only
     // calls this when the user genuinely finishes all steps. The DB uses
@@ -298,8 +298,8 @@ export default function AuthProvider({ children }: { children: React.ReactNode }
         const data = await res.json();
         // Update only the slice for this language — other languages are unchanged.
         setProgressByLang((prev) => ({ ...prev, [lang]: data.progress as string[] }));
-      }
-    } catch { /* ignore */ }
+      } else onFailure?.();
+    } catch { onFailure?.(); }
   }, [user]);
 
   /** Called by useStepProgress each time a step is genuinely passed (not skipped). */

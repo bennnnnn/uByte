@@ -7,6 +7,7 @@ import { withErrorHandling, protectedRoute, parseJsonBody } from "@/lib/api-util
 import { progressBodySchema } from "@/lib/api-schemas";
 import { getAllTutorials } from "@/lib/tutorials";
 import { getAllStepsForLanguage } from "@/lib/tutorial-steps";
+import lessons from "../../../../content/fastapi/lessons.json";
 import { resolveLanguage } from "@/lib/languages/registry";
 
 /**
@@ -17,6 +18,7 @@ import { resolveLanguage } from "@/lib/languages/registry";
  * TS-defined step map so legitimate saves are never silently blocked.
  */
 function isKnownTutorial(slug: string, language: string): boolean {
+  if (language === "fastapi") return lessons.some(lesson => lesson.slug === slug);
   const mdxTutorials = getAllTutorials(language as Parameters<typeof getAllTutorials>[0]);
   if (mdxTutorials.length > 0) {
     return mdxTutorials.some((t) => t.slug === slug);
@@ -43,7 +45,7 @@ export const POST = withErrorHandling(
   if (parsed.error) return parsed.error;
 
   const { slug, completed, lang = "go" } = parsed.data;
-  const language = resolveLanguage(lang);
+  const language = lang === "fastapi" ? lang : resolveLanguage(lang);
 
   // Validate that the slug corresponds to a real tutorial.
   // Falls back to TS step definitions when MDX files aren't accessible (serverless cold start).
@@ -53,15 +55,14 @@ export const POST = withErrorHandling(
 
   const events: { type: string; message: string }[] = [];
 
+  if (language === "fastapi" && !completed) {
+    return NextResponse.json({ error: "Course completions are permanent" }, { status: 400 });
+  }
+
   if (completed) {
-    // markComplete uses ON CONFLICT DO NOTHING, so only the first insert succeeds.
-    // We use the DB as the source of truth for first-completion to prevent race conditions.
-    const existingBefore = await getProgress(user.userId, language);
-    const alreadyComplete = existingBefore.includes(slug);
-
-    await markComplete(user.userId, slug, language);
-
-    if (!alreadyComplete) {
+    // Award XP only to the request that inserted the completion.
+    const inserted = await markComplete(user.userId, slug, language);
+    if (inserted) {
       const today = new Date().toISOString().slice(0, 10);
       const [, , dbUserBefore, streakResult] = await Promise.all([
         addXp(user.userId, 10),
@@ -81,7 +82,7 @@ export const POST = withErrorHandling(
         streakDays: streak_days,
         justCompletedSlug: slug,
         speedster: isSpeedster,
-        language,
+        language: language === "fastapi" ? undefined : language,
       });
       for (const key of newBadges) {
         const badge = BADGE_MAP[key];

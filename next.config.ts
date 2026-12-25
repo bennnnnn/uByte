@@ -113,6 +113,7 @@ const nextConfig: NextConfig = {
       { source: "/tutorials/:slug", destination: "/tutorial/go/:slug", permanent: true },
       { source: "/golang/:path*", destination: "/tutorial/go/:path*", permanent: true },
       ...langRedirects,
+      { source: "/fastapi/:path*", destination: "/tutorial/fastapi/:path*", permanent: true },
       // Legacy: /practice-exams → tutorials (exams/certifications product removed)
       { source: "/practice-exams", destination: "/tutorial", permanent: true },
       { source: "/practice-exams/:path*", destination: "/tutorial/:path*", permanent: true },

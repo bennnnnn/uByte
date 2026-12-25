@@ -36,6 +36,11 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Verify FastAPI examples and recorded responses
+        run: |
+          python -m pip install -r scripts/fastapi-requirements.txt
+          python scripts/verify-fastapi.py
+
       - name: Check Python examples against the tutorial grader
         run: npm run verify:python-steps
 
