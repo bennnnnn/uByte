@@ -14,6 +14,7 @@ const LEARN_LINKS = ALL_LANGUAGE_KEYS.map((slug) => ({
 
 const PRODUCT_LINKS = [
   { href: "/tutorial", label: "All Tutorials" },
+  { href: "/tutorial/html", label: "HTML Tutorial" },
   { href: "/tutorial/fastapi", label: "FastAPI Course" },
   { href: "/search", label: "Search" },
   { href: "/leaderboard", label: "Leaderboard" },

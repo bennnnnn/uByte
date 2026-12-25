@@ -1,12 +1,12 @@
-body:has(.fastapi-tutorial dialog[open]) {
+body:has(.course-tutorial dialog[open]) {
   overflow: hidden;
 }
 
-.fastapi-tutorial button, .fastapi-tutorial summary {
+.course-tutorial button, .course-tutorial summary {
   cursor: pointer;
 }
 
-.fastapi-tutorial .fastapi-button {
+.course-tutorial .course-button {
   display: inline-block;
   border-radius: 6px;
   background: #057857;
@@ -17,11 +17,11 @@ body:has(.fastapi-tutorial dialog[open]) {
   line-height: 1.5;
 }
 
-.fastapi-tutorial .fastapi-button:hover {
+.course-tutorial .course-button:hover {
   background: #045c44;
 }
 
-.fastapi-tutorial p code {
+.course-tutorial p code {
   padding: .1em .25em;
   background: #f1f3f4;
   color: #ad2441;

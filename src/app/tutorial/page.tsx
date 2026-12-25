@@ -1,3 +1,4 @@
+import { courseLessons } from "@/lib/course-lessons";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ALL_LANGUAGE_KEYS, LANGUAGES } from "@/lib/languages/registry";
@@ -10,9 +11,9 @@ import { absoluteUrl, buildOrganizationJsonLd } from "@/lib/seo";
 import type { SupportedLanguage } from "@/lib/languages/types";
 
 export const metadata: Metadata = {
-  title: "Coding Tutorials — Learn Go, Python, JavaScript & More",
+  title: "Coding Tutorials — Learn HTML, Python, JavaScript & More",
   description:
-    "Free interactive coding tutorials for Python, JavaScript, Go, TypeScript, SQL, Java, Rust, C++ and C#. Step-by-step lessons with real code running in your browser — no installs.",
+    "Free interactive coding tutorials for HTML, Python, JavaScript, Go, TypeScript, SQL, Java, Rust, C++ and C#. Step-by-step lessons with real code running in your browser — no installs.",
   alternates: { canonical: absoluteUrl("/tutorial") },
   openGraph: {
     siteName: APP_NAME,
@@ -21,14 +22,14 @@ export const metadata: Metadata = {
     url: absoluteUrl("/tutorial"),
     title: "Interactive Coding Tutorials",
     description:
-      "Learn Go, Python, JavaScript, TypeScript, Java, Rust, C++, C# and SQL with hands-on tutorials. Write real code in your browser — no setup required.",
-    images: [{ url: absoluteUrl("/api/og?title=Coding+Tutorials&description=Interactive+lessons+in+9+languages+right+in+your+browser"), width: 1200, height: 630 }],
+      "Learn HTML, Go, Python, JavaScript, TypeScript, Java, Rust, C++, C# and SQL with hands-on tutorials. Write real code in your browser — no setup required.",
+    images: [{ url: absoluteUrl("/api/og?title=Coding+Tutorials&description=Interactive+lessons+right+in+your+browser"), width: 1200, height: 630 }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Interactive Coding Tutorials",
-    description: "Step-by-step tutorials in 9 languages. Write real code in your browser — no installs needed.",
-    images: [absoluteUrl("/api/og?title=Coding+Tutorials&description=Interactive+lessons+in+9+languages+right+in+your+browser")],
+    description: "Step-by-step HTML and programming tutorials. Write real code in your browser — no installs needed.",
+    images: [absoluteUrl("/api/og?title=Coding+Tutorials&description=Interactive+lessons+right+in+your+browser")],
   },
 };
 
@@ -70,22 +71,27 @@ export default function TutorialsPage() {
     };
   });
 
+  const courses = [
+    { lang: "html", name: "HTML", tagline: "Build a web page and see your changes as you go." },
+    { lang: "fastapi", name: "FastAPI", tagline: "Learn to build a REST API with Python." },
+  ] as const;
+  const extra = courses.reduce((sum, course) => sum + courseLessons[course.lang].length, 0);
   const totals = {
-    topics: langs.reduce((s, l) => s + l.topicCount, 0),
-    lessons: langs.reduce((s, l) => s + l.lessons, 0),
+    topics: langs.reduce((s, l) => s + l.topicCount, extra),
+    lessons: langs.reduce((s, l) => s + l.lessons, extra),
   };
 
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
     name: `${APP_NAME} Coding Tutorials`,
-    description: "Free interactive coding tutorials across 9 languages with live code, instant feedback, and saved progress.",
+    description: "Free interactive coding tutorials including HTML and FastAPI with live code, instant feedback, and saved progress.",
     url: absoluteUrl("/tutorial"),
     isPartOf: { "@type": "WebSite", name: APP_NAME, url: BASE_URL },
     about: buildOrganizationJsonLd(),
     mainEntity: {
       "@type": "ItemList",
-      itemListElement: langs.map((entry, index) => ({
+      itemListElement: [...courses, ...langs].map((entry, index) => ({
         "@type": "ListItem",
         position: index + 1,
         name: `${entry.name} Tutorials`,
@@ -117,12 +123,12 @@ export default function TutorialsPage() {
             </span>
           </h1>
           <p className="mt-4 max-w-2xl text-base leading-relaxed text-zinc-600 sm:text-lg">
-            Learn nine languages and build APIs with FastAPI. Practice in your browser with instant
+            Build web pages with HTML, write programs and create APIs with FastAPI. Practice in your browser with instant
             feedback, and your progress is saved when you sign in.
           </p>
           <dl className="mt-8 grid max-w-xl grid-cols-3 gap-3">
             {[
-              { label: "Languages", value: String(langs.length) },
+              { label: "Courses", value: String(langs.length + courses.length) },
               { label: "Topics", value: String(totals.topics) },
               { label: "Lessons", value: `${totals.lessons}+` },
             ].map((s) => (
@@ -137,13 +143,14 @@ export default function TutorialsPage() {
 
       {/* ── Language groups ──────────────────────────────────────────────── */}
       <div className="mx-auto max-w-6xl space-y-14 px-4 py-14 sm:px-6">
-        <Link href="/tutorial/fastapi" className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-teal-200 bg-teal-50 p-6 text-teal-950 hover:bg-teal-100">
-          <div>
-            <h2 className="text-xl font-bold">FastAPI for Python developers</h2>
-            <p className="mt-1 text-sm">Learn to build a REST API with Python.</p>
-          </div>
-          <span className="font-semibold">Explore course →</span>
-        </Link>
+        <div className="grid gap-4 sm:grid-cols-2">
+          {courses.map(course => (
+            <Link key={course.lang} href={`/tutorial/${course.lang}`} className="rounded-2xl border border-teal-200 bg-teal-50 p-6 text-teal-950 hover:bg-teal-100">
+              <h2 className="text-xl font-bold">{course.name} Tutorial →</h2>
+              <p className="mt-1 text-sm">{course.tagline}</p>
+            </Link>
+          ))}
+        </div>
         {GROUPS.map((group) => {
           const items = langs.filter((l) => l.level === group.level);
           if (items.length === 0) return null;

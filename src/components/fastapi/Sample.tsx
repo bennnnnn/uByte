@@ -1,9 +1,5 @@
 import { sampleText, type Sample, type Recording } from "@/lib/fastapi";
 
-export function InlineCode({ text }: { text: string }) {
-  return text.split("`").map((part, i) => i % 2 ? <code key={i}>{part}</code> : part);
-}
-
 export function ExampleResult({ request, result, showPath = true }: { request: Sample; result?: Recording; showPath?: boolean }) {
   const payload = sampleText(request);
   const body = result?.body;

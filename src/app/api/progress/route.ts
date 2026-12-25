@@ -7,7 +7,8 @@ import { withErrorHandling, protectedRoute, parseJsonBody } from "@/lib/api-util
 import { progressBodySchema } from "@/lib/api-schemas";
 import { getAllTutorials } from "@/lib/tutorials";
 import { getAllStepsForLanguage } from "@/lib/tutorial-steps";
-import lessons from "../../../../content/fastapi/lessons.json";
+import { courseLessons } from "@/lib/course-lessons";
+import { isCourse } from "@/lib/courses";
 import { resolveLanguage } from "@/lib/languages/registry";
 
 /**
@@ -18,7 +19,7 @@ import { resolveLanguage } from "@/lib/languages/registry";
  * TS-defined step map so legitimate saves are never silently blocked.
  */
 function isKnownTutorial(slug: string, language: string): boolean {
-  if (language === "fastapi") return lessons.some(lesson => lesson.slug === slug);
+  if (isCourse(language)) return courseLessons[language].some(lesson => lesson.slug === slug);
   const mdxTutorials = getAllTutorials(language as Parameters<typeof getAllTutorials>[0]);
   if (mdxTutorials.length > 0) {
     return mdxTutorials.some((t) => t.slug === slug);
@@ -45,7 +46,7 @@ export const POST = withErrorHandling(
   if (parsed.error) return parsed.error;
 
   const { slug, completed, lang = "go" } = parsed.data;
-  const language = lang === "fastapi" ? lang : resolveLanguage(lang);
+  const language = isCourse(lang) ? lang : resolveLanguage(lang);
 
   // Validate that the slug corresponds to a real tutorial.
   // Falls back to TS step definitions when MDX files aren't accessible (serverless cold start).
@@ -55,7 +56,7 @@ export const POST = withErrorHandling(
 
   const events: { type: string; message: string }[] = [];
 
-  if (language === "fastapi" && !completed) {
+  if (isCourse(language) && !completed) {
     return NextResponse.json({ error: "Course completions are permanent" }, { status: 400 });
   }
 
@@ -82,7 +83,7 @@ export const POST = withErrorHandling(
         streakDays: streak_days,
         justCompletedSlug: slug,
         speedster: isSpeedster,
-        language: language === "fastapi" ? undefined : language,
+        language: isCourse(language) ? undefined : language,
       });
       for (const key of newBadges) {
         const badge = BADGE_MAP[key];
