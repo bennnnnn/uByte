@@ -1,4 +1,4 @@
-import fastapiLessons from "../../content/fastapi/lessons.json";
+import { courseLessons } from "@/lib/course-lessons";
 import type { MetadataRoute } from "next";
 import { getAllTutorials } from "@/lib/tutorials";
 import { getAllLanguageSlugs } from "@/lib/languages/registry";
@@ -44,8 +44,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const blogSlugs = allBlogSlugs.filter((s) => !dbSlugsSet.has(s));
 
   const entries: MetadataRoute.Sitemap = [
-    { url: absoluteUrl("/tutorial/fastapi"), priority: 0.9 },
-    ...fastapiLessons.map(({ slug }) => ({ url: absoluteUrl(tutorialUrl("fastapi", slug)), priority: 0.8 })),
+    ...Object.entries(courseLessons).flatMap(([course, lessons]) => [
+      { url: absoluteUrl("/tutorial/" + course), priority: 0.9 },
+      ...lessons.map(({ slug }) => ({ url: absoluteUrl(tutorialUrl(course, slug)), priority: 0.8 })),
+    ]),
     { url: absoluteUrl("/"), lastModified: DEPLOY_DATE, changeFrequency: "weekly", priority: 1.0 },
     { url: absoluteUrl("/tutorial"), lastModified: DEPLOY_DATE, changeFrequency: "weekly", priority: 0.95 },
     { url: absoluteUrl("/blog"), lastModified: DEPLOY_DATE, changeFrequency: "weekly", priority: 0.9 },

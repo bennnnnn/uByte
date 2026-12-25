@@ -4,19 +4,19 @@ import { useSyncExternalStore, useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/components/AuthProvider";
-import { coursePath } from "@/lib/fastapi";
-import { InlineCode } from "./Sample";
+import { courseNames, type Course } from "@/lib/courses";
+import { InlineCode } from "./InlineCode";
 
-const guestKey = "ubyte:fastapi:completed";
+const guestEvent = "ubyte:course-progress";
 function subscribe(refresh: () => void) {
   window.addEventListener("storage", refresh);
-  window.addEventListener(guestKey, refresh);
+  window.addEventListener(guestEvent, refresh);
   return () => {
     window.removeEventListener("storage", refresh);
-    window.removeEventListener(guestKey, refresh);
+    window.removeEventListener(guestEvent, refresh);
   };
 }
-function read() {
+function read(guestKey: string) {
   try { return localStorage.getItem(guestKey) ?? "[]"; }
   catch { return "[]"; }
 }
@@ -27,10 +27,11 @@ function guestSlugs(value: string): string[] {
   } catch { return []; }
 }
 
-export function useCourseProgress() {
+function useCourseProgress(course: Course) {
+  const guestKey = `ubyte:${course}:completed`;
   const { user, loading, progressByLang, toggleProgress, refreshProfile } = useAuth();
-  const raw = useSyncExternalStore(subscribe, read, () => "[]");
-  const completed = new Set(user ? progressByLang.fastapi : loading ? [] : guestSlugs(raw));
+  const raw = useSyncExternalStore(subscribe, () => read(guestKey), () => "[]");
+  const completed = new Set(user ? progressByLang[course] : loading ? [] : guestSlugs(raw));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   async function save(slug: string) {
@@ -38,10 +39,10 @@ export function useCourseProgress() {
     setError("");
     if (!user) {
       try {
-        const current = new Set(guestSlugs(read()));
+        const current = new Set(guestSlugs(read(guestKey)));
         current.add(slug);
         localStorage.setItem(guestKey, JSON.stringify([...current]));
-        window.dispatchEvent(new Event(guestKey));
+        window.dispatchEvent(new Event(guestEvent));
       } catch {
         setError("Browser storage is unavailable. You can still continue to the next lesson.");
       }
@@ -49,7 +50,7 @@ export function useCourseProgress() {
     }
     setSaving(true);
     let failed = false;
-    await toggleProgress(slug, "fastapi", () => { failed = true; });
+    await toggleProgress(slug, course, () => { failed = true; });
     setSaving(false);
     if (failed) setError("Couldn’t save your progress. Try again when connected.");
     else void refreshProfile();
@@ -59,9 +60,11 @@ export function useCourseProgress() {
 
 type Topic = { slug: string; name: string; section: string };
 
-export function Sidebar({ topics }: { topics: Topic[] }) {
+export function Sidebar({ course, topics }: { course: Course; topics: Topic[] }) {
+  const coursePath = "/tutorial/" + course;
+  const name = courseNames[course];
   const path = usePathname();
-  const { completed } = useCourseProgress();
+  const { completed } = useCourseProgress(course);
   const list = useRef<HTMLElement>(null);
   const menu = useRef<HTMLDialogElement>(null);
 
@@ -80,7 +83,7 @@ export function Sidebar({ topics }: { topics: Topic[] }) {
     return (
       <>
         <Link href={coursePath} onClick={() => menu.current?.close()}
-          className="block px-5 pb-1 text-xl font-medium hover:underline">FastAPI Tutorial</Link>
+          className="block px-5 pb-1 text-xl font-medium hover:underline">{name} Tutorial</Link>
         {topics.map(({ slug, name, section }, i) => {
           const href = coursePath + "/" + slug;
           return (
@@ -100,15 +103,15 @@ export function Sidebar({ topics }: { topics: Topic[] }) {
 
   return (
     <>
-      <nav ref={list} aria-label="FastAPI lessons"
+      <nav ref={list} aria-label={name + " lessons"}
         className="sticky top-12 hidden h-[calc(100dvh-3rem)] w-64 shrink-0 overflow-y-auto bg-[#f1f3f4] pt-7 pb-24 lg:block">
         {contents()}
       </nav>
       <div className="bg-[#f1f3f4] lg:hidden">
         <button onClick={() => menu.current?.showModal()} className="px-4 py-2.5 text-sm font-medium">
-          <span aria-hidden="true" className="mr-2">☰</span>FastAPI lessons
+          <span aria-hidden="true" className="mr-2">☰</span>{name} lessons
         </button>
-        <dialog ref={menu} aria-label="FastAPI lessons" className="m-0 h-dvh max-h-none w-72 bg-[#f1f3f4] pb-10 text-slate-900 backdrop:bg-black/40">
+        <dialog ref={menu} aria-label={name + " lessons"} className="m-0 h-dvh max-h-none w-72 bg-[#f1f3f4] pb-10 text-slate-900 backdrop:bg-black/40">
           <form method="dialog" className="sticky top-0 bg-inherit text-right">
             <button className="px-5 py-3 text-sm font-medium">Close</button>
           </form>
@@ -119,20 +122,22 @@ export function Sidebar({ topics }: { topics: Topic[] }) {
   );
 }
 
-export function Start({ slugs }: { slugs: string[] }) {
-  const { completed } = useCourseProgress();
+export function Start({ course, slugs }: { course: Course; slugs: string[] }) {
+  const coursePath = "/tutorial/" + course;
+  const name = courseNames[course];
+  const { completed } = useCourseProgress(course);
   const next = slugs.find(slug => !completed.has(slug));
   return (
-    <Link className="fastapi-button" href={coursePath + "/" + (next ?? slugs[0])}>
-      {!next ? "Review FastAPI" : next === slugs[0] ? "Start learning FastAPI" : "Continue learning"} »
+    <Link className="course-button" href={coursePath + "/" + (next ?? slugs[0])}>
+      {!next ? "Review " + name : next === slugs[0] ? "Start learning " + name : "Continue learning"} »
     </Link>
   );
 }
 
-export function Exercise({ slug, question, right, wrong, position }: {
-  slug: string; question: string; right: string; wrong: string; position: number;
+export function Exercise({ course, slug, question, right, wrong, position }: {
+  course: Course; slug: string; question: string; right: string; wrong: string; position: number;
 }) {
-  const { completed, save, error, saving, loading } = useCourseProgress();
+  const { completed, save, error, saving, loading } = useCourseProgress(course);
   const [answer, setAnswer] = useState("");
   const correct = answer === right;
   return (

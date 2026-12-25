@@ -25,6 +25,8 @@ test("a guest can edit, compare responses and resume on a phone without a runner
   const editor = page.getByRole("textbox", { name: "Python editor" });
   await expect(editor).toBeHidden();
   await page.getByRole("button", { name: /Try it Yourself/ }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page).toHaveURL(first);
   const request = page.getByRole("combobox", { name: "Example request" });
   await request.selectOption("1");
   await expect(page.getByText(/Method Not Allowed/)).toBeVisible();

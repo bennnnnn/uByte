@@ -23,7 +23,7 @@ function complete(slug: string, lang = "fastapi") {
   }));
 }
 
-describe("FastAPI progress and search", () => {
+describe("Course progress and search", () => {
   beforeEach(() => { vi.clearAllMocks(); });
 
   it("keeps the framework separate from the programming languages", async () => {
@@ -50,5 +50,22 @@ describe("FastAPI progress and search", () => {
     const response = await search(new NextRequest("https://www.ubyte.dev/api/search?q=WebSockets&lang=fastapi"));
     const { results } = await response.json();
     expect(results).toContainEqual(expect.objectContaining({slug:"websockets", lang:"fastapi"}));
+  });
+
+  it("saves HTML independently and rejects slugs from another course", async () => {
+    vi.mocked(markComplete).mockResolvedValueOnce(true).mockResolvedValueOnce(false);
+    expect((await complete("getting-started", "html")).status).toBe(200);
+    expect((await complete("getting-started", "html")).status).toBe(200);
+    expect(markComplete).toHaveBeenCalledWith(7, "getting-started", "html");
+    expect(addXp).toHaveBeenCalledExactlyOnceWith(7, 10);
+    expect((await complete("websockets", "html")).status).toBe(400);
+    expect(markComplete).toHaveBeenCalledTimes(2);
+  });
+
+  it("filters search results to HTML when requested", async () => {
+    const response = await search(new NextRequest("https://www.ubyte.dev/api/search?q=forms&lang=html"));
+    const { results } = await response.json();
+    expect(results).toContainEqual(expect.objectContaining({ slug: "forms", lang: "html" }));
+    expect(results.every((entry: { lang: string }) => entry.lang === "html")).toBe(true);
   });
 });

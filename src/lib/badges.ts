@@ -1,6 +1,7 @@
 import { getProgressCount, getAchievements, unlockAchievement, getBookmarkTotal } from "./db";
 import { getAllTutorials } from "./tutorials";
 import type { SupportedLanguage } from "./languages/types";
+import { courseNames } from "./courses";
 import { ALL_LANGUAGE_KEYS } from "./languages/registry";
 
 export interface BadgeDef {
@@ -107,9 +108,9 @@ export async function checkBadges(
   if (!existing.has("all_done")) {
     const totalAcrossAll = getTotalTutorialsAllLangs();
     if (totalAcrossAll > 0 && totalCompletedCount >= totalAcrossAll) {
-      // Framework courses count toward milestones, not the language curriculum.
-      const frameworkCount = await getProgressCount(userId, "fastapi");
-      if (totalCompletedCount - frameworkCount >= totalAcrossAll) {
+      // Only programming language tracks contribute to Polyglot.
+      const counts = await Promise.all(Object.keys(courseNames).map(course => getProgressCount(userId, course)));
+      if (totalCompletedCount - counts.reduce((sum, count) => sum + count, 0) >= totalAcrossAll) {
         unlockPromises.push(tryUnlock("all_done"));
       }
     }

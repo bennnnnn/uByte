@@ -9,6 +9,7 @@ import { useAuth } from "@/components/AuthProvider";
 const ALL_LANGS = [
   { slug: "go",         icon: "🐹", label: "Go"         },
   { slug: "python",     icon: "🐍", label: "Python"     },
+  { slug: "html",       icon: "🌐", label: "HTML"       },
   { slug: "fastapi",    icon: "⚡", label: "FastAPI"    },
   { slug: "javascript", icon: "🟨", label: "JavaScript" },
   { slug: "typescript", icon: "🔷", label: "TypeScript" },
