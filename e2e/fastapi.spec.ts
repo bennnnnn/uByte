@@ -61,8 +61,12 @@ test("a signed-in completion saves only the FastAPI lesson identifier and allows
   });
   await page.goto(first);
   await page.getByRole("button", { name: "Essential only" }).click();
-  const nav = page.getByRole("navigation", { name: "FastAPI lessons" });
+  const menu = page.getByRole("button", { name: "FastAPI lessons" });
+  const mobile = await menu.isVisible();
+  if (mobile) await menu.click();
+  const nav = page.getByRole(mobile ? "dialog" : "navigation", { name: "FastAPI lessons" });
   await expect(nav.getByRole("link", { name: "Getting Started" })).toHaveAttribute("aria-current", "page");
+  if (mobile) await nav.getByRole("button", { name: "Close" }).click();
   await page.getByRole("button", { name: "By the HTTP method and path" }).click();
   await page.getByRole("button", { name: "Retry save" }).click();
   await expect(page.getByText(/Lesson complete/)).toBeVisible();
