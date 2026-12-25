@@ -1,14 +1,20 @@
 ---
 title: "Functions"
-description: "Write once, run anywhere. Functions are the building blocks of every real program."
+seoTitle: "Python Functions, Parameters and Return Values"
+description: "Define Python functions with def, pass arguments, set defaults and return results. Practice lambdas, closures and recursion before building a calculator."
 order: 11
 difficulty: "intermediate"
 estimatedMinutes: 22
 concepts: ["def", "parameters", "return", "default arguments", "args", "kwargs", "lambda", "closures", "recursion"]
 ---
 
-## Stop repeating yourself
+## How do I reuse the result of a function?
 
-In Chapter 7 you wrote loops for repetition. But what if the same logic is needed in five different places?
+Use return to give a result back to the caller. Store that result or pass it directly into another calculation. A function that only prints a value returns None by default.
 
-Functions let you name a block of code and call it anywhere. The same code runs without copying it. Twelve steps.
+```python
+def subtotal(price, count=1):
+    return price * count
+
+print(subtotal(4, 3) + 2)  # 14
+```

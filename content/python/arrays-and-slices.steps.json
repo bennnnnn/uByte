@@ -1,10 +1,10 @@
 [
   {
     "title": "One variable, many values",
-    "instruction": "Imagine you want to store five student names. Without lists, you'd do this:\n\n```python\nstudent1 = \"Alice\"\nstudent2 = \"Bob\"\nstudent3 = \"Carol\"\nstudent4 = \"David\"\nstudent5 = \"Eve\"\n```\n\nAnd if you want to loop over them? Nope, you can't. What if you add more students? More variables.\n\nLists solve this completely: **one variable, as many values as you want.**\n\n`students = [\"Alice\", \"Bob\", \"Carol\", \"David\", \"Eve\"]`\n\nRun this.",
+    "instruction": "A list keeps several values in order under one name. The starter stores five names in `students`.\n\nRun it to see the list and its size. Python displays the names in single quotes even though the starter uses double quotes.",
     "starter": "students = [\"Alice\", \"Bob\", \"Carol\", \"David\", \"Eve\"]\nprint(students)\nprint(f\"Total students: {len(students)}\")",
-    "expectedOutput": ["[\"Alice\", \"Bob\", \"Carol\", \"David\", \"Eve\"]", "Total students: 5"],
-    "successMessage": "One variable holds all five. len() counts them. Try adding more names to the list — the code doesn't change at all. That's the whole point."
+    "expectedOutput": ["['Alice', 'Bob', 'Carol', 'David', 'Eve']", "Total students: 5"],
+    "successMessage": "len(students) counts all five items. Next, read one name at a time by its position."
   },
   {
     "title": "Getting items by position",
@@ -27,8 +27,8 @@
     "starter": "students = [\"Alice\", \"Bob\", \"Carol\", \"David\", \"Eve\"]\nprint(\"Before:\", students)\n# TODO: change Bob to Robert and Eve to Emma\nprint(\"After:\", students)",
     "expectedOutput": [],
     "codeChecks": [
-      { "pattern": "students\\[1\\]\\s*=\\s*\"Robert\"", "required": true, "message": "Change students[1] to \"Robert\"" },
-      { "pattern": "students\\[-1\\]\\s*=\\s*\"Emma\"|students\\[4\\]\\s*=\\s*\"Emma\"", "required": true, "message": "Change the last item to \"Emma\"" },
+      { "pattern": "students\\[1\\]\\s*=\\s*[\"']Robert[\"']", "required": true, "message": "Change students[1] to \"Robert\"" },
+      { "pattern": "students\\[-1\\]\\s*=\\s*[\"']Emma[\"']|students\\[4\\]\\s*=\\s*[\"']Emma[\"']", "required": true, "message": "Change the last item to \"Emma\"" },
       { "pattern": "TODO", "required": false, "message": "Replace the TODO comment with your code." }
     ],
     "successMessage": "Bob is Robert, Eve is Emma. Lists remember every change you make. This mutability is what makes lists so powerful for building up and adjusting collections of data."
@@ -40,8 +40,8 @@
     "starter": "students = [\"Alice\", \"Bob\", \"Carol\"]\nprint(\"Before:\", students)\n# TODO: append Frank and insert Zara at position 0\nprint(\"After:\", students)",
     "expectedOutput": [],
     "codeChecks": [
-      { "pattern": "append\\(\"Frank\"\\)", "required": true, "message": "Append Frank: students.append(\"Frank\")" },
-      { "pattern": "insert\\(0,\\s*\"Zara\"\\)", "required": true, "message": "Insert Zara at position 0: students.insert(0, \"Zara\")" },
+      { "pattern": "append\\([\"']Frank[\"']\\)", "required": true, "message": "Append Frank: students.append(\"Frank\")" },
+      { "pattern": "insert\\(0,\\s*[\"']Zara[\"']\\)", "required": true, "message": "Insert Zara at position 0: students.insert(0, \"Zara\")" },
       { "pattern": "TODO", "required": false, "message": "Replace the TODO comment with your code." }
     ],
     "successMessage": "append adds to the end instantly (O(1) — constant time). insert pushes everything to make room (O(n) — slower on big lists). For building up lists, always prefer append."
@@ -53,7 +53,7 @@
     "starter": "students = [\"Alice\", \"Bob\", \"Carol\", \"David\", \"Eve\"]\nprint(\"Before:\", students)\n# TODO: remove Bob, then pop the last item\nprint(\"After:\", students)",
     "expectedOutput": [],
     "codeChecks": [
-      { "pattern": "remove\\(\"Bob\"\\)", "required": true, "message": "Remove Bob: students.remove(\"Bob\")" },
+      { "pattern": "remove\\([\"']Bob[\"']\\)", "required": true, "message": "Remove Bob: students.remove(\"Bob\")" },
       { "pattern": "pop\\(\\)", "required": true, "message": "Pop the last item: students.pop()" },
       { "pattern": "TODO", "required": false, "message": "Replace the TODO comment with your code." }
     ],

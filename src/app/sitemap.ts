@@ -79,7 +79,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     for (const tutorial of tutorials) {
       entries.push({
         url: absoluteUrl(tutorialUrl(lang, tutorial.slug)),
-        lastModified: DEPLOY_DATE,
+        ...(lang !== "python" && { lastModified: DEPLOY_DATE }),
         changeFrequency: "monthly",
         priority: 0.8,
       });

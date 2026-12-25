@@ -1,14 +1,19 @@
 ---
 title: "Tuples"
-description: "Like a list, but locked. Tuples are immutable — perfect for data that should never change."
+seoTitle: "Python Tuples, Unpacking and Named Tuples"
+description: "Create Python tuples, unpack coordinates and use tuples as dictionary keys. Learn how a trailing comma changes a single value into a tuple."
 order: 9
 difficulty: "beginner"
 estimatedMinutes: 16
 concepts: ["tuple", "immutability", "tuple unpacking", "named tuples", "single-element tuple", "when to use tuples vs lists"]
 ---
 
-## Some data should not change
+## How do I unpack coordinates?
 
-Coordinates, RGB colours, database rows, days of the week — these values are fixed. They should never be modified.
+Assign a pair of values to a pair of names. Python matches the positions from left to right. If the number of names and values differs, a simple unpack raises ValueError.
 
-A tuple is an immutable list. Once you create it, the values are locked. Python uses this for safety and performance. Ten steps.
+```python
+point = (4, 7)
+x, y = point
+print(x + y)  # 11
+```

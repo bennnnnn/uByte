@@ -30,6 +30,7 @@ import CourseOutlinePanel from "@/components/tutorial/CourseOutlinePanel";
 interface Props {
   lang: string;
   tutorialTitle: string;
+  guide?: React.ReactNode;
   tutorialSlug: string;
   steps: TutorialStep[];
   allTutorials: { slug: string; title: string; order: number; difficulty: string; estimatedMinutes: number }[];
@@ -37,9 +38,17 @@ interface Props {
   next: { slug: string; title: string } | null;
 }
 
-export default function InteractiveTutorial({
+export default function InteractiveTutorial(props: Props) {
+  const { user } = useAuth();
+  // Keep guest steps separate from account records, including on shared devices.
+  const key = props.lang === "python" ? `${props.tutorialSlug}:${user?.id ?? "guest"}` : props.lang;
+  return <TutorialSession key={key} {...props} />;
+}
+
+function TutorialSession({
   lang,
   tutorialTitle,
+  guide,
   tutorialSlug,
   steps,
   allTutorials,
@@ -155,16 +164,18 @@ export default function InteractiveTutorial({
     );
   }
 
-  // Show conversion prompt to guests after completing their very first step
-  const guestHasProgress = !user && !loading && stepProgress.completedSteps.size >= 1;
+  // Give guests room to try the Python exercises before inviting signup.
+  const guestHasProgress = !user && !loading && stepProgress.completedSteps.size >= (lang === "python" ? 3 : 1);
 
   return (
-    <TutorialGate tutorialSlug={tutorialSlug} completedLessons={stepProgress.completedSteps.size}>
-    <div className="fixed inset-0 z-50 flex flex-col bg-white text-zinc-900  ">
-      {/* Persistent top bar for guests — visible from step 0, before any code is run */}
-      <GuestTopBanner show={guestHasProgress} />
-      {/* Slide-up prompt after first completed step */}
-      <GuestConversionPrompt trigger={guestHasProgress} context="tutorial" />
+    <TutorialGate optionalSignup={lang === "python"} tutorialSlug={tutorialSlug} completedLessons={stepProgress.completedSteps.size}>
+    <div
+      className="fixed inset-0 z-50 flex flex-col bg-white text-zinc-900"
+      style={lang === "python" ? { bottom: "var(--consent-height, 0px)" } : undefined}
+    >
+      {/* Keep a single signup reminder in the Python editor. */}
+      <GuestTopBanner show={guestHasProgress} deviceProgress={lang === "python"} />
+      {lang !== "python" && <GuestConversionPrompt trigger={guestHasProgress} context="tutorial" />}
 
       {isDragging && (
         <div className="fixed inset-0 z-[52]" style={{ cursor: isDragging === "h" ? "col-resize" : "row-resize" }} />
@@ -178,7 +189,7 @@ export default function InteractiveTutorial({
             <span className="hidden text-sm font-bold text-zinc-800  sm:block">uByte</span>
           </Link>
         </div>
-        <h1 className="min-w-0 max-w-[35%] flex-1 truncate text-center text-sm font-semibold text-zinc-800  md:max-w-[30%] md:flex-initial" title={tutorialTitle}>{tutorialTitle}</h1>
+        <h1 className="min-w-0 max-w-[35%] flex-1 truncate text-center text-sm font-semibold text-zinc-800  md:max-w-[30%] md:flex-initial" title={tutorialTitle}>{guide && <span className="sr-only">Python </span>}{tutorialTitle}</h1>
         <div className="flex flex-1 items-center justify-end gap-2 md:flex-initial">
           {/* Streak indicator */}
           {profile && profile.streak_days > 0 && (
@@ -278,6 +289,8 @@ export default function InteractiveTutorial({
 
           {(isMobile ? mobileTab === "instructions" : leftTab === "instructions") && (
             <InstructionsSidebar
+              guide={ideLang === lang ? guide : undefined}
+              onOpenCode={lang === "python" ? () => setMobileTab("code") : undefined}
               lang={lang}
               step={currentStep}
               steps={currentSteps}
@@ -430,6 +443,7 @@ export default function InteractiveTutorial({
             progress={stepProgress}
             expectedOutput={currentStep.expectedOutput}
             height={outputHeight}
+            maxHeight={lang === "python" && isMobile ? "35%" : undefined}
             stepHint={currentStep.hint}
           />
         </div>
@@ -439,7 +453,7 @@ export default function InteractiveTutorial({
            Single primary action (run + check step). Lang selector + reset + notes.
            Buttons are 44 px tall for comfortable tap targets (Apple HIG minimum). ──────────────────── */}
       {mobileTab === "code" && (
-        <div className="fixed bottom-0 left-0 right-0 z-[54] flex items-center gap-2 border-t border-zinc-200 bg-zinc-50 px-3 py-2 md:hidden  ">
+        <div className={`${lang === "python" ? "shrink-0" : "fixed bottom-0 left-0 right-0"} z-[54] flex items-center gap-2 border-t border-zinc-200 bg-zinc-50 px-3 py-2 md:hidden`}>
           {/* Language selector — compact, shows abbreviated name */}
           <select
             id="mobile-lang-select"
@@ -534,8 +548,10 @@ export default function InteractiveTutorial({
           lang={lang}
           tutorialSlug={tutorialSlug}
           next={next}
+          preview={lang === "python" && next ? allTutorialSteps[next.slug]?.[0]?.title : undefined}
           onDismiss={() => stepProgress.setTutorialDone(false)}
-          stepsDone={stepProgress.completedSteps.size}
+          guest={lang === "python" && !user}
+          stepsDone={stepProgress.completedSteps.size - stepProgress.skippedSteps.size}
           streakDays={profile?.streak_days ?? 0}
           totalXp={profile?.xp ?? 0}
           allTutorials={allTutorials}

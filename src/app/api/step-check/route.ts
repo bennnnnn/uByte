@@ -23,7 +23,7 @@ export const POST = withErrorHandling(
 
     const authed = await getCurrentUser();
     if (authed) {
-      recordUserStepAttempt(authed.userId, language, tutorialSlug, stepIndex, passed).catch(() => {});
+      await recordUserStepAttempt(authed.userId, language, tutorialSlug, stepIndex, passed).catch(() => {});
     }
 
     return NextResponse.json({ ok: true });

@@ -1,6 +1,7 @@
 ---
 title: "File I/O"
-description: "Read, write, and process files. Every real program needs to work with files."
+seoTitle: "Python File I/O with open(), read() and write()"
+description: "Read, write and append to files in Python. Use with to close files, process lines of CSV text and count words in a file."
 order: 20.5
 difficulty: "intermediate"
 estimatedMinutes: 16
@@ -12,3 +13,16 @@ subtopics:
   - id: with
     title: Context Managers
 ---
+
+## Why use with when opening a file?
+
+The context manager closes the file when the block exits, even after an exception. This example uses a temporary file and rewinds it before reading.
+
+```python
+from tempfile import TemporaryFile
+
+with TemporaryFile(mode="w+") as file:
+    file.write("one two three")
+    file.seek(0)
+    print(len(file.read().split()))  # 3
+```

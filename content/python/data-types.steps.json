@@ -8,7 +8,7 @@
   },
   {
     "title": "str — anything you can read",
-    "instruction": "A `str` (short for 'string') holds text. Your name is a string. An email is a string. A tweet is a string.\n\nStrings need quotes. Single `'hello'` or double `\"hello\"` — both work the same way in Python. Your call.\n\nCreate a variable `email` with your email and a variable `greeting` with a welcome message. Then print both.",
+    "instruction": "A `str` (short for 'string') holds text. Your name is a string. An email is a string. A tweet is a string.\n\nStrings need quotes. Single `'hello'` or double `\"hello\"` — both work the same way in Python. Your call.\n\nCreate a variable `email` with a sample address like `alex@example.com` and a variable `greeting` with a welcome message. Then print both.",
     "hint": "email = \"alex@example.com\"\ngreeting = \"Welcome to Python!\"\nprint(email)\nprint(greeting)",
     "starter": "# TODO: create email and greeting variables, then print them",
     "expectedOutput": [],
@@ -101,7 +101,7 @@
   },
   {
     "title": "str() — join text with numbers",
-    "instruction": "You cannot glue a string and a number together directly:\n\n`\"Score: \" + 99` → crashes with a TypeError\n\nYou need to convert the number to text first: `\"Score: \" + str(99)`\n\nFix the three broken lines below. (Heads up: in the next chapter you will learn f-strings, which make this way cleaner — but str() is good to know.)",
+    "instruction": "You cannot glue a string and a number together directly:\n\n`\"Score: \" + 99` → crashes with a TypeError\n\nYou need to convert the number to text first: `\"Score: \" + str(99)`\n\nFix the three broken lines below.",
     "hint": "\"Score: \" + str(score)\n\"Year: \" + str(year)\n\"Pi: \" + str(pi)",
     "starter": "score = 99\nyear = 2025\npi = 3.14\n\n# BUG: these crash because you can't add strings and numbers — wrap the numbers in str()\nprint(\"Score: \" + score)\nprint(\"Year: \" + year)\nprint(\"Pi: \" + pi)",
     "expectedOutput": ["Score: 99", "Year: 2025", "Pi: 3.14"],
@@ -110,7 +110,7 @@
       { "pattern": "str\\(year\\)", "required": true, "message": "Convert year: str(year)" },
       { "pattern": "str\\(pi\\)", "required": true, "message": "Convert pi: str(pi)" }
     ],
-    "successMessage": "str() wraps any value in quotes, making it safe to join with text. Though honestly — Chapter 4 has f-strings, which make this SO much cleaner. Sneak preview: f\"Score: {score}\" just works."
+    "successMessage": "str() returns a text representation of a value. You can join it with other strings using +."
   },
   {
     "title": "isinstance() — double-check a type",
@@ -132,10 +132,11 @@
     "starter": "",
     "expectedOutput": [],
     "codeChecks": [
-      { "pattern": "[a-z_]+\\s*=\\s*\"[^\"]+\"", "required": true, "message": "Create a string variable (text in quotes)." },
+      { "pattern": "^\\s*[a-z_]\\w*\\s*=\\s*(?:\"[^\"\\n]+\"|'[^'\\n]+')", "required": true, "message": "Create a string variable (text in quotes)." },
       { "pattern": "[a-z_]+\\s*=\\s*\\d+\\.\\d+", "required": true, "message": "Create a float variable (number with decimal)." },
       { "pattern": "[a-z_]+\\s*=\\s*True|[a-z_]+\\s*=\\s*False", "required": true, "message": "Create a boolean variable." },
-      { "pattern": "[a-z_]+\\s*=\\s*None", "required": true, "message": "Create a None variable." }
+      { "pattern": "[a-z_]+\\s*=\\s*None", "required": true, "message": "Create a None variable." },
+      { "pattern": "^\\s*[a-z_]\\w*\\s*=\\s*[+-]?\\d[\\d_]*[ \\t]*(?:#.*)?$", "required": true, "message": "Add an integer variable such as age = 25." }
     ],
     "successMessage": "All five types — you have covered the complete foundation of Python data. Every program you will ever write uses combinations of these. Chapter 3 done, and you are flying."
   }

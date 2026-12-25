@@ -48,7 +48,7 @@ export function useTutorialStepCheck(ctx: {
       }).catch(() => {});
     }
 
-    try {
+    if (ctx.lang === "go") try {
       const fmtRes = await apiFetch("/api/format-code", {
         method: "POST",
         headers: { "Content-Type": "application/json" },

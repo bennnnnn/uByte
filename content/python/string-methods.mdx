@@ -1,6 +1,7 @@
 ---
 title: "String Methods"
-description: "Slice, search, split, join, and transform text. Strings are everywhere — master them."
+seoTitle: "Python String Methods and Slicing"
+description: "Clean text in Python with strip(), lower() and replace(). Practice slicing, finding and counting characters, splitting strings and joining words."
 order: 3.5
 difficulty: "beginner"
 estimatedMinutes: 16
@@ -14,3 +15,13 @@ subtopics:
   - id: split-join
     title: Split & Join
 ---
+
+## How do I clean up a username?
+
+String methods return new strings. Chain them to remove extra spaces, convert letters to lowercase and replace spaces inside the name. The original value stays available.
+
+```python
+raw = "  Ada Lee  "
+user = raw.strip().lower().replace(" ", "_")
+print(user)  # ada_lee
+```

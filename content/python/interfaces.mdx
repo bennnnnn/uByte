@@ -1,14 +1,27 @@
 ---
 title: "Protocols & ABCs"
-description: "Write code that works with anything. Duck typing, Protocol, and ABC — Python's approach to interfaces."
+seoTitle: "Python Protocols and Abstract Base Classes"
+description: "Compare duck typing, Protocol and ABC in Python. Define required methods, use @runtime_checkable and design a plugin interface."
 order: 18
 difficulty: "intermediate"
 estimatedMinutes: 20
 concepts: ["Protocol", "ABC", "abstractmethod", "duck typing", "structural subtyping", "runtime_checkable"]
 ---
 
-## Write code that works with anything
+## Can two unrelated classes share an interface?
 
-What if you want a function that accepts any object with a `.save()` method — regardless of its class?
+A Protocol describes the methods a type checker expects. A class can meet that contract by implementing the methods without inheriting from the protocol.
 
-Python has two approaches: ABCs (formal contracts) and Protocols (structural, check-by-shape). Both let you write flexible code that works with any compatible type. Ten steps.
+```python
+from typing import Protocol
+
+class Speaker(Protocol):
+    def speak(self) -> str: ...
+
+class Bell:
+    def speak(self) -> str:
+        return "Ring"
+
+device: Speaker = Bell()
+print(device.speak())
+```

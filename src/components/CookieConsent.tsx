@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 
 export type ConsentChoice = "accepted" | "rejected";
@@ -18,6 +18,22 @@ export default function CookieConsent() {
     () => typeof window !== "undefined" && !getConsentChoice()
   );
 
+  // Full-screen editors can reserve space for both choices while the banner is visible.
+  const banner = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const element = banner.current;
+    if (!visible || !element) return;
+    const style = document.documentElement.style;
+    const measure = () => style.setProperty("--consent-height", `${element.offsetHeight}px`);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+      style.removeProperty("--consent-height");
+    };
+  }, [visible]);
+
   function choose(choice: ConsentChoice) {
     localStorage.setItem("cookie-consent", choice);
     setVisible(false);
@@ -27,7 +43,7 @@ export default function CookieConsent() {
   if (!visible) return null;
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-50 border-t border-zinc-200 bg-white px-6 py-4 shadow-lg dark:border-zinc-800 dark:bg-zinc-950">
+    <div ref={banner} className="fixed bottom-0 left-0 right-0 z-50 border-t border-zinc-200 bg-white px-6 py-4 shadow-lg dark:border-zinc-800 dark:bg-zinc-950">
       <div className="mx-auto flex max-w-6xl flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-zinc-600 dark:text-zinc-400">
           We use essential cookies for authentication and optional analytics cookies to improve the site.{" "}

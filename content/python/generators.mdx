@@ -1,14 +1,22 @@
 ---
 title: "Generators & Iterators"
-description: "Process infinite sequences without running out of memory. yield changes everything."
+seoTitle: "Python Generators, Iterators and yield"
+description: "Write Python generators with yield, consume values with next(), and use generator expressions and yield from to build a data pipeline."
 order: 21
 difficulty: "intermediate"
 estimatedMinutes: 18
 concepts: ["yield", "generator function", "next()", "generator expression", "iter()", "StopIteration", "infinite generators"]
 ---
 
-## Lazy values on demand
+## What happens after a generator yields a value?
 
-Lists hold all values in memory at once. What if you have a million records? Or an infinite stream?
+The generator pauses with its local variables intact. The next call resumes where it stopped, so only the requested values need to be produced.
 
-Generators produce values one at a time, on demand. They use almost no memory and can even be infinite. Ten steps.
+```python
+def squares():
+    for n in range(1, 10):
+        yield n * n
+
+values = squares()
+print(next(values), next(values))  # 1 4
+```

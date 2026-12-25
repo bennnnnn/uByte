@@ -1,14 +1,26 @@
 ---
 title: "Async & Concurrency"
-description: "Do multiple things at once without threads. async/await and asyncio make concurrent code readable."
+seoTitle: "Python asyncio, async and await Explained"
+description: "Run Python coroutines with asyncio. Practice await, gather(), task creation, timeouts and error handling in an asynchronous downloader."
 order: 22
 difficulty: "advanced"
 estimatedMinutes: 22
 concepts: ["async", "await", "asyncio", "coroutine", "event loop", "gather", "asyncio.sleep", "threading basics"]
 ---
 
-## Don't wait around
+## How do I wait for multiple coroutines?
 
-Fetching a URL takes 200ms. Querying a database takes 100ms. Waiting for user input could take forever.
+asyncio.gather schedules the coroutines together. The returned results follow the order of the arguments, even if the tasks finish in a different order.
 
-`async/await` lets your program do other work while waiting — without threads, without complexity. Twelve steps.
+```python
+import asyncio
+
+async def label(n):
+    await asyncio.sleep(0)
+    return n
+
+async def main():
+    print(await asyncio.gather(label(2), label(1)))
+
+asyncio.run(main())  # [2, 1]
+```

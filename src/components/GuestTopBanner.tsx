@@ -21,9 +21,10 @@ const LS_HAS_ACCOUNT = "ubyte_has_account";
 interface Props {
   /** Only render for guests — pass `!user` from the parent. */
   show: boolean;
+  deviceProgress?: boolean;
 }
 
-export default function GuestTopBanner({ show }: Props) {
+export default function GuestTopBanner({ show, deviceProgress }: Props) {
   const [visible, setVisible] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
 
@@ -38,7 +39,7 @@ export default function GuestTopBanner({ show }: Props) {
     setVisible(true);
   }, [show]);
 
-  if (!visible) return null;
+  if (!visible || !show) return null;
 
   const dismiss = () => {
     setVisible(false);
@@ -49,8 +50,9 @@ export default function GuestTopBanner({ show }: Props) {
     <>
       <div className="flex items-center justify-between gap-3 border-b border-violet-200 bg-violet-50 px-4 py-2 dark:border-violet-800/60 dark:bg-violet-950/40">
         <p className="text-xs text-violet-800 dark:text-violet-200">
-          <span className="font-semibold">Your progress isn&apos;t saved.</span>{" "}
-          Create a free account to keep your streak, XP, and completed steps.
+          {deviceProgress
+            ? "Guest progress stays in this browser. Sign up to earn XP on future chapters."
+            : "Create a free account to keep your streak, XP, and completed steps."}
         </p>
         <div className="flex shrink-0 items-center gap-2">
           <button

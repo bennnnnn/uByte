@@ -15,7 +15,7 @@
     "codeChecks": [
       { "pattern": "async def greet\\(", "required": true, "message": "Define: async def greet(name):" },
       { "pattern": "await", "required": true, "message": "Use await inside the async function." },
-      { "pattern": "return f\"Hello", "required": true, "message": "Return the greeting string." },
+      { "pattern": "return f[\"']Hello", "required": true, "message": "Return the greeting string." },
       { "pattern": "TODO", "required": false, "message": "Replace the TODO comment with your code." }
     ],
     "successMessage": "async def makes it a coroutine, await lets it pause cooperatively. 'Hello, Python!' — your first async function works perfectly."
@@ -25,7 +25,7 @@
     "instruction": "`asyncio.gather()` runs multiple coroutines **concurrently** and returns all results:\n\n```python\nresults = await asyncio.gather(task1(), task2(), task3())\n```\n\nAll three run at the same time. gather waits for all of them and returns a list of results in order.\n\nFetch three users concurrently.",
     "hint": "results = await asyncio.gather(\n    get_user(1),\n    get_user(2),\n    get_user(3),\n)",
     "starter": "import asyncio\n\nasync def get_user(user_id):\n    await asyncio.sleep(0.1)  # simulate API call\n    return {\"id\": user_id, \"name\": f\"User {user_id}\"}\n\nasync def main():\n    # TODO: use gather to fetch users 1, 2, and 3 concurrently\n    results = []  # replace with gather call\n    for user in results:\n        print(user)\n\nasyncio.run(main())",
-    "expectedOutput": ["{\"id\": 1, \"name\": \"User 1\"}", "{\"id\": 2, \"name\": \"User 2\"}", "{\"id\": 3, \"name\": \"User 3\"}"],
+    "expectedOutput": ["{'id': 1, 'name': 'User 1'}", "{'id': 2, 'name': 'User 2'}", "{'id': 3, 'name': 'User 3'}"],
     "codeChecks": [
       { "pattern": "asyncio\\.gather\\(", "required": true, "message": "Use asyncio.gather() to run them concurrently." },
       { "pattern": "await asyncio\\.gather", "required": true, "message": "await the gather call." },
@@ -66,28 +66,27 @@
     "successMessage": "Two successes, one error — all handled. return_exceptions=True means a failed task doesn't kill the others. Real APIs fail sometimes — this pattern handles it gracefully."
   },
   {
-    "title": "asyncio.timeout — don't wait forever",
-    "instruction": "What if a request takes 10 seconds when you expected 2?\n\n`asyncio.timeout(seconds)` cancels the operation if it takes too long:\n\n```python\ntry:\n    async with asyncio.timeout(2.0):\n        result = await slow_request()\nexcept TimeoutError:\n    print(\"Took too long!\")\n```\n\nAdd a 0.5 second timeout to the slow request.",
-    "hint": "async with asyncio.timeout(0.5):\n    result = await slow_api_call()",
-    "starter": "import asyncio\n\nasync def slow_api_call():\n    await asyncio.sleep(2)  # takes 2 seconds\n    return \"data\"\n\nasync def main():\n    # TODO: add asyncio.timeout(0.5) and catch TimeoutError\n    result = await slow_api_call()\n    print(result)\n\nasyncio.run(main())",
+    "title": "Set a timeout with asyncio.wait_for",
+    "instruction": "The simulated request takes two seconds. Use `await asyncio.wait_for(slow_api_call(), timeout=0.5)` inside a try block. Catch `asyncio.TimeoutError` and print `Request timed out!`.",
+    "hint": "    try:\n        result = await asyncio.wait_for(slow_api_call(), timeout=0.5)\n        print(result)\n    except asyncio.TimeoutError:\n        print(\"Request timed out!\")",
+    "starter": "import asyncio\n\nasync def slow_api_call():\n    await asyncio.sleep(2)\n    return \"data\"\n\nasync def main():\n    # Add a timeout and handle the exception\n    result = await slow_api_call()\n    print(result)\n\nasyncio.run(main())",
     "expectedOutput": ["Request timed out!"],
     "codeChecks": [
-      { "pattern": "asyncio\\.timeout\\(", "required": true, "message": "Use: async with asyncio.timeout(0.5):" },
-      { "pattern": "TimeoutError", "required": true, "message": "Catch: except TimeoutError:" },
-      { "pattern": "TODO", "required": false, "message": "Replace the TODO comment with your code." }
+      { "pattern": "asyncio\\.wait_for\\(", "required": true, "message": "Wrap the coroutine in asyncio.wait_for()." },
+      { "pattern": "except\\s+(?:asyncio\\.)?TimeoutError", "required": true, "message": "Catch asyncio.TimeoutError." }
     ],
     "successMessage": "0.5 second timeout on a 2-second call — TimeoutError caught, message printed. Always set timeouts on external calls. A hung API should never hang your whole program."
   },
   {
     "title": "Build an async downloader",
-    "instruction": "Final challenge — no starter code.\n\nBuild a simulated async downloader:\n- `download(url, size_mb)` — simulates a download (sleep for size_mb * 0.1 seconds, return a success message)\n- Download 5 files concurrently using `gather`\n- Measure and print total time\n- Add a 3-second timeout for the whole batch\n\nMake sure it's genuinely concurrent — all 5 should finish in the time of the longest single download.",
+    "instruction": "Final challenge — no starter code.\n\nBuild a simulated async downloader:\n- `download(url, size_mb)` — simulates a download (sleep for size_mb * 0.1 seconds, return a success message)\n- Download 5 files concurrently using `gather`\n- Measure and print total time\n- Wrap the gather call in asyncio.wait_for with a 3-second timeout\n\nMake sure it's genuinely concurrent — all 5 should finish in the time of the longest single download.",
     "hint": "async def download(url, size_mb):\n    await asyncio.sleep(size_mb * 0.1)\n    return f\"Downloaded {url} ({size_mb}MB)\"",
     "starter": "",
     "expectedOutput": [],
     "codeChecks": [
       { "pattern": "async def download\\(", "required": true, "message": "Define async download function." },
       { "pattern": "asyncio\\.gather", "required": true, "message": "Use gather for concurrent downloads." },
-      { "pattern": "asyncio\\.timeout", "required": true, "message": "Add a timeout with asyncio.timeout." },
+      { "pattern": "asyncio\\.wait_for\\(", "required": true, "message": "Use asyncio.wait_for(batch, timeout=3)." },
       { "pattern": "asyncio\\.run", "required": true, "message": "Run with asyncio.run(main())." }
     ],
     "successMessage": "A concurrent async downloader with timeout protection. This is the real async pattern — concurrent I/O without threads, with timeouts to protect against hangs. Chapter 22 done!"

@@ -32,6 +32,7 @@ export interface TutorialMeta {
 }
 
 export interface Tutorial extends TutorialMeta {
+  seoTitle?: string;
   content: string;
 }
 
@@ -125,6 +126,7 @@ export function getTutorialBySlug(
   const { data, content } = matter(fileContent);
 
   const tutorial: Tutorial = {
+    seoTitle: data.seoTitle,
     slug,
     title: data.title ?? slug,
     description: data.description ?? "",

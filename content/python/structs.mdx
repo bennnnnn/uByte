@@ -1,14 +1,23 @@
 ---
 title: "Classes & Objects"
-description: "Bundle data and behaviour together. This is where Python gets really powerful."
+seoTitle: "Python Classes and Objects with __init__ and self"
+description: "Create Python classes, initialize attributes with __init__ and write instance methods. Practice managing the items in a shopping cart."
 order: 13
 difficulty: "intermediate"
 estimatedMinutes: 22
 concepts: ["class", "__init__", "self", "instance variables", "instance methods", "class variables", "object creation"]
 ---
 
-## Your own custom types
+## How do objects keep their own data?
 
-So far you have used Python's built-in types: strings, ints, lists, dicts. But what if you need a `User`? A `Product`? A `BankAccount`?
+Each time you create an instance, Python calls __init__ with that instance as self. Creating a list there gives each cart its own list.
 
-Classes let you create your own types — bundles of data and the functions that work on that data. This is Object-Oriented Programming. Twelve steps.
+```python
+class Cart:
+    def __init__(self):
+        self.items = []
+
+a, b = Cart(), Cart()
+a.items.append("Pen")
+print(b.items)  # []
+```

@@ -124,7 +124,7 @@ export async function generateMetadata({
   return {
     title: config.seo.defaultTitle,
     description: config.seo.defaultDescription,
-    keywords: [
+    keywords: lang === "python" ? null : [
       ...config.seo.keywords,
       `${config.name} course`,
       `${config.name} coding tutorial`,
@@ -221,6 +221,9 @@ export default async function TutorialLangLandingPage({
       <TutorialLangHero
         config={config}
         firstSlug={firstTutorial?.slug ?? null}
+        pythonChapters={lang === "python" ? tutorials.map(({ slug, title }) => ({
+          slug, title, count: stepCountBySlug[slug],
+        })) : undefined}
         topicCount={tutorials.length}
         lessonCount={totalLessons}
         estimatedHours={estimatedHours}

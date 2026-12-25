@@ -1,66 +1,68 @@
 [
   {
     "title": "Welcome to Python 🐍",
-    "instruction": "Welcome! You just picked one of the best programming languages on the planet.\n\nPython powers Instagram, Netflix, NASA, and pretty much every AI system you have ever heard of. And the best part? It is shockingly easy to learn.\n\nHere is your very first Python program. One line. That is it.\n\nHit **Run** and watch what happens.",
+    "instruction": "Run the code to print your first message. On a phone, open **Code** and tap **Run**.\n\nPython sends the text inside the quotes to the output. Next, you’ll change that text yourself.",
     "starter": "print(\"I love Python!\")",
     "expectedOutput": ["I love Python!"],
-    "successMessage": "Did you see that?! One line of code and you just made a computer say what you told it to. That is programming. Welcome to the club."
+    "successMessage": "You printed “I love Python!” Try a greeting next."
   },
   {
     "title": "Make it say your name",
-    "instruction": "Now let's make it personal.\n\n`print()` will say whatever you put inside the quotes. It does not care if it's your name, your dog's name, or the lyrics to your favourite song.\n\nChange `\"Hello, World!\"` to say hello to YOU. Put your own name in there.\n\nSomething like: `print(\"Hello, Alex!\")`",
+    "instruction": "Change the words inside the quotes to greet someone. Use any name you like.\n\nTry `print(\"Hello, Ada!\")`. Then press **Run** to see your message.",
     "hint": "Just change the text inside the quotes. Keep the quotes — Python needs them to know it's text.",
     "starter": "print(\"Hello, World!\")",
     "expectedOutput": [],
     "codeChecks": [
-      { "pattern": "print\\(\"Hello, World!\"\\)", "required": false, "message": "Change the message — make it say hello to you, not the world!" }
+      { "pattern": "^\\s*print\\s*\\(\\s*[\"']Hello, World![\"']\\s*\\)", "required": false, "message": "Change the greeting inside the quotes." },
+      { "pattern": "^\\s*print\\s*\\(\\s*(?:\"[^\"\\n]+\"|'[^'\\n]+')", "required": true, "message": "Print a greeting in quotes, such as print(\"Hello, Ada!\")." }
     ],
-    "successMessage": "Your name on a screen! The program belongs to you now. That warm fuzzy feeling? That is what programmers call 'it works'. Get used to it."
+    "successMessage": "The quotes tell Python where the text starts and ends. Next, add another line to the greeting."
   },
   {
-    "title": "Say more things",
-    "instruction": "Here is something cool — you can print as many lines as you want. Each `print()` creates a new line of output.\n\nLook at the starter code. There is a comment on line 2 starting with `#`. Comments are notes to yourself — Python completely ignores them.\n\nAdd a second `print()` below it. Tell Python something about what you are learning — like `print(\"I am learning Python and it is awesome.\")`",
-    "hint": "Add print(\"I am learning Python and it is awesome.\") on the line below the comment.",
+    "title": "Add a second line",
+    "instruction": "The first line greets Alex. The line starting with `#` is a note for you. Python ignores it.\n\nBelow the note, add a second `print()` that says what you are learning. You can keep the note.",
+    "hint": "Add a new line below the comment. Try print(\"I am learning Python.\")",
     "starter": "print(\"Hello, Alex!\")\n# Add a second print() below this line",
     "expectedOutput": [],
     "codeChecks": [
-      { "pattern": "print\\(", "required": true, "message": "Add a second print() call below the comment." },
-      { "pattern": "print\\([^)]+\\)[\\s\\S]+print\\([^)]+\\)", "required": true, "message": "You need two print() calls — one per line." },
-      { "pattern": "# Add a second", "required": false, "message": "Replace the comment with your second print() call." }
+      { "pattern": "(?:^[ \\t]*print[ \\t]*\\([^\\n]+\\).*$(?:\\r?\\n(?:[ \\t]*(?:#[^\\n]*)?\\r?\\n)*|$)){2}", "required": true, "message": "Use 2 print() calls on separate lines. You can keep the comments." }
     ],
-    "successMessage": "Two lines! Python ran your code top to bottom, line by line. That is literally how all programs work — top to bottom, one instruction at a time."
+    "successMessage": "Two calls produced two lines. The output follows the same order as your code."
   },
   {
-    "title": "Three things at once",
-    "instruction": "Alright, let's go bigger. Three lines.\n\nThink of it like sending a text with three messages back to back. Python sends them in order.\n\nAdd a third `print()` below the other two. Tell Python where you are from — like `print(\"From London.\")` or wherever you actually are.",
-    "hint": "Add a third print() below the second one.",
+    "title": "Finish a three-line introduction",
+    "instruction": "Add a third `print()` call with a hobby or a favorite book. Run the program and read the introduction from top to bottom.",
+    "hint": "Add print(\"I like puzzles.\") on a new line.",
     "starter": "print(\"Hello, Alex!\")\nprint(\"I am learning Python.\")\n# Add a third print() below",
     "expectedOutput": [],
     "codeChecks": [
-      { "pattern": "(print\\([^)]+\\)[\\s\\S]*){3}", "required": true, "message": "Add a third print() call — you need three total." },
-      { "pattern": "# Add a third", "required": false, "message": "Replace the comment with your third print() call." }
+      { "pattern": "(?:^[ \\t]*print[ \\t]*\\([^\\n]+\\).*$(?:\\r?\\n(?:[ \\t]*(?:#[^\\n]*)?\\r?\\n)*|$)){3}", "required": true, "message": "Use 3 print() calls on separate lines. You can keep the comments." }
     ],
-    "successMessage": "Three lines of output. You are officially doing more than most people who 'want to learn to code someday'. You are actually doing it."
+    "successMessage": "You built an introduction from three separate instructions."
   },
   {
     "title": "Comments — your secret notes",
-    "instruction": "A line starting with `#` is a **comment**. Python skips it completely — it is just a note for humans.\n\nGood programmers write comments to explain their thinking. Not what the code does (the code shows that), but *why* they did it.\n\nRun the code below. You will notice the comment does not show up in the output. Then change the comment to describe what this program does.",
+    "instruction": "A line that starts with `#` is a comment. Python skips it.\n\nReplace the first line with your own comment about this program. Run the code and check which lines appear in the output.",
     "hint": "Change the # comment text to something descriptive. The output will not change.",
     "starter": "# This is a comment — Python ignores this line\nprint(\"Hello, Python!\")\nprint(\"Comments are just notes for humans.\")",
     "expectedOutput": ["Hello, Python!", "Comments are just notes for humans."],
-    "successMessage": "The comment vanished! Because it was never meant for Python — it was for you. Future you will love comments when you come back to old code and think 'wait, what does this do?'"
+    "successMessage": "Only the two messages appeared. A comment can explain a decision without changing the output.",
+    "codeChecks": [
+      { "pattern": "^\\s*#\\s*\\S", "required": true, "message": "Write a comment starting with #." },
+      { "pattern": "This is a comment — Python ignores this line", "required": false, "message": "Change the comment to describe the program." }
+    ]
   },
   {
-    "title": "No main, no semicolons, no drama",
-    "instruction": "Quick comparison to show you how chill Python is.\n\nIn Java, this takes about 5 lines and some curly braces just to say hello. In C++, you need a `main()` function and a semicolon.\n\nPython? Just write and run. No ceremony.\n\nRun this. Then add two more `print()` lines about why Python is great. You are preaching to the choir here.",
-    "hint": "Add two more print() lines below the existing ones. No semicolons, no curly braces, just vibes.",
-    "starter": "print(\"Python runs top to bottom.\")\nprint(\"No main function needed.\")\n# Add two more reasons why Python is great",
-    "expectedOutput": [],
+    "title": "Print a calculation",
+    "instruction": "A café sells tea for $3 and a muffin for $4. Print the total on a new line using `print(3 + 4)`.\n\nThen print the same expression in quotes using `print(\"3 + 4\")`. What changes?",
+    "hint": "Add these two lines:\nprint(3 + 4)\nprint(\"3 + 4\")",
+    "starter": "print(\"Tea and muffin\")\n# Add the calculation and the quoted expression below",
+    "expectedOutput": ["Tea and muffin", "7", "3 + 4"],
     "codeChecks": [
-      { "pattern": "(print\\([^)]+\\)[\\s\\S]*){4}", "required": true, "message": "Add two more print() calls — four total." },
-      { "pattern": "# Add two more", "required": false, "message": "Replace the comment with your two print() calls." }
+      { "pattern": "^\\s*print\\s*\\(\\s*3\\s*\\+\\s*4\\s*\\)", "required": true, "message": "Print 3 + 4 without quotes so Python calculates the sum." },
+      { "pattern": "^\\s*print\\s*\\(\\s*[\"']3 \\+ 4[\"']", "required": true, "message": "Print \"3 + 4\" with quotes on the next line." }
     ],
-    "successMessage": "Four lines, zero semicolons, zero curly braces. This is why millions of people fall in love with Python. It gets out of your way."
+    "successMessage": "Without quotes, Python adds the numbers and prints 7. Inside quotes it prints the expression as text."
   },
   {
     "title": "Spot the bug",
@@ -68,14 +70,11 @@
     "hint": "The closing quote is missing on line 1. It should be: print(\"Python is great!\")",
     "starter": "print(\"Python is great!)\nprint(\"Let's fix this bug.\")",
     "expectedOutput": ["Python is great!", "Let's fix this bug."],
-    "codeChecks": [
-      { "pattern": "print\\(\"Python is great!\"\\)", "required": true, "message": "Fix the missing closing quote on line 1: print(\"Python is great!\")" }
-    ],
     "successMessage": "Bug squashed! That was a syntax error — one of the most common mistakes beginners make. And now you know what it looks like, you will spot it instantly next time."
   },
   {
     "title": "Another sneaky bug",
-    "instruction": "Python is case-sensitive. `Print` and `print` are completely different things to Python.\n\n`Print(\"Hello\")` will crash. `print(\"Hello\")` works.\n\nThis catches everyone once. Both lines below are broken. Fix them.",
+    "instruction": "Python treats uppercase and lowercase letters differently. Both calls in this program use `Print`.\n\nChange each one to lowercase `print`, then run the program.",
     "hint": "Change Print to print (lowercase p) on both lines.",
     "starter": "Print(\"Hello from Python!\")\nPrint(\"Case matters here.\")",
     "expectedOutput": ["Hello from Python!", "Case matters here."],
@@ -86,24 +85,24 @@
   },
   {
     "title": "Write it from scratch",
-    "instruction": "No starter code this time. The editor is empty. You are writing the whole thing.\n\nPrint exactly these three lines:\n```\nPython is fun.\nI wrote this myself.\nChapter 1 almost done.\n```\n\nThree `print()` calls, three lines of output. You have got this.",
+    "instruction": "Write three `print()` calls from scratch, one per line. Match the spelling and punctuation below.\n\n```\nPython is fun.\nI wrote this myself.\nChapter 1 almost done.\n```",
     "hint": "Three print() calls, one per line. Match the text exactly.",
     "starter": "",
     "expectedOutput": ["Python is fun.", "I wrote this myself.", "Chapter 1 almost done."],
     "codeChecks": [
-      { "pattern": "print\\(", "required": true, "message": "Use print() to output each line." }
+      { "pattern": "(?:^[ \\t]*print[ \\t]*\\([^\\n]+\\).*$(?:\\r?\\n(?:[ \\t]*(?:#[^\\n]*)?\\r?\\n)*|$)){3}", "required": true, "message": "Use 3 print() calls on separate lines. You can keep the comments." }
     ],
-    "successMessage": "You wrote that from nothing. Blank screen to working program. That is the whole skill — that is what programmers do every day."
+    "successMessage": "You wrote a complete program from a blank editor."
   },
   {
-    "title": "Chapter 1 complete!",
-    "instruction": "Last one. Let's end this chapter with a bang.\n\nChange the message below to say `\"Chapter 1 complete!\"` — because it is.",
+    "title": "Print your final message",
+    "instruction": "Change the message to `Chapter 1 complete!` and run the program. In Variables you’ll learn how to reuse a message without retyping it.",
     "hint": "Change the text inside the quotes.",
     "starter": "print(\"Learning Python\")",
     "expectedOutput": ["Chapter 1 complete!"],
     "codeChecks": [
-      { "pattern": "print\\(\"Chapter 1 complete!\"\\)", "required": true, "message": "Change the message to: Chapter 1 complete!" }
+      { "pattern": "^\\s*print\\s*\\(", "required": true, "message": "Use print() to display your message." }
     ],
-    "successMessage": "Chapter 1 complete!\n\nYou know print(), comments, syntax, and how to hunt bugs. In Chapter 2, we are going to start *storing* information — and that is when things get really interesting."
+    "successMessage": "Your program can print a message. Next, store a name once and reuse it in two greetings."
   }
 ]

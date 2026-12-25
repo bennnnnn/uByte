@@ -1,14 +1,20 @@
 ---
 title: "JSON in Python"
-description: "Speak the language of APIs. json.loads, json.dumps, nested data, and custom serializers."
+seoTitle: "Python JSON Parsing with json.loads and json.dumps"
+description: "Parse JSON strings into Python dictionaries, encode nested data, handle JSONDecodeError and save application settings to a file."
 order: 24
 difficulty: "intermediate"
 estimatedMinutes: 16
 concepts: ["json.loads", "json.dumps", "json.dump", "json.load", "indent", "custom serializer", "JSONDecodeError"]
 ---
 
-## JSON is everywhere
+## How do I read a nested JSON value?
 
-REST APIs return JSON. Config files are JSON. You will read and write JSON every single day as a Python developer.
+json.loads converts a JSON object to a dictionary. Follow the keys one level at a time. Use json.dumps when you need to send the updated data as text.
 
-Python's `json` module makes it trivial. Ten steps.
+```python
+import json
+
+data = json.loads('{"user":{"name":"Ada"}}')
+print(data["user"]["name"])  # Ada
+```

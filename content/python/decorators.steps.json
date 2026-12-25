@@ -24,7 +24,7 @@
     "title": "Build a timer decorator ⏱️",
     "instruction": "The most useful decorator in the real world: measure how long a function takes.\n\nFill in the `timer` decorator so it prints the elapsed time after the function runs.",
     "hint": "Inside wrapper: start = time.time(), call func(), end = time.time(), print the difference.",
-    "starter": "import time\n\ndef timer(func):\n    def wrapper(*args, **kwargs):\n        start = time.time()\n        result = func(*args, **kwargs)\n        elapsed = time.time() - start\n        print(f\"{func.__name__} took {elapsed:.4f}s\")\n        return result\n    return wrapper\n\n@timer\ndef slow_add(a, b):\n    time.sleep(0.1)\n    return a + b\n\nresult = slow_add(3, 4)\nprint(f\"Result: {result}\")",
+    "starter": "import time\n\ndef timer(func):\n    def wrapper(*args, **kwargs):\n        # TODO: record the start time\n        result = func(*args, **kwargs)\n        elapsed = 0  # TODO: calculate elapsed time\n        print(f\"{func.__name__} took {elapsed:.4f}s\")\n        return result\n    return wrapper\n\n@timer\ndef slow_add(a, b):\n    time.sleep(0.1)\n    return a + b\n\nresult = slow_add(3, 4)\nprint(f\"Result: {result}\")",
     "expectedOutput": [],
     "codeChecks": [
       { "pattern": "time\\.time\\(\\)", "required": true, "message": "Use time.time() to capture start and end times." },

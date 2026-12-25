@@ -1,6 +1,6 @@
 [
   {
-    "title": "Strings are arrays of characters",
+    "title": "Read individual characters by index",
     "instruction": "Every string in Python is a sequence. You can grab any character by its position (index), starting at 0.\n\nThink of a string as a row of mailboxes — each one numbered, each holding one letter.\n\nRun this to see indexing in action.",
     "starter": "greeting = \"Hello, Python!\"\n\nprint(greeting[0])\nprint(greeting[7])\nprint(greeting[-1])",
     "expectedOutput": ["H", "P", "!"],
@@ -13,13 +13,13 @@
     "starter": "greeting = \"Hello, Python!\"\n\n# Extract \"Python\" using slicing\nresult = greeting[0:5]  # This gets \"Hello\" — fix it\nprint(result)",
     "expectedOutput": ["Python"],
     "codeChecks": [
-      { "pattern": "greeting\\[7:13\\]", "required": true, "message": "Slice from index 7 to 13: greeting[7:13]" }
+      { "pattern": "greeting\\s*\\[\\s*7\\s*:\\s*(?:13|-1)\\s*\\]", "required": true, "message": "Slice from index 7 to 13: greeting[7:13]" }
     ],
     "successMessage": "greeting[7:13] grabs characters at positions 7, 8, 9, 10, 11, 12 — not 13. The end is always excluded."
   },
   {
     "title": "Useful string methods",
-    "instruction": "Python strings have dozens of built-in methods. The most common:\n\n- `.upper()` / `.lower()` — change case\n- `.strip()` — remove whitespace from edges\n- `.replace(old, new)` — swap text\n- `.startswith()` / `.endswith()` — check boundaries\n\nFix the messy user input below so it prints `\"hello world\"`.",
+    "instruction": "Clean the value of `text` so the result reads `hello world`.\n\nUse `.strip()` to remove spaces at the edges and `.lower()` to convert the letters. Assign the result to `cleaned` and print it.",
     "hint": "Chain methods: text.strip().lower() removes whitespace then lowercases.",
     "starter": "text = \"   Hello World   \"\n\n# Clean this up to print \"hello world\"\ncleaned = text  # Fix this line\nprint(cleaned)",
     "expectedOutput": ["hello world"],
@@ -32,14 +32,14 @@
   {
     "title": "Find and count",
     "instruction": "`.find(text)` returns the index where a substring first appears (-1 if not found).\n`.count(text)` counts how many times it appears.\n\nFind the position of `\"world\"` in the sentence, and count how many `\"o\"`s there are.",
-    "hint": "Use sentence.find(\"world\") and sentence.count(\"o\").",
+    "hint": "position = sentence.find(\"world\")\ntotal_os = sentence.count(\"o\")\nEach of the four words contains one o.",
     "starter": "sentence = \"hello world, hello python\"\n\nposition = 0      # Fix: find \"world\"\ntotal_os = 0      # Fix: count \"o\"s\n\nprint(f\"'world' starts at index {position}\")\nprint(f\"There are {total_os} o's\")",
-    "expectedOutput": ["'world' starts at index 6", "There are 3 o's"],
+    "expectedOutput": ["'world' starts at index 6", "There are 4 o's"],
     "codeChecks": [
       { "pattern": "\\.find\\(", "required": true, "message": "Use .find(\"world\") to locate the substring." },
       { "pattern": "\\.count\\(", "required": true, "message": "Use .count(\"o\") to count occurrences." }
     ],
-    "successMessage": "find() gives you the position, count() gives you the total. Both return integers you can use in your logic."
+    "successMessage": "The first “world” begins at index 6. Each of the four words contains one o, so count returns 4."
   },
   {
     "title": "Split — break a string apart",
@@ -56,7 +56,7 @@
     "starter": "words = [\"Python\", \"is\", \"awesome\"]\n\nsentence = \"\"  # Fix: join with spaces\nprint(sentence)",
     "expectedOutput": ["Python is awesome"],
     "codeChecks": [
-      { "pattern": "\" \"\\.join\\(words\\)", "required": true, "message": "Use \" \".join(words) to combine the list." }
+      { "pattern": "(?:' '|\" \")\\s*\\.join\\s*\\(\\s*words\\s*\\)", "required": true, "message": "Use \" \".join(words) to combine the list." }
     ],
     "successMessage": "split() breaks apart, join() puts back together. They're a natural pair you'll use together all the time."
   },
@@ -76,8 +76,8 @@
   },
   {
     "title": "Build a text cleaner 🔧",
-    "instruction": "Build a function `clean_username(raw)` that:\n1. Strips whitespace\n2. Converts to lowercase\n3. Replaces spaces with underscores\n4. Removes any `@` symbols\n\nTest it with the messy inputs below.",
-    "hint": "Chain: raw.strip().lower().replace(\" \", \"_\").replace(\"@\", \"\")",
+    "instruction": "A username arrives with spaces, mixed capitalization and sometimes an @ sign. Replace `return raw` inside the function.\n\nUse `strip()` and `lower()` first. Then replace inner spaces with underscores and remove every `@`. Return the cleaned string so the three tests can print it.",
+    "hint": "Inside the function, use four spaces of indentation.\n    return raw.strip().lower().replace(\" \", \"_\").replace(\"@\", \"\")",
     "starter": "def clean_username(raw):\n    # Your code here\n    return raw\n\nprint(clean_username(\"  John Doe  \"))\nprint(clean_username(\"@CoolUser123\"))\nprint(clean_username(\"  Jane Smith  \"))",
     "expectedOutput": ["john_doe", "cooluser123", "jane_smith"],
     "codeChecks": [

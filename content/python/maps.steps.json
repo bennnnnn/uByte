@@ -3,7 +3,7 @@
     "title": "Look things up by name",
     "instruction": "Lists are great for ordered collections. But sometimes order doesn't matter — you just want to look something up by name.\n\n\"What's Alice's score?\" — with a list, you'd have to search. With a dictionary, you look it up instantly.\n\nA dictionary maps **keys** to **values**:\n\n```python\nuser = {\"name\": \"Alex\", \"age\": 25, \"city\": \"London\"}\nprint(user[\"name\"])  # \"Alex\" — instant lookup\n```\n\nRun this.",
     "starter": "user = {\"name\": \"Alex\", \"age\": 25, \"city\": \"London\"}\nprint(user)\nprint(user[\"name\"])\nprint(user[\"age\"])",
-    "expectedOutput": ["{\"name\": \"Alex\", \"age\": 25, \"city\": \"London\"}", "Alex", "25"],
+    "expectedOutput": ["{'name': 'Alex', 'age': 25, 'city': 'London'}", "Alex", "25"],
     "successMessage": "user[\"name\"] gave \"Alex\" in one shot — no looping, no searching. Dictionary lookup is O(1), meaning it's instant regardless of how many keys are in the dictionary."
   },
   {
@@ -14,9 +14,9 @@
     "expectedOutput": [],
     "codeChecks": [
       { "pattern": "product\\s*=\\s*\\{", "required": true, "message": "Create: product = {...}" },
-      { "pattern": "\"name\"", "required": true, "message": "Include a 'name' key." },
-      { "pattern": "\"price\"", "required": true, "message": "Include a 'price' key." },
-      { "pattern": "product\\[\"name\"\\]|product\\[\"price\"\\]", "required": true, "message": "Access values by key: product[\"name\"]" },
+      { "pattern": "[\"']name[\"']", "required": true, "message": "Include a 'name' key." },
+      { "pattern": "[\"']price[\"']", "required": true, "message": "Include a 'price' key." },
+      { "pattern": "product\\s*\\[\\s*(?:[\"'](?:name|price|in_stock|category)[\"']|\\w+)\\s*\\]|product\\s*\\.\\s*(?:get|items)\\s*\\(", "required": true, "message": "Access values by key: product[\"name\"]" },
       { "pattern": "TODO", "required": false, "message": "Replace the TODO comment with your code." }
     ],
     "successMessage": "Your dictionary with mixed value types. This structure — a dictionary with string keys and various value types — is exactly the shape of a JSON API response. You will work with this every single day."
@@ -41,7 +41,7 @@
     "starter": "user = {\"name\": \"Alex\", \"age\": 25}\n\n# BUG: this crashes — use .get() instead\nprint(user[\"phone\"])\n\n# Fix it to use get() with a default of \"Not provided\"",
     "expectedOutput": ["Not provided"],
     "codeChecks": [
-      { "pattern": "\\.get\\(\"phone\"", "required": true, "message": "Use get(): user.get(\"phone\", \"Not provided\")" }
+      { "pattern": "\\.get\\([\"']phone[\"']", "required": true, "message": "Use get(): user.get(\"phone\", \"Not provided\")" }
     ],
     "successMessage": "get() is the safe way. When you're not 100% sure a key exists — and in real programs you're rarely 100% sure — always use .get(). KeyError crashes are embarrassing in production."
   },
@@ -52,7 +52,7 @@
     "starter": "user = {\"name\": \"Alex\", \"age\": 25, \"phone\": \"555-1234\", \"address\": \"London\"}\nprint(\"Before:\", user)\n# TODO: remove phone with pop() and address with del\nprint(\"After:\", user)",
     "expectedOutput": [],
     "codeChecks": [
-      { "pattern": "\\.pop\\(\"phone\"\\)", "required": true, "message": "Use pop(): user.pop(\"phone\")" },
+      { "pattern": "\\.pop\\([\"']phone[\"']\\)", "required": true, "message": "Use pop(): user.pop(\"phone\")" },
       { "pattern": "del user\\[\"address\"\\]", "required": true, "message": "Use del: del user[\"address\"]" },
       { "pattern": "TODO", "required": false, "message": "Replace the TODO comment with your code." }
     ],
@@ -102,7 +102,7 @@
     "instruction": "Just like list comprehensions from Chapter 8, Python has dict comprehensions:\n\n`{key: value for item in collection}`\n\nBuild a dictionary mapping student names to their squared scores.",
     "hint": "{name: score**2 for name, score in zip(names, scores)}",
     "starter": "names = [\"Alice\", \"Bob\", \"Carol\"]\nscores = [9, 7, 8]\n\n# TODO: create {name: score**2} using dict comprehension\nsquared = {}\nprint(squared)",
-    "expectedOutput": ["{\"Alice\": 81, \"Bob\": 49, \"Carol\": 64}"],
+    "expectedOutput": ["{'Alice': 81, 'Bob': 49, 'Carol': 64}"],
     "codeChecks": [
       { "pattern": "\\{.*for.*in", "required": true, "message": "Use dict comprehension: {name: score**2 for ...}" },
       { "pattern": "TODO", "required": false, "message": "Replace the TODO comment with your code." }

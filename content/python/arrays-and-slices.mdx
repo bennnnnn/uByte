@@ -1,14 +1,18 @@
 ---
 title: "Lists"
-description: "Store multiple values in one variable. Lists are Python's most-used data structure."
+seoTitle: "Python Lists, Indexing and Slicing"
+description: "Create and edit Python lists with append(), insert(), remove() and pop(). Use indexes and slices to select scores for a grade tracker."
 order: 8
 difficulty: "beginner"
 estimatedMinutes: 22
 concepts: ["list", "indexing", "slicing", "append", "insert", "remove", "pop", "len", "in", "list methods", "list comprehension"]
 ---
 
-## One variable, many values
+## How do I get the last two items?
 
-In Chapter 2 you stored one value per variable. But what if you have 100 students? 1000 products?
+A negative index counts back from the end. Starting a slice at -2 and leaving the stop empty creates a new list containing the last two scores.
 
-A list holds as many values as you need, all under one name. It is the most used data structure in Python. Twelve steps.
+```python
+scores = [72, 85, 91]
+print(scores[-2:])  # [85, 91]
+```

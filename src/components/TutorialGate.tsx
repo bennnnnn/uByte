@@ -34,6 +34,7 @@ function setStoredCount(key: string, value: number) {
 }
 
 interface Props {
+  optionalSignup?: boolean;
   /** Current tutorial slug being viewed. */
   tutorialSlug: string;
   /** Number of lessons (steps) completed in the current session for this tutorial. */
@@ -42,7 +43,7 @@ interface Props {
   children: React.ReactNode;
 }
 
-export default function TutorialGate({ tutorialSlug, completedLessons, children }: Props) {
+export default function TutorialGate({ optionalSignup, tutorialSlug, completedLessons, children }: Props) {
   void tutorialSlug;
   const { user, loading } = useAuth();
   const [authOpen, setAuthOpen] = useState(false);
@@ -57,13 +58,13 @@ export default function TutorialGate({ tutorialSlug, completedLessons, children 
 
   // Derive gate state during render (no setState in effects needed).
   const guestTotal = !user ? guestBase + completedLessons : 0;
-  const showSignupGate = !loading && !user && guestTotal > GUEST_LESSON_LIMIT;
+  const showSignupGate = !optionalSignup && !loading && !user && guestTotal > GUEST_LESSON_LIMIT;
 
   // Side effect: keep the guest counter in localStorage in sync.
   useEffect(() => {
-    if (loading || user) return;
+    if (loading || user || optionalSignup) return;
     setStoredCount(LS_GUEST_LESSONS, guestTotal);
-  }, [loading, user, guestTotal]);
+  }, [loading, user, guestTotal, optionalSignup]);
 
   // Clear counts when user logs in
   useEffect(() => {

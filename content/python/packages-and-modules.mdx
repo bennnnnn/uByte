@@ -1,14 +1,20 @@
 ---
 title: "Modules & Packages"
-description: "Split code across files. Import from the standard library. Install third-party packages with pip."
+seoTitle: "Python Modules, Imports and the Standard Library"
+description: "Import Python modules, use aliases and explore collections, os and sys. Learn when code runs under the __main__ guard."
 order: 20
 difficulty: "intermediate"
 estimatedMinutes: 18
 concepts: ["import", "from import", "as alias", "standard library", "pip", "venv", "__name__", "__main__"]
 ---
 
-## Organize your code
+## How do I import just one tool?
 
-A single Python file can grow enormous. Modules let you split code across files. Packages bundle related modules. The standard library gives you hundreds of useful tools.
+A from import statement binds a selected name in the current module. Counter tracks how often each item appears and supports lookups by item.
 
-Ten steps.
+```python
+from collections import Counter
+
+letters = Counter("banana")
+print(letters["a"])  # 3
+```

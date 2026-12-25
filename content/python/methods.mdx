@@ -1,14 +1,23 @@
 ---
 title: "Dunder Methods"
-description: "Make your classes feel like built-ins. __str__, __repr__, __len__, __eq__, and operator overloading."
+seoTitle: "Python Dunder Methods and Operator Overloading"
+description: "Customize Python objects with __str__, __repr__, __len__, __eq__ and __add__. Practice comparisons and arithmetic in a Money class."
 order: 16
 difficulty: "intermediate"
 estimatedMinutes: 20
 concepts: ["__str__", "__repr__", "__len__", "__eq__", "__lt__", "__add__", "__contains__", "__getitem__", "operator overloading"]
 ---
 
-## Make your class behave like Python
+## How does len() know the size of my object?
 
-Why does `print(myList)` work nicely? Why can you use `len(myList)`? Why can you compare two strings with `==`?
+Python calls the class’s __len__ method. Return a nonnegative integer, such as the number of books on a shelf.
 
-Dunder methods (double underscore methods) are the hooks Python uses internally. Add them to your class and it starts feeling like a first-class Python citizen. Twelve steps.
+```python
+class Shelf:
+    def __init__(self, books):
+        self.books = books
+    def __len__(self):
+        return len(self.books)
+
+print(len(Shelf(["Emma", "Dune"])))  # 2
+```
