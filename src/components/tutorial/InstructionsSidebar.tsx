@@ -36,6 +36,8 @@ function InstructionText({ text }: { text: string }) {
 }
 
 interface Props {
+  guide?: React.ReactNode;
+  onOpenCode?: () => void;
   lang: string;
   step: TutorialStep;
   steps: TutorialStep[];
@@ -50,6 +52,8 @@ interface Props {
 
 export default function InstructionsSidebar({
   lang,
+  guide,
+  onOpenCode,
   step,
   steps,
   progress,
@@ -61,6 +65,13 @@ export default function InstructionsSidebar({
   const { stepIndex, status, completedSteps, skippedSteps, tutorialDone } = progress;
   const { profile } = useAuth();
   const isGuest = !profile;
+  const panelRef = useRef<HTMLDivElement>(null);
+  const successRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (lang !== "python") return;
+    if (status === "passed") successRef.current?.scrollIntoView({ block: "nearest" });
+    else if (status === "idle") panelRef.current?.scrollTo(0, 0);
+  }, [lang, stepIndex, status]);
   const dotsRef = useRef<HTMLDivElement>(null);
 
   // Scroll active step dot into view when step or done-state changes
@@ -71,7 +82,7 @@ export default function InstructionsSidebar({
 
   return (
     <>
-      <div className="min-w-0 flex-1 overflow-x-hidden overflow-y-auto p-4 break-words md:p-6">
+      <div ref={panelRef} className="min-w-0 flex-1 overflow-x-hidden overflow-y-auto p-4 break-words md:p-6">
         <div className="mb-4 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-100 px-2.5 py-1 text-xs font-bold text-indigo-700  ">
@@ -81,7 +92,7 @@ export default function InstructionsSidebar({
               Step {stepIndex + 1}/{steps.length}
             </span>
             <span className="text-xs text-zinc-400">
-              {steps.length - stepIndex - 1} more
+              {lang === "python" ? steps.length - completedSteps.size : steps.length - stepIndex - 1} more
             </span>
           </div>
           {/* Track progress: "Tutorial N of M" */}
@@ -102,17 +113,34 @@ export default function InstructionsSidebar({
             </span>
           )}
         </div>
+        {lang === "python" && (
+          <progress
+            aria-label="Chapter progress"
+            max={steps.length}
+            value={completedSteps.size}
+            className="mb-3 block h-1.5 w-full accent-indigo-600"
+          />
+        )}
         <h2 className="mb-4 break-words text-lg font-bold text-zinc-900 ">
           {step.title}
         </h2>
         <div className="min-w-0 space-y-3 break-words text-sm leading-relaxed text-zinc-700 ">
-          {step.instruction.split("\n").map((line, i) => (
-            <p key={i} className="min-w-0 break-words"><InstructionText text={line} /></p>
-          ))}
+          {step.instruction.split(/```(?:python)?\n([\s\S]*?)\n```/).map((block, i) =>
+            i % 2 === 1 ? (
+              <pre key={i} className="overflow-auto rounded-lg bg-zinc-900 p-3 text-xs text-white"><code>{block}</code></pre>
+            ) : block.split("\n").filter(Boolean).map((line, j) => (
+              <p key={j} className="min-w-0 break-words"><InstructionText text={line} /></p>
+            ))
+          )}
         </div>
 
+        {onOpenCode && status !== "passed" && (
+          <button type="button" onClick={onOpenCode} className="mt-4 w-full rounded-lg bg-indigo-700 px-4 py-3 text-sm font-semibold text-white md:hidden">
+            Open code editor →
+          </button>
+        )}
         {status === "passed" && (
-          <div className="mt-6 rounded-lg border border-emerald-300 bg-emerald-50 p-4  ">
+          <div ref={successRef} className="mt-6 rounded-lg border border-emerald-300 bg-emerald-50 p-4  ">
             {step.successMessage ? (
               step.successMessage.split("\n").map((line, i) => (
                 <p key={i} className={`text-sm text-emerald-700  ${i === 0 ? "font-semibold" : "mt-1"}`}>
@@ -149,16 +177,37 @@ export default function InstructionsSidebar({
           </div>
         )}
 
-        {completedSteps.size === steps.length && steps.length > 0 && (
+        {lang !== "python" && completedSteps.size === steps.length && steps.length > 0 && (
           <TutorialRating lang={lang} tutorialSlug={tutorialSlug} />
         )}
 
-        <InlineRatingNudge
+        {guide && (
+          <div
+            onClick={(event) => {
+              // Follow ordinary clicks in place to preserve completed steps for guests.
+              if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+              if (!(event.target instanceof Element)) return;
+              const link = event.target.closest<HTMLAnchorElement>("a[data-exercise]");
+              if (!link) return;
+              const index = Number(link.dataset.exercise);
+              if (!steps[index]) return;
+              event.preventDefault();
+              const details = link.closest("details");
+              if (details) details.open = false;
+              progress.goToStep(index);
+              window.history.replaceState(null, "", link.href);
+              event.currentTarget.parentElement?.scrollTo(0, 0);
+            }}
+          >
+            {guide}
+          </div>
+        )}
+        {lang !== "python" && <InlineRatingNudge
           lang={lang}
           tutorialSlug={tutorialSlug}
           completedCount={completedSteps.size}
           isLoggedIn={!isGuest}
-        />
+        />}
 
       </div>
 

@@ -1,14 +1,24 @@
 ---
 title: "Dataclasses"
-description: "Less boilerplate, more clarity. @dataclass generates __init__, __repr__, and __eq__ automatically."
+seoTitle: "Python Dataclasses, Defaults and Frozen Instances"
+description: "Create a Python dataclass with typed fields, defaults and automatic equality. Try frozen instances and validate orders in __post_init__."
 order: 17
 difficulty: "intermediate"
 estimatedMinutes: 16
 concepts: ["@dataclass", "field()", "default values", "frozen dataclass", "post_init", "dataclass vs plain class", "typing"]
 ---
 
-## Classes without the ceremony
+## What does @dataclass generate?
 
-Writing `__init__`, `__repr__`, and `__eq__` for every class is repetitive. Python's `@dataclass` decorator generates all of that from a simple field declaration.
+By default the decorator generates an initializer, a readable representation and an equality comparison using your fields. A field with a default can be omitted at creation.
 
-Eight steps. You will love dataclasses.
+```python
+from dataclasses import dataclass
+
+@dataclass
+class Order:
+    item: str
+    quantity: int = 1
+
+print(Order("Pen") == Order("Pen", 1))  # True
+```

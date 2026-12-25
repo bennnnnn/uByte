@@ -1,14 +1,18 @@
 ---
 title: "Print & Formatting"
-description: "Print things properly. f-strings, format(), padding, precision — control every detail of your output."
+seoTitle: "Python f-Strings and Print Formatting"
+description: "Format Python output with f-strings, decimal precision, padding, and thousands separators. Practice aligning prices on a receipt."
 order: 4
 difficulty: "beginner"
 estimatedMinutes: 18
 concepts: ["print", "f-strings", "format", "sep", "end", "escape sequences", "repr"]
 ---
 
-## Make your output readable
+## How can I print exactly two decimal places?
 
-`print()` is simple. But real programs need more than just dumping raw values — you need to format numbers, align columns, build readable messages.
+In an f-string, .2f formats a number with two digits after the decimal point. The comma adds thousands separators. Both settings affect only the displayed value.
 
-Python's f-strings make formatting as easy as writing plain English. Twelve steps.
+```python
+price = 1250.5
+print(f"${price:,.2f}")  # $1,250.50
+```

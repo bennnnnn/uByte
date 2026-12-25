@@ -1,6 +1,7 @@
 ---
 title: "Decorators"
-description: "Wrap functions with extra powers. Used by Flask, Django, FastAPI, and every serious Python project."
+seoTitle: "Python Function Decorators with Examples"
+description: "Write a Python decorator that wraps a function and returns its result. Practice stacking decorators, timing calls and retrying operations."
 order: 17.5
 difficulty: "intermediate"
 estimatedMinutes: 18
@@ -12,3 +13,20 @@ subtopics:
   - id: advanced
     title: Args & Stacking
 ---
+
+## What does the @ syntax do?
+
+Writing @upper above greet binds the name greet to upper(greet). The wrapper calls the original function and changes the returned string.
+
+```python
+def upper(fn):
+    def wrapper():
+        return fn().upper()
+    return wrapper
+
+@upper
+def greet():
+    return "hello"
+
+print(greet())  # HELLO
+```

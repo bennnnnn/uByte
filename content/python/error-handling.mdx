@@ -1,14 +1,22 @@
 ---
 title: "Error Handling"
-description: "Things go wrong. Handle it gracefully with try, except, else, finally, and custom exceptions."
+seoTitle: "Python Exception Handling with try and except"
+description: "Catch Python exceptions with try and except. Use else and finally, raise custom errors and preserve the cause of a failed conversion."
 order: 19
 difficulty: "intermediate"
 estimatedMinutes: 20
 concepts: ["try", "except", "else", "finally", "raise", "custom exceptions", "exception hierarchy", "re-raise"]
 ---
 
-## Every program encounters errors
+## How do I handle invalid numeric input?
 
-Files are missing. Networks are down. Users type nonsense. Dividing by zero. Index out of range.
+Catch ValueError around the conversion that can fail. The else branch runs only after a successful conversion, so it can use the converted number.
 
-Python's exception system lets you catch errors and respond intelligently — instead of crashing. Twelve steps.
+```python
+try:
+    count = int("three")
+except ValueError:
+    print("Enter a whole number")
+else:
+    print(count)
+```

@@ -51,8 +51,8 @@ export const LANGUAGES: Record<SupportedLanguage, LanguageConfig> = {
     defaultStarter: '# TODO: Write your Python code here\nprint("Hello, World!")',
     fileExtension: ".py",
     seo: {
-      defaultTitle: "Learn Python Programming — Free Interactive Python Tutorial",
-      defaultDescription: "Learn Python step by step with interactive, hands-on tutorials. Cover variables, data types, loops, functions, classes, modules, error handling, and async — write and run real Python code in your browser. All lessons free.",
+      defaultTitle: "Learn Python Online with Free Coding Exercises",
+      defaultDescription: "Learn Python in your browser with free interactive exercises. Start with print() and variables, then build a calculator, a word counter and a shopping cart.",
       keywords: [
         "Python programming",
         "Learn Python",

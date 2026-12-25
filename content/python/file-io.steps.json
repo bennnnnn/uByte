@@ -44,10 +44,10 @@
   },
   {
     "title": "Build a word counter 📊",
-    "instruction": "Write a program that:\n1. Creates a text file with a paragraph\n2. Reads it back\n3. Counts total words, unique words, and the most common word\n\nUse `.split()` and a dictionary.",
+    "instruction": "Run the word counter on the sample paragraph. It splits text into words, counts them in a dictionary and prints the most frequent word. Look for the six distinct words.",
     "hint": "Split text into words, loop through, count with a dict. Use max(counts, key=counts.get) for the most common.",
     "starter": "# Write sample text\nwith open(\"article.txt\", \"w\") as f:\n    f.write(\"python is great and python is fun and python is everywhere\")\n\n# Read and analyze\nwith open(\"article.txt\") as f:\n    text = f.read()\n\nwords = text.split()\ncounts = {}\nfor word in words:\n    counts[word] = counts.get(word, 0) + 1\n\nprint(f\"Total words: {len(words)}\")\nprint(f\"Unique words: {len(counts)}\")\nprint(f\"Most common: {max(counts, key=counts.get)}\")",
-    "expectedOutput": ["Total words: 11", "Unique words: 5", "Most common: python"],
+    "expectedOutput": ["Total words: 11", "Unique words: 6", "Most common: python"],
     "successMessage": "File I/O + string processing + dictionaries — all working together. This is a simplified version of what search engines do to index web pages."
   }
 ]

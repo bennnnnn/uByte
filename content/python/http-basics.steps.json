@@ -1,101 +1,144 @@
 [
   {
-    "title": "The internet is just HTTP",
-    "instruction": "Every time your browser loads a page, every time your app fetches data from an API — it's using HTTP (HyperText Transfer Protocol).\n\nHTTP is a conversation:\n- Your program sends a **request** (`GET /users`)\n- The server sends back a **response** (status code + data)\n\nPython's standard library has `urllib` for HTTP — no install needed. Let's try it.",
-    "starter": "import urllib.request\nimport json\n\nwith urllib.request.urlopen(\"https://httpbin.org/json\") as response:\n    data = json.loads(response.read())\n    print(data[\"slideshow\"][\"title\"])\n    print(f\"Status: {response.status}\")",
-    "expectedOutput": [],
-    "successMessage": "You just made an HTTP request from Python! urllib fetched a JSON response, you parsed it, and pulled out a value. That's the foundation of every API call."
+    "title": "Inspect a GET request",
+    "instruction": "A client sends a method and a URL. A server replies with a status code and a body. Run this example to inspect a GET request and decode a sample response. All eight exercises run offline, so no data leaves the editor for an external API.",
+    "starter": "import json\nfrom urllib.request import Request\n\nrequest = Request(\"https://example.org/posts/1\")\nprint(request.get_method(), request.full_url)\n\n# Sample response from a server\nstatus = 200\nbody = b'{\"title\": \"Learn Python\"}'\nprint(status, json.loads(body)[\"title\"])",
+    "hint": "Run the code and look for the method, address, status and title.",
+    "expectedOutput": [
+      "GET https://example.org/posts/1",
+      "200 Learn Python"
+    ],
+    "codeChecks": [],
+    "successMessage": "GET asks for a resource. The 200 status indicates success and json.loads converts the response body into a dictionary."
   },
   {
-    "title": "requests — urllib but human",
-    "instruction": "urllib works but is verbose. The `requests` library makes HTTP in Python actually enjoyable:\n\n```python\nimport requests\nresponse = requests.get(url)\ndata = response.json()\n```\n\nThree lines instead of ten.\n\nFetch a random user from a public API. The `.json()` method parses the JSON automatically.",
-    "hint": "response = requests.get(\"https://randomuser.me/api/\")\ndata = response.json()",
-    "starter": "import requests\n\n# TODO: GET https://randomuser.me/api/ and print the first user's name\n# data[\"results\"][0][\"name\"][\"first\"] + \" \" + data[\"results\"][0][\"name\"][\"last\"]",
-    "expectedOutput": [],
-    "codeChecks": [
-      { "pattern": "requests\\.get\\(", "required": true, "message": "Use requests.get(url) to make the request." },
-      { "pattern": "\\.json\\(\\)", "required": true, "message": "Parse the response: response.json()" },
-      { "pattern": "TODO", "required": false, "message": "Replace the TODO comment with your code." }
+    "title": "Read a JSON response with requests",
+    "instruction": "With the requests library, requests.get(url) returns a response. Its .json() method decodes the body. Here a Mock supplies a fixed response. Get the user and print the name.",
+    "starter": "from unittest.mock import Mock\n\n# Offline stand-in for the requests library\nrequests = Mock()\nurl = \"https://example.org/users/1\"\nrequests.get.return_value.json.return_value = {\"name\": \"Ada\"}\n# TODO: fetch the user and print the name",
+    "hint": "Call requests.get(url), then access the name key in response.json().",
+    "expectedOutput": [
+      "Ada"
     ],
-    "successMessage": "requests.get() + .json() — that's the whole API call. Requests is consistently one of the most downloaded Python packages in the world for good reason."
+    "codeChecks": [
+      {
+        "pattern": "requests\\.get\\s*\\(",
+        "required": true,
+        "message": "Call requests.get(url)."
+      },
+      {
+        "pattern": "\\.json\\s*\\(",
+        "required": true,
+        "message": "Decode the JSON body."
+      }
+    ],
+    "successMessage": "You used the same interface a live API client would use. A mock lets you test it without a network connection."
   },
   {
-    "title": "Query parameters",
-    "instruction": "APIs let you filter results with query parameters — the `?key=value` part of a URL.\n\nDon't build the URL string manually — use the `params` dict:\n\n```python\nrequests.get(url, params={\"q\": \"python\", \"limit\": 5})\n```\n\nRequests automatically URL-encodes them. Manual string building is messy and error-prone.\n\nSearch for posts by userId.",
-    "hint": "response = requests.get(url, params={\"userId\": 1})",
-    "starter": "import requests\n\nurl = \"https://jsonplaceholder.typicode.com/posts\"\n# TODO: add params={\"userId\": 1} to filter posts by user\nresponse = requests.get(url)\nposts = response.json()\nprint(f\"Found {len(posts)} posts\")\nif posts:\n    print(f\"First: {posts[0]['title'][:40]}\")",
-    "expectedOutput": [],
-    "codeChecks": [
-      { "pattern": "params\\s*=\\s*\\{", "required": true, "message": "Add params dict: params={\"userId\": 1}" },
-      { "pattern": "TODO", "required": false, "message": "Replace the TODO comment with your code." }
+    "title": "Encode query parameters",
+    "instruction": "A query string follows the question mark in a URL. Use urllib.parse.urlencode to encode params, then print the full search URL. A literal plus sign and a space have different encodings.",
+    "starter": "from urllib.parse import urlencode\n\nurl = \"https://example.org/search\"\nparams = {\"q\": \"C++ course\"}\n# TODO: encode params and print the full URL",
+    "hint": "Join url, \"?\" and urlencode(params).",
+    "expectedOutput": [
+      "https://example.org/search?q=C%2B%2B+course"
     ],
-    "successMessage": "Filtered to only user 1's posts. Requests built the URL for you: .../posts?userId=1. Always use params= — it handles encoding, escaping, and multiple values automatically."
+    "codeChecks": [
+      {
+        "pattern": "urlencode\\s*\\(",
+        "required": true,
+        "message": "Use urlencode to escape the search terms."
+      }
+    ],
+    "successMessage": "Each plus sign became %2B. The space became +. With requests you can also pass the mapping as params=params."
   },
   {
-    "title": "POST — sending data",
-    "instruction": "GET retrieves data. POST sends data — creating a new resource:\n\n```python\nrequests.post(url, json={\"key\": \"value\"})\n```\n\nUse `json=` and requests automatically serialises to JSON and sets the Content-Type header.\n\nCreate a new post.",
-    "hint": "response = requests.post(url, json={\"title\": \"Hello\", \"body\": \"World\", \"userId\": 1})",
-    "starter": "import requests\n\nurl = \"https://jsonplaceholder.typicode.com/posts\"\nnew_post = {\n    \"title\": \"My First API Post\",\n    \"body\": \"Learning Python HTTP the right way.\",\n    \"userId\": 1\n}\n\n# TODO: POST new_post to the URL and print the response status code and id\nresponse = requests.get(url)  # BUG: should be POST",
-    "expectedOutput": [],
-    "codeChecks": [
-      { "pattern": "requests\\.post\\(", "required": true, "message": "Use requests.post() not requests.get()." },
-      { "pattern": "json=new_post|json=\\{", "required": true, "message": "Send data with json= parameter." },
-      { "pattern": "TODO", "required": false, "message": "Replace the TODO comment with your code." }
+    "title": "Send JSON with POST",
+    "instruction": "POST can create a resource. Pass the post dictionary using json=post to requests.post. Print the status code and the new id on one line. The mock returns a sample created response.",
+    "starter": "from unittest.mock import Mock\n\n# Offline stand-in for the requests library\nrequests = Mock()\nurl = \"https://example.org/posts\"\npost = {\"title\": \"Day one\"}\nrequests.post.return_value.status_code = 201\nrequests.post.return_value.json.return_value = {\"id\": 42}\n# TODO: submit post and read the response",
+    "hint": "The response has a status_code attribute and a .json() method.",
+    "expectedOutput": [
+      "201 42"
     ],
-    "successMessage": "Status 201 (Created) — the server acknowledged your new post. json= auto-serialises and sets Content-Type: application/json. Always use json= not data= when sending JSON."
+    "codeChecks": [
+      {
+        "pattern": "requests\\.post\\s*\\(",
+        "required": true,
+        "message": "Use requests.post()."
+      },
+      {
+        "pattern": "json\\s*=\\s*post",
+        "required": true,
+        "message": "Send the post dictionary with json=post."
+      }
+    ],
+    "successMessage": "201 means Created. The response identifies the new post as 42."
   },
   {
-    "title": "Headers — send metadata",
-    "instruction": "HTTP headers carry metadata — authentication tokens, content type, user agent, language preferences.\n\nThe most important: `Authorization`:\n\n```python\nheaders = {\"Authorization\": \"Bearer your-token-here\"}\nrequests.get(url, headers=headers)\n```\n\nAdd an Authorization header to the request.",
-    "hint": "headers = {\"Authorization\": \"Bearer fake-token\", \"Accept\": \"application/json\"}",
-    "starter": "import requests\n\nurl = \"https://httpbin.org/headers\"\n# TODO: add headers with Authorization and Accept fields\nresponse = requests.get(url)\ndata = response.json()\nprint(data[\"headers\"])",
-    "expectedOutput": [],
-    "codeChecks": [
-      { "pattern": "headers\\s*=\\s*\\{", "required": true, "message": "Create a headers dictionary." },
-      { "pattern": "Authorization", "required": true, "message": "Include an Authorization header." },
-      { "pattern": "headers=headers", "required": true, "message": "Pass headers to requests.get(url, headers=headers)." },
-      { "pattern": "TODO", "required": false, "message": "Replace the TODO comment with your code." }
+    "title": "Ask for JSON with a header",
+    "instruction": "Headers add metadata to a request. Create a Request called request and pass a headers dictionary with Accept set to application/json. Inspect the header without opening a connection.",
+    "starter": "from urllib.request import Request\n\nurl = \"https://example.org/posts\"\nrequest = Request(url)\nprint(request.get_header(\"Accept\"))",
+    "hint": "Pass headers={\"Accept\": \"application/json\"} to Request.",
+    "expectedOutput": [
+      "application/json"
     ],
-    "successMessage": "Your headers arrived at the server. httpbin echoes back what it received. Authorization headers carry your API key or JWT token — the API uses them to identify you."
+    "codeChecks": [
+      {
+        "pattern": "headers\\s*=",
+        "required": true,
+        "message": "Use the headers keyword argument."
+      }
+    ],
+    "successMessage": "Accept tells the server which response format the client prefers."
   },
   {
-    "title": "raise_for_status() — check for errors",
-    "instruction": "`requests.get()` does NOT raise an exception for HTTP error codes (404, 500, etc.) — it succeeds and returns the error response.\n\n`response.raise_for_status()` converts HTTP errors to Python exceptions:\n- 4xx → `HTTPError` (client errors: not found, unauthorised)\n- 5xx → `HTTPError` (server errors)\n\nAlways call this after a request.",
-    "hint": "response.raise_for_status()\nexcept requests.HTTPError as e:",
-    "starter": "import requests\n\ntry:\n    response = requests.get(\"https://httpbin.org/status/404\")\n    # TODO: add raise_for_status() here\n    print(\"This should not print for a 404\")\nexcept requests.HTTPError as e:\n    print(f\"HTTP Error: {e.response.status_code}\")",
-    "expectedOutput": ["HTTP Error: 404"],
-    "codeChecks": [
-      { "pattern": "\\.raise_for_status\\(\\)", "required": true, "message": "Call: response.raise_for_status()" },
-      { "pattern": "TODO", "required": false, "message": "Replace the TODO comment with your code." }
+    "title": "Handle a missing resource",
+    "instruction": "A 404 indicates that a resource was not found. Call response.raise_for_status() inside try. This offline mock raises RuntimeError for practice. With the real requests library, catch requests.HTTPError.",
+    "starter": "from unittest.mock import Mock\n\n# Offline stand-in for the requests library\nrequests = Mock()\nresponse = requests.get(\"https://example.org/missing\")\nresponse.status_code = 404\nresponse.raise_for_status.side_effect = RuntimeError(\"missing\")\ntry:\n    pass  # TODO: check the status\nexcept RuntimeError:\n    print(\"HTTP Error:\", response.status_code)",
+    "hint": "Replace pass with response.raise_for_status().",
+    "expectedOutput": [
+      "HTTP Error: 404"
     ],
-    "successMessage": "404 became a Python exception. Without raise_for_status(), your code would silently process error responses. Add it after every request — it's the safety net."
+    "codeChecks": [
+      {
+        "pattern": "\\.raise_for_status\\s*\\(",
+        "required": true,
+        "message": "Check the response with raise_for_status()."
+      }
+    ],
+    "successMessage": "The exception handler displayed the status and let the program continue."
   },
   {
-    "title": "Sessions — reuse connections",
-    "instruction": "Every `requests.get()` opens a new TCP connection. For many requests to the same server, that's slow.\n\n`requests.Session` reuses connections, sends headers automatically, and maintains cookies:\n\n```python\nwith requests.Session() as session:\n    session.headers[\"Authorization\"] = \"Bearer token\"\n    session.get(url1)  # uses shared headers and connection\n    session.get(url2)  # reuses everything\n```\n\nRewrite the three requests to use a Session with a shared User-Agent header.",
-    "hint": "with requests.Session() as session:\n    session.headers[\"User-Agent\"] = \"MyApp/1.0\"\n    r1 = session.get(url1)",
-    "starter": "import requests\n\nbase_url = \"https://jsonplaceholder.typicode.com\"\n\n# TODO: use a Session for these three requests\nr1 = requests.get(f\"{base_url}/posts/1\", headers={\"User-Agent\": \"MyApp/1.0\"})\nr2 = requests.get(f\"{base_url}/posts/2\", headers={\"User-Agent\": \"MyApp/1.0\"})\nr3 = requests.get(f\"{base_url}/posts/3\", headers={\"User-Agent\": \"MyApp/1.0\"})\n\nfor r in [r1, r2, r3]:\n    print(r.json()[\"title\"][:30])",
-    "expectedOutput": [],
-    "codeChecks": [
-      { "pattern": "requests\\.Session\\(\\)", "required": true, "message": "Create a Session: with requests.Session() as session:" },
-      { "pattern": "session\\.get\\(", "required": true, "message": "Use session.get() for the requests." },
-      { "pattern": "session\\.headers\\[", "required": true, "message": "Set shared headers on the session: session.headers[\"User-Agent\"]" },
-      { "pattern": "TODO", "required": false, "message": "Replace the TODO comment with your code." }
+    "title": "Reuse a session",
+    "instruction": "A requests.Session can share headers and reuse connections. Use the mock session to set User-Agent to StudyApp/1.0. Call session.get twice, once for /posts and once for /users. The mock counts calls.",
+    "starter": "from unittest.mock import Mock\n\n# Offline stand-in for the requests library\nrequests = Mock()\nsession = requests.Session()\nsession.headers = {}\nbase = \"https://example.org\"\n# TODO: set the header and request both paths\nprint(session.headers.get(\"User-Agent\"))\nprint(session.get.call_count)",
+    "hint": "Use session.headers[\"User-Agent\"] and session.get(base + \"/posts\").",
+    "expectedOutput": [
+      "StudyApp/1.0",
+      "2"
     ],
-    "successMessage": "Session reuses the TCP connection and sends User-Agent automatically. For any code that makes multiple requests to the same API, always use a Session — faster and cleaner."
+    "codeChecks": [
+      {
+        "pattern": "session\\.get\\s*\\(",
+        "required": true,
+        "message": "Make both GET calls on the same session."
+      }
+    ],
+    "successMessage": "Both calls used one session. With a real Session, close it when finished or use a with block."
   },
   {
-    "title": "Build an API client",
-    "instruction": "Final challenge — no starter code.\n\nBuild a `JSONPlaceholderClient` class that:\n- Has `base_url = \"https://jsonplaceholder.typicode.com\"`\n- Uses a `requests.Session` internally\n- `get_post(id)` — returns a post dictionary\n- `get_user_posts(user_id)` — returns list of posts for a user\n- `create_post(title, body, user_id)` — creates a post and returns the created post\n\nAll methods should call raise_for_status().",
-    "hint": "class JSONPlaceholderClient:\n    def __init__(self):\n        self.session = requests.Session()\n        self.base_url = \"https://jsonplaceholder.typicode.com\"",
-    "starter": "",
-    "expectedOutput": [],
-    "codeChecks": [
-      { "pattern": "class JSONPlaceholderClient:", "required": true, "message": "Define the client class." },
-      { "pattern": "requests\\.Session\\(\\)", "required": true, "message": "Use a Session inside the class." },
-      { "pattern": "def get_post\\(", "required": true, "message": "Define get_post method." },
-      { "pattern": "raise_for_status\\(\\)", "required": true, "message": "Call raise_for_status() after each request." }
+    "title": "Build a testable API client",
+    "instruction": "Complete get_post. Use self.session.get with the base URL and the post ID, check the response status, then return the decoded JSON. The assertions verify that your method requested the right post and checked for errors.",
+    "starter": "from unittest.mock import Mock\n\n# Offline stand-in for the requests library\nrequests = Mock()\nsession = requests.Session()\nsession.get.return_value.json.return_value = {\"title\": \"First post\"}\n\nclass Client:\n    def __init__(self, session):\n        self.session = session\n        self.base_url = \"https://example.org/posts/\"\n\n    def get_post(self, post_id):\n        pass  # TODO: get, check and decode the response\n\nclient = Client(session)\nprint(client.get_post(1)[\"title\"])\nsession.get.assert_called_once_with(\"https://example.org/posts/1\")\nsession.get.return_value.raise_for_status.assert_called_once_with()",
+    "hint": "Convert post_id to a string before joining it to self.base_url. Then call raise_for_status() and json().",
+    "expectedOutput": [
+      "First post"
     ],
-    "successMessage": "A clean, reusable API client class. This is exactly how real Python SDKs are built — a class wrapping a Session, methods hiding the HTTP details. Chapter 23 done!"
+    "codeChecks": [
+      {
+        "pattern": "\\.json\\s*\\(",
+        "required": true,
+        "message": "Return the response JSON."
+      }
+    ],
+    "successMessage": "Your API client works with a mock session. A real requests.Session can use the same code with a live API base URL."
   }
 ]

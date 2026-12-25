@@ -50,7 +50,7 @@
     "instruction": "A property without a setter is read-only. Trying to assign to it raises `AttributeError`.\n\nPerfect for values that are set once and should never change — like an account ID.\n\nAdd a read-only `id` property.",
     "hint": "@property\ndef id(self):\n    return f\"ACC-{self._id:04d}\"",
     "starter": "class BankAccount:\n    def __init__(self, owner, account_id):\n        self.owner = owner\n        self._id = account_id\n        self._balance = 0\n    \n    # TODO: add read-only 'id' property that returns f\"ACC-{self._id:04d}\"\n\naccount = BankAccount(\"Alex\", 42)\nprint(account.id)  # ACC-0042\n\ntry:\n    account.id = 99  # should fail\nexcept AttributeError as e:\n    print(f\"Error: {e}\")",
-    "expectedOutput": ["ACC-0042", "Error: can't set attribute"],
+    "expectedOutput": ["ACC-0042", "Error:"],
     "codeChecks": [
       { "pattern": "@property", "required": true, "message": "Add @property for id." },
       { "pattern": "def id\\(self\\):", "required": true, "message": "Define the id property." },

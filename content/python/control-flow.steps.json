@@ -70,28 +70,26 @@
   },
   {
     "title": "pass — the intentional no-op",
-    "instruction": "Python requires at least one statement inside every block. If you want a block that deliberately does nothing yet, use `pass`.\n\nIt is a placeholder — it says 'I know this block needs something, I'll fill it in later'.\n\nAdd `pass` to the empty `else` block so the code runs without crashing.",
+    "instruction": "Python expects a statement inside every block. Use `pass` to leave the else branch empty for now.\n\nAdd an indented `pass` under `else:`. The final print call should run for everyone.",
     "hint": "else:\n    pass",
-    "starter": "is_admin = False\n\nif is_admin:\n    print(\"Admin panel\")\nelse:\n    # TODO: nothing to do for regular users yet — just use pass",
-    "expectedOutput": [],
+    "starter": "is_admin = False\n\nif is_admin:\n    print(\"Admin panel\")\nelse:\n    # Add pass here\n\nprint(\"Ready\")",
+    "expectedOutput": ["Ready"],
     "codeChecks": [
-      { "pattern": "pass", "required": true, "message": "Add pass to the empty else block." },
-      { "pattern": "TODO", "required": false, "message": "Replace the TODO comment with pass." }
+      { "pattern": "^\\s*pass\\b", "required": true, "message": "Indent pass under else." }
     ],
     "successMessage": "pass is Python's way of saying 'intentionally empty'. You will use it when writing class or function skeletons — start with pass, fill in the real code later."
   },
   {
-    "title": "match — Python's switch",
-    "instruction": "Python 3.10 added `match` — a clean way to handle many exact values without a long if/elif chain:\n\n```python\nmatch command:\n    case \"quit\":\n        ...\n    case \"help\":\n        ...\n    case _:\n        # catch-all (like else)\n```\n\nAdd two more cases: `\"pause\"` and `\"resume\"`.",
-    "hint": "case \"pause\":\n    print(\"Paused.\")\ncase \"resume\":\n    print(\"Resumed.\")",
-    "starter": "command = \"pause\"\n\nmatch command:\n    case \"start\":\n        print(\"Starting...\")\n    case \"stop\":\n        print(\"Stopping...\")\n    # TODO: add pause and resume cases\n    case _:\n        print(f\"Unknown command: {command}\")",
-    "expectedOutput": ["Paused."],
+    "title": "Handle pause and resume commands",
+    "instruction": "A media player has four commands. Add two `elif` branches before the final `else`.\n\nWhen `command` equals `\"pause\"`, print `Paused.` When it equals `\"resume\"`, print `Resumed.` Keep the periods. The loop tests both commands.",
+    "hint": "    elif command == \"pause\":\n        print(\"Paused.\")\n    elif command == \"resume\":\n        print(\"Resumed.\")",
+    "starter": "for command in (\"pause\", \"resume\"):\n    if command == \"start\":\n        print(\"Starting...\")\n    elif command == \"stop\":\n        print(\"Stopping...\")\n    # Add both branches here\n    else:\n        print(\"Unknown command\")",
+    "expectedOutput": ["Paused.", "Resumed."],
     "codeChecks": [
-      { "pattern": "case \"pause\"", "required": true, "message": "Add: case \"pause\":" },
-      { "pattern": "case \"resume\"", "required": true, "message": "Add: case \"resume\":" },
-      { "pattern": "TODO", "required": false, "message": "Replace the TODO comment with your cases." }
+      { "pattern": "^\\s*elif\\s+command\\s*==\\s*[\"']pause['\"]", "required": true, "message": "Compare command with \"pause\" in an elif branch." },
+      { "pattern": "^\\s*elif\\s+command\\s*==\\s*[\"']resume['\"]", "required": true, "message": "Compare command with \"resume\" in an elif branch." }
     ],
-    "successMessage": "match is cleaner than long if/elif chains for exact value matching. _ is the catch-all — it matches anything that didn't match above. Python 3.10+ only."
+    "successMessage": "Both commands now have their own branch. The final else still handles an unknown command."
   },
   {
     "title": "Hunt the bugs",

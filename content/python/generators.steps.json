@@ -30,9 +30,9 @@
   {
     "title": "Generator expressions — one-line generators",
     "instruction": "Just like list comprehensions (`[x for x in ...]`) create lists, **generator expressions** (`(x for x in ...)`) create generators.\n\nSquare brackets → list (all in memory at once).\nParentheses → generator (one at a time, on demand).\n\nAdd up the squares of numbers 1–1000 without ever building a list.",
-    "hint": "total = sum(x**2 for x in range(1, 1001))",
-    "starter": "# List comprehension — builds entire list in memory:\nlist_version = sum([x**2 for x in range(1_000_000)])\n\n# TODO: same sum but as a generator expression (no square brackets)\ngen_version = 0  # replace with generator expression\n\nprint(gen_version)",
-    "expectedOutput": [],
+    "hint": "gen_version = sum(x**2 for x in range(1, 1001))",
+    "starter": "# TODO: sum the squares of 1 through 1000 using a generator expression\ngen_version = 0\nprint(gen_version)",
+    "expectedOutput": ["333833500"],
     "codeChecks": [
       { "pattern": "sum\\(\\w+\\s*\\*\\*\\s*2\\s*for\\s+\\w+\\s+in\\s+range", "required": true, "message": "Use generator expression: sum(x**2 for x in range(...))" },
       { "pattern": "TODO", "required": false, "message": "Replace the TODO comment with your code." }

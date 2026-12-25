@@ -1,14 +1,23 @@
 ---
 title: "Control Flow"
-description: "Make your program smart. Teach it to make decisions with if, elif, and else."
+seoTitle: "Python if, elif and else Statements"
+description: "Write Python conditions, compare values, fix indentation, and use nested branches. Practice choosing the right result for an age checker."
 order: 5
 difficulty: "beginner"
 estimatedMinutes: 20
 concepts: ["if", "elif", "else", "comparison operators", "nested if", "pass", "ternary"]
 ---
 
-## Your program needs to make decisions
+## Which condition runs when two are true?
 
-Every useful program makes decisions. Is the user old enough? Did they pass the exam? Is the item in stock?
+An if chain runs the first matching branch. Check the higher score first or a score of 95 will match the lower threshold before Python can award an A.
 
-`if`, `elif`, and `else` let your program choose between paths. Twelve steps.
+```python
+score = 95
+if score >= 90:
+    print("A")
+elif score >= 80:
+    print("B")
+else:
+    print("Keep practicing")
+```

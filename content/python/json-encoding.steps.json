@@ -9,7 +9,7 @@
   {
     "title": "json.loads — parse any API response",
     "instruction": "When an API responds, you get a string of JSON. `json.loads()` parses it into Python objects:\n\n- JSON object `{}` → Python `dict`\n- JSON array `[]` → Python `list`\n- JSON string `\"text\"` → Python `str`\n- JSON number → Python `int` or `float`\n- JSON `true`/`false` → Python `True`/`False`\n- JSON `null` → Python `None`\n\nParse the API response and print the user's name and account status.",
-    "hint": "data = json.loads(response)\nprint(data['user']['name'])",
+    "hint": "data = json.loads(api_response)\nprint(data[\"user\"][\"name\"])",
     "starter": "import json\n\napi_response = '''\n{\n    \"status\": \"success\",\n    \"user\": {\n        \"id\": 42,\n        \"name\": \"Alex Rivera\",\n        \"premium\": true,\n        \"last_login\": null\n    },\n    \"permissions\": [\"read\", \"write\", \"admin\"]\n}\n'''\n\n# TODO: parse the response and print:\n# - user name\n# - is premium (True or False)\n# - number of permissions",
     "expectedOutput": ["Alex Rivera", "True", "3"],
     "codeChecks": [
@@ -48,7 +48,7 @@
   {
     "title": "Nested JSON — go as deep as you need",
     "instruction": "Real API responses are often deeply nested. You can chain key access as deep as needed.\n\nNavigate through the nested response to print the user's city and their first skill.",
-    "hint": "data['user']['address']['city']\ndata['user']['skills'][0]['name']",
+    "hint": "print(response['user']['address']['city'])\nprint(response['user']['skills'][0]['name'])",
     "starter": "import json\n\nresponse = json.loads('''\n{\n    \"user\": {\n        \"id\": 1,\n        \"name\": \"Alex\",\n        \"address\": {\n            \"city\": \"London\",\n            \"country\": \"UK\"\n        },\n        \"skills\": [\n            {\"name\": \"Python\", \"level\": \"expert\"},\n            {\"name\": \"SQL\", \"level\": \"intermediate\"}\n        ]\n    }\n}\n''')\n\n# TODO: print city and first skill name",
     "expectedOutput": ["London", "Python"],
     "codeChecks": [
@@ -60,10 +60,10 @@
   },
   {
     "title": "JSONDecodeError — handle bad JSON",
-    "instruction": "What if the server sends you malformed JSON? Maybe it's an HTML error page instead of JSON. `json.loads()` raises `json.JSONDecodeError`.\n\nAlways handle this when dealing with external data.",
-    "hint": "except json.JSONDecodeError as e:\n    print(f\"Invalid JSON: {e}\")",
+    "instruction": "A server can return malformed JSON. Loop over the four responses, call json.loads on each one, and print \"Parsed:\" followed by the first value of each valid object. Catch json.JSONDecodeError, print \"Error: invalid JSON\" and continue.",
+    "hint": "Use next(iter(data.values())) to read the first value after json.loads succeeds. Catch json.JSONDecodeError and print \"Error: invalid JSON\".",
     "starter": "import json\n\nbad_responses = [\n    '{\"valid\": true}',\n    'Not JSON at all!',\n    '{broken json',\n    '{\"also\": \"valid\"}',\n]\n\n# TODO: loop over responses, parse each, catch JSONDecodeError\n# print the value for valid ones, or an error message for invalid ones",
-    "expectedOutput": ["Parsed: True", "Error: invalid JSON", "Error: invalid JSON", "Parsed: also"],
+    "expectedOutput": ["Parsed: True", "Error: invalid JSON", "Error: invalid JSON", "Parsed: valid"],
     "codeChecks": [
       { "pattern": "json\\.JSONDecodeError", "required": true, "message": "Catch: except json.JSONDecodeError:" },
       { "pattern": "try:", "required": true, "message": "Wrap json.loads in try/except." },

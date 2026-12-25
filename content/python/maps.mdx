@@ -1,14 +1,20 @@
 ---
 title: "Dictionaries"
-description: "Store data by name instead of position. Dictionaries give every value a meaningful key."
+seoTitle: "Python Dictionaries, Keys and Values"
+description: "Store and update Python key-value pairs. Read missing keys with get(), loop through items(), work with nested dictionaries and count words."
 order: 10
 difficulty: "intermediate"
 estimatedMinutes: 20
 concepts: ["dict", "keys", "values", "items", "get", "update", "pop", "in", "nested dicts", "dict comprehension"]
 ---
 
-## Look things up by name
+## How do I count words without a missing key error?
 
-Lists store values by position: item 0, item 1, item 2. But sometimes position is meaningless — you want to look things up by name.
+Use get() with a default of zero the first time a word appears. After that, get() reads the existing count before you add one.
 
-A dictionary maps keys to values. Country code to country name. User ID to user data. Product name to price. Twelve steps.
+```python
+counts = {}
+for word in "go stop go".split():
+    counts[word] = counts.get(word, 0) + 1
+print(counts["go"])  # 2
+```

@@ -6,7 +6,8 @@ interface Props {
   progress: StepProgressState;
   expectedOutput: string[];
   height: number;
-  /** The current step object — used for the hardcoded hint shown after 2+ failures. */
+  maxHeight?: string;
+  /** The current step object — used for the hardcoded hint shown after the first failure. */
   stepHint?: string;
 }
 
@@ -15,6 +16,7 @@ export default function OutputPanel({
   progress,
   expectedOutput,
   height,
+  maxHeight,
   stepHint,
 }: Props) {
   const { output, outputIsError, failureKind, status, failCount, showHint, setShowHint } = progress;
@@ -53,7 +55,7 @@ export default function OutputPanel({
   return (
     <div
       className="shrink-0 overflow-y-auto overflow-x-hidden bg-zinc-50 p-4 font-mono text-sm "
-      style={{ height }}
+      style={{ height, maxHeight }}
       suppressHydrationWarning
     >
       {/* Status label */}
@@ -81,7 +83,7 @@ export default function OutputPanel({
         </div>
       )}
       {/* Hardcoded syntax nudge — shown after 2+ failures, below expected output */}
-      {stepHint && failCount >= 2 && (
+      {stepHint && failCount >= 1 && (
         <div className="mt-4">
           <button
             onClick={() => setShowHint(!showHint)}
@@ -92,7 +94,7 @@ export default function OutputPanel({
           </button>
           {showHint && (
             <div className="mt-2 rounded-lg border border-indigo-200 bg-indigo-50 p-3  ">
-              <code className="break-all text-xs text-indigo-700 ">{stepHint}</code>
+              <code className="whitespace-pre-wrap break-words text-xs text-indigo-700">{stepHint}</code>
             </div>
           )}
         </div>

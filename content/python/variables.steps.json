@@ -1,36 +1,34 @@
 [
   {
-    "title": "What even is a variable?",
-    "instruction": "Remember in Chapter 1, you typed your name directly inside print()? Like `print(\"Alex\")`?\n\nWhat if you want to use your name in 10 different places? You would have to type it 10 times. And if you make a typo, you fix it 10 times.\n\nThere is a better way. **Store it once, use it everywhere.**\n\nA variable is a labeled box. You put a value in it, give it a name, and from that point on you just use the name.\n\n`name = \"Alex\"` — put \"Alex\" in a box, label it 'name'.\n\nRun this and watch.",
-    "starter": "name = \"Alex\"\nprint(name)",
-    "expectedOutput": ["Alex"],
-    "successMessage": "See that? print(name) printed \"Alex\" — not the word 'name', but what name *holds*. The box metaphor is real. You labeled the box, put something in it, and then used the label."
+    "title": "Store a name and use it twice",
+    "instruction": "A variable gives a value a name. Here `name = \"Alex\"` stores a string.\n\nChange Alex to a nickname and press **Run**. Both messages will use the new value.",
+    "starter": "name = \"Alex\"\nprint(\"Hello,\", name)\nprint(\"Welcome back,\", name)",
+    "expectedOutput": ["Hello,", "Welcome back,"],
+    "successMessage": "One change updated both messages. Each print call reads the current value of name."
   },
   {
     "title": "Create your own",
-    "instruction": "Your turn! Create a variable called `name` and store YOUR name in it. Then print it.\n\nRemember: text needs quotes. `name = Alex` crashes. `name = \"Alex\"` works.\n\nThe `=` sign here means *store this value* — not 'is equal to'. Think of it as an arrow: name ← \"Alex\".",
+    "instruction": "Store a nickname in a variable called `name`. Then display it with `print(name)`.\n\nUse quotes around the nickname. Both `name = \"Ada\"` and `name = 'Ada'` work.",
     "hint": "name = \"Your Name\"\nprint(name)",
     "starter": "# TODO: create a variable called name with your name, then print it",
     "expectedOutput": [],
     "codeChecks": [
-      { "pattern": "name\\s*=\\s*\"[^\"]+\"", "required": true, "message": "Create the variable: name = \"Your Name\"" },
-      { "pattern": "print\\(name\\)", "required": true, "message": "Print the variable: print(name)" },
-      { "pattern": "TODO", "required": false, "message": "Replace the TODO comment with your code." }
+      { "pattern": "^\\s*name\\s*=\\s*(?:\"[^\"\\n]+\"|'[^'\\n]+')", "required": true, "message": "Assign a quoted name, such as name = \"Ada\"." },
+      { "pattern": "^\\s*print\\s*\\(\\s*name\\s*\\)", "required": true, "message": "Print the variable with print(name)." }
     ],
-    "successMessage": "Your name, stored in a variable, printed to the screen. This is literally the foundation of every program ever written. Every app, every website, every game — variables everywhere."
+    "successMessage": "You assigned a string to name and read it back."
   },
   {
     "title": "Variables hold numbers too",
-    "instruction": "Variables are not just for text. They hold any kind of value — including numbers.\n\nHere's the key difference:\n- Text needs quotes: `name = \"Alex\"`\n- Numbers do NOT: `age = 25` (not `age = \"25\"`)\n\nWhy does this matter? Because `25 + 5 = 30`, but `\"25\" + \"5\" = \"255\"`. Python treats them completely differently.\n\nCreate a variable `age` with your age and a variable `year` with the current year. Then print both.",
-    "hint": "age = 25\nyear = 2025\nprint(age)\nprint(year)",
+    "instruction": "Store an example age in `age` and the current year in `year`. Use whole numbers without quotes. Print both values together or on separate lines.",
+    "hint": "age = 25\nyear = 2026\nprint(age, year)",
     "starter": "# TODO: create age and year variables, then print them",
     "expectedOutput": [],
     "codeChecks": [
-      { "pattern": "age\\s*=\\s*\\d+", "required": true, "message": "Create: age = 25 (use your actual age, no quotes!)" },
-      { "pattern": "year\\s*=\\s*\\d{4}", "required": true, "message": "Create: year = 2025 (current year, no quotes)" },
-      { "pattern": "print\\(age\\)", "required": true, "message": "Print age." },
-      { "pattern": "print\\(year\\)", "required": true, "message": "Print year." },
-      { "pattern": "TODO", "required": false, "message": "Replace the TODO comment with your code." }
+      { "pattern": "age\\s*=\\s*\\d+", "required": true, "message": "Assign age a whole number without quotes." },
+      { "pattern": "year\\s*=\\s*\\d{4}", "required": true, "message": "Assign year a four-digit number without quotes." },
+      { "pattern": "^\\s*print\\s*\\(\\s*(?:\\w+\\s*,\\s*)*age\\s*[,)]", "required": true, "message": "Include age in a print() call." },
+      { "pattern": "^\\s*print\\s*\\(\\s*(?:\\w+\\s*,\\s*)*year\\s*[,)]", "required": true, "message": "Include year in a print() call." }
     ],
     "successMessage": "Numbers without quotes — that's the rule. Text gets quotes, numbers don't. Get that muscle memory going now, it saves so many headaches later."
   },
@@ -48,22 +46,21 @@
     "starter": "score = 50\nprint(score)\n# TODO: add 10 to score twice, printing after each addition",
     "expectedOutput": ["50", "60", "70"],
     "codeChecks": [
-      { "pattern": "score\\s*=\\s*score\\s*\\+\\s*10", "required": true, "message": "Update score: score = score + 10" },
+      { "pattern": "^\\s*score\\s*(?:=\\s*score\\s*\\+|\\+=)\\s*10\\b", "required": true, "message": "Update score: score = score + 10" },
       { "pattern": "TODO", "required": false, "message": "Replace the TODO comment with your code." }
     ],
     "successMessage": "50 → 60 → 70. The variable carried its own running total. You will use this exact pattern for scores, counters, totals — basically everything in programming."
   },
   {
     "title": "Two variables in one line",
-    "instruction": "Python lets you assign multiple variables at once — it's called tuple unpacking and it looks like this:\n\n`first, last = \"Alex\", \"Rivera\"`\n\nPython matches them left to right: first gets \"Alex\", last gets \"Rivera\".\n\nCreate `city` and `country` in one line, then print both.",
+    "instruction": "Python can assign two values on one line. For example, `first, last = \"Ada\", \"Lee\"` assigns each value to the matching name.\n\nAssign `city` and `country` on one line. Print them together or separately.",
     "hint": "city, country = \"London\", \"UK\"\nprint(city)\nprint(country)",
     "starter": "# TODO: assign city and country in one line, then print them",
     "expectedOutput": [],
     "codeChecks": [
       { "pattern": "city\\s*,\\s*country\\s*=", "required": true, "message": "Assign both on one line: city, country = \"City\", \"Country\"" },
-      { "pattern": "print\\(city\\)", "required": true, "message": "Print city." },
-      { "pattern": "print\\(country\\)", "required": true, "message": "Print country." },
-      { "pattern": "TODO", "required": false, "message": "Replace the TODO comment with your code." }
+      { "pattern": "^\\s*print\\s*\\(\\s*(?:\\w+\\s*,\\s*)*city\\s*[,)]", "required": true, "message": "Include city in a print() call." },
+      { "pattern": "^\\s*print\\s*\\(\\s*(?:\\w+\\s*,\\s*)*country\\s*[,)]", "required": true, "message": "Include country in a print() call." }
     ],
     "successMessage": "Two variables in one line. Python unpacks from left to right, matching each name to each value. Clean and fast."
   },
@@ -93,31 +90,31 @@
     "successMessage": "Three illegal names, all fixed. The convention in Python is snake_case — lowercase words joined by underscores. first_name, user_score, total_price. You will write thousands of variable names in your career."
   },
   {
-    "title": "del — goodbye variable",
-    "instruction": "`del` removes a variable completely. After you delete it, trying to use it causes a `NameError` — Python has no idea what you are talking about.\n\nIt is like erasing the label on the box and throwing the box away.\n\nDelete `temp` and then print a confirmation message.",
+    "title": "Remove a temporary name",
+    "instruction": "The starter prints a temporary value. Add `del temp` below the first print call. On the next line, print the exact text `temp deleted` in quotes.\n\nAfter deletion, reading `temp` would raise a NameError.",
     "hint": "del temp\nprint(\"temp deleted\")",
-    "starter": "temp = \"I am temporary\"\nprint(temp)\n# TODO: delete temp and print \"temp deleted\"",
+    "starter": "temp = \"I am temporary\"\nprint(temp)\n# Remove the name, then print a confirmation",
     "expectedOutput": ["I am temporary", "temp deleted"],
     "codeChecks": [
-      { "pattern": "del\\s+temp", "required": true, "message": "Delete the variable: del temp" },
-      { "pattern": "temp deleted", "required": true, "message": "Print \"temp deleted\" after deleting it." },
-      { "pattern": "TODO", "required": false, "message": "Replace the TODO comment with your code." }
+      { "pattern": "^\\s*del\\s+temp\\b", "required": true, "message": "Write del temp on its own line before the confirmation." }
     ],
-    "successMessage": "del erases the variable from memory entirely. You won't use it every day, but it's good to know it exists — especially when working with large data you want to free up."
+    "successMessage": "del removes the name temp. If another variable points to the same object, that variable still works."
   },
   {
     "title": "Build your profile",
-    "instruction": "Time to put it all together. No starter code — you are writing this one from scratch.\n\nCreate these four variables:\n- `name` — your name\n- `age` — your age (a number, no quotes!)\n- `city` — your city\n- `language` — `\"Python\"`\n\nThen print all four, each on its own line.\n\nYou have done every single piece of this. You've got this.",
+    "instruction": "Create a profile for a fictional character. Store a name in `name`, a whole number in `age`, a city in `city`, and the string `Python` in `language`.\n\nPrint each variable on its own line.",
     "hint": "name = \"Alex\"\nage = 25\ncity = \"London\"\nlanguage = \"Python\"",
     "starter": "",
     "expectedOutput": [],
     "codeChecks": [
-      { "pattern": "name\\s*=\\s*\"[^\"]+\"", "required": true, "message": "Create a name variable with your name (in quotes)." },
+      { "pattern": "^\\s*name\\s*=\\s*(?:\"[^\"\\n]+\"|'[^'\\n]+')", "required": true, "message": "Assign a name in quotes." },
       { "pattern": "age\\s*=\\s*\\d+", "required": true, "message": "Create an age variable (a number, no quotes)." },
-      { "pattern": "city\\s*=\\s*\"[^\"]+\"", "required": true, "message": "Create a city variable." },
-      { "pattern": "language\\s*=\\s*\"Python\"", "required": true, "message": "Create: language = \"Python\"" },
-      { "pattern": "print\\(name\\)", "required": true, "message": "Print name." },
-      { "pattern": "print\\(age\\)", "required": true, "message": "Print age." }
+      { "pattern": "^\\s*city\\s*=\\s*(?:\"[^\"\\n]+\"|'[^'\\n]+')", "required": true, "message": "Assign a city in quotes." },
+      { "pattern": "^\\s*language\\s*=\\s*[\"']Python[\"']", "required": true, "message": "Assign \"Python\" to language." },
+      { "pattern": "^\\s*print\\s*\\(\\s*name\\s*\\)", "required": true, "message": "Print name on its own line." },
+      { "pattern": "^\\s*print\\s*\\(\\s*age\\s*\\)", "required": true, "message": "Print age on its own line." },
+      { "pattern": "^\\s*print\\s*\\(\\s*city\\s*\\)", "required": true, "message": "Print city on its own line." },
+      { "pattern": "^\\s*print\\s*\\(\\s*language\\s*\\)", "required": true, "message": "Print language on its own line." }
     ],
     "successMessage": "Four variables, four prints, all yours. Variables are in literally every program ever written. You now understand them better than most 'I know how to code' people do. Chapter 2 done."
   }

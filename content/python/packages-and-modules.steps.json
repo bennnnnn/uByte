@@ -10,7 +10,7 @@
     "title": "from import — no prefix needed",
     "instruction": "`from module import name` imports just what you need — no module prefix required:\n\n```python\nfrom math import sqrt, pi\nprint(sqrt(16))  # no 'math.' needed\n```\n\nRewrite the imports to use `from ... import`.",
     "hint": "from math import sqrt, pi\nfrom random import choice",
-    "starter": "import math\nimport random\n\nresult = math.sqrt(25)\npi_value = math.pi\nwinner = random.choice([\"Alice\", \"Bob\", \"Carol\"])\n\n# TODO: rewrite the imports above using 'from ... import'\n# Then remove the math. and random. prefixes from the code below",
+    "starter": "import math\nimport random\n\nresult = math.sqrt(25)\npi_value = math.pi\nwinner = random.choice([\"Alice\", \"Bob\", \"Carol\"])\n\nprint(result, pi_value, winner)\nprint(result, pi_value, winner)\n# TODO: use from ... import and remove the module prefixes",
     "expectedOutput": [],
     "codeChecks": [
       { "pattern": "from math import", "required": true, "message": "Use: from math import sqrt, pi" },

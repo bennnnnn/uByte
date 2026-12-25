@@ -1,14 +1,21 @@
 ---
 title: "Logical Operators"
-description: "Combine conditions. and, or, not, in, is — the connectives that make decisions powerful."
+seoTitle: "Python Logical Operators and Boolean Expressions"
+description: "Combine Python conditions with and, or and not. Test membership with in, check for None, and build a simple access rule."
 order: 6
 difficulty: "beginner"
 estimatedMinutes: 16
 concepts: ["and", "or", "not", "in", "is", "short-circuit", "truthy", "falsy"]
 ---
 
-## One condition is rarely enough
+## How does short-circuit evaluation work?
 
-"User is logged in AND has a premium plan." "Product is on sale OR user has a coupon." "Password does NOT match."
+Python stops evaluating an and expression at the first false value. Check that a name exists before calling a string method on it.
 
-Logical operators connect conditions so you can express complex real-world rules simply. Ten steps.
+```python
+name = None
+if name is not None and name.strip():
+    print(name)
+else:
+    print("Guest")
+```

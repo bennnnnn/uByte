@@ -1,4 +1,5 @@
 import Link from "next/link";
+import PythonStartLink from "./PythonStartLink";
 import type { LanguageConfig } from "@/lib/languages/types";
 import { tutorialUrl } from "@/lib/urls";
 
@@ -10,6 +11,7 @@ interface Props {
   estimatedHours: number;
   bestFor: string;
   intro: string;
+  pythonChapters?: { slug: string; title: string; count: number }[];
 }
 
 export default function TutorialLangHero({
@@ -20,6 +22,7 @@ export default function TutorialLangHero({
   estimatedHours,
   bestFor,
   intro,
+  pythonChapters,
 }: Props) {
   return (
     <section className="mb-14 rounded-[32px] border border-zinc-200 bg-gradient-to-br from-white via-indigo-50/50 to-zinc-50 p-7 shadow-sm    ">
@@ -50,12 +53,12 @@ export default function TutorialLangHero({
 
       {firstSlug && (
         <div className="mt-7 flex flex-wrap items-center gap-3">
-          <Link
+          {pythonChapters?.length ? <PythonStartLink chapters={pythonChapters} /> : <Link
             href={tutorialUrl(config.id, firstSlug)}
             className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700"
           >
             Start with lesson 1 →
-          </Link>
+          </Link>}
           <a
             href="#curriculum"
             className="inline-flex items-center gap-2 rounded-xl border border-zinc-300 bg-white px-6 py-3 text-sm font-semibold text-zinc-700 shadow-sm transition-colors hover:border-indigo-200 hover:text-indigo-600    :border-indigo-700 :text-indigo-400"

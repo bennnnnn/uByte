@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   getAllTutorials,
@@ -46,9 +47,9 @@ export async function generateMetadata({
   const config = getLanguageConfig(lang);
   if (!config) return { title: "Not Found" };
   const canonicalUrl = tutorialCanonicalUrl(BASE_URL, lang, slug);
-  const title = `${config.name} ${tutorial.title} Tutorial — Learn ${tutorial.title} in ${config.name}`;
-  const ogTitle = `${config.name} ${tutorial.title} Tutorial | ${APP_NAME}`;
-  const description = `Learn ${config.name} ${tutorial.title.toLowerCase()} step by step. ${tutorial.description} Free interactive ${config.name} tutorial with hands-on coding exercises and instant feedback on ${APP_NAME}.`;
+  const title = tutorial.seoTitle ?? `${config.name} ${tutorial.title} Tutorial — Learn ${tutorial.title} in ${config.name}`;
+  const ogTitle = tutorial.seoTitle ? `${title} | ${APP_NAME}` : `${config.name} ${tutorial.title} Tutorial | ${APP_NAME}`;
+  const description = tutorial.seoTitle ? tutorial.description : `Learn ${config.name} ${tutorial.title.toLowerCase()} step by step. ${tutorial.description} Free interactive ${config.name} tutorial with hands-on coding exercises and instant feedback on ${APP_NAME}.`;
 
   const conceptKeywords = (tutorial.subtopics ?? []).map(
     (s: { id: string; title: string }) => `${config.name} ${s.title}`
@@ -74,7 +75,7 @@ export async function generateMetadata({
   return {
     title,
     description,
-    keywords,
+    keywords: tutorial.seoTitle ? null : keywords,
     alternates: { canonical: canonicalUrl },
     openGraph: {
       type: "article",
@@ -131,10 +132,10 @@ export default async function TutorialPage({
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "TechArticle",
-    headline: `${config.name} Tutorial: ${tutorial.title}`,
+    headline: tutorial.seoTitle ?? `${config.name} Tutorial: ${tutorial.title}`,
     description: tutorial.description,
     url: canonicalUrl,
-    dateModified: new Date().toISOString().split("T")[0],
+    ...(lang !== "python" && { dateModified: new Date().toISOString().split("T")[0] }),
     author: { "@type": "Organization", name: APP_NAME },
     publisher: { "@type": "Organization", name: APP_NAME, url: BASE_URL },
     inLanguage: "en",
@@ -144,10 +145,11 @@ export default async function TutorialPage({
       url: absoluteUrl(`/tutorial/${lang}`),
     },
     hasPart: steps.map((s, i) => ({
-      "@type": "HowToStep",
+      "@type": lang === "python" ? "LearningResource" : "HowToStep",
       position: i + 1,
       name: s.title,
       text: s.instruction.split("\n")[0],
+      ...(lang === "python" && { url: `${canonicalUrl}?step=${i}` }),
     })),
     timeRequired: `PT${tutorial.estimatedMinutes}M`,
     educationalLevel: tutorial.difficulty,
@@ -159,9 +161,7 @@ export default async function TutorialPage({
     { name: tutorial.title, path: `/tutorial/${lang}/${slug}` },
   ]);
 
-  // Build SEO content: server-rendered HTML that Google can crawl.
-  // The interactive IDE is a full-screen client component — its content is invisible to crawlers.
-  // This section provides the textual substance Google needs to index the page.
+  // Python guides live in the scrollable instructions panel of the full-screen editor.
   const langName = config.name;
   const { prev: prevTutorial, next: nextTutorial } = { prev, next };
 
@@ -170,12 +170,50 @@ export default async function TutorialPage({
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify([jsonLd, breadcrumbJsonLd]),
+          __html: JSON.stringify([jsonLd, breadcrumbJsonLd]).replace(/</g, "\\u003c"),
         }}
       />
       <InteractiveTutorial
         lang={lang}
         tutorialTitle={tutorial.title}
+        guide={lang === "python" ? (
+          <details className="mt-5 rounded-xl border border-indigo-100 bg-indigo-50/50 p-3 text-sm text-zinc-700">
+            <summary className="cursor-pointer font-semibold text-indigo-700">
+              Example and chapter guide
+            </summary>
+            <article className="mt-3 space-y-3 leading-relaxed">
+              <h2 className="text-base font-bold">{tutorial.seoTitle ?? tutorial.title}</h2>
+              <p>{tutorial.description}</p>
+              {tutorial.content.trim().split(/```python\n([\s\S]*?)\n```/).map((block, i) =>
+                i % 2 === 1 ? (
+                  <pre key={i} className="overflow-x-auto rounded-lg bg-zinc-900 p-3 text-xs text-white"><code>{block}</code></pre>
+                ) : block.trim().split(/\n\n+/).filter(Boolean).map((line, j) =>
+                  line.startsWith("## ") ? <h3 key={j} className="font-semibold">{line.slice(3)}</h3> : <p key={j}>{line}</p>
+                )
+              )}
+              <h3 className="font-semibold">{steps.length} exercises · {tutorial.estimatedMinutes} minutes</h3>
+              <ol className="list-decimal space-y-2 pl-5">
+                {steps.map((step, i) => (
+                  <li key={i}>
+                    <a
+                      data-exercise={i}
+                      className="font-medium text-indigo-700 underline"
+                      href={`/tutorial/${lang}/${slug}?step=${i}`}
+                    >
+                      {step.title}
+                    </a>
+                    <p>{step.instruction.split("\n")[0].replace(/[`*]/g, "")}</p>
+                  </li>
+                ))}
+              </ol>
+              <nav aria-label="Python chapters" className="flex flex-wrap gap-3 text-indigo-700 underline">
+                {prev && <a href={`/tutorial/python/${prev.slug}`}>← {prev.title}</a>}
+                <Link href="/tutorial/python">All chapters</Link>
+                {next && <a href={`/tutorial/python/${next.slug}`}>{next.title} →</a>}
+              </nav>
+            </article>
+          </details>
+        ) : undefined}
         tutorialSlug={slug}
         steps={steps}
         allTutorials={allTutorials}
@@ -183,7 +221,7 @@ export default async function TutorialPage({
         next={next ? { slug: next.slug, title: next.title } : null}
       />
 
-      {/* Server-rendered SEO content — crawlable by Google, visible below the IDE */}
+      {lang !== "python" && (
       <article className="mx-auto max-w-3xl px-6 py-12">
         <h1 className="mb-3 text-3xl font-bold text-zinc-900 dark:text-zinc-100">
           {langName} Tutorial: {tutorial.title}
@@ -253,6 +291,7 @@ export default async function TutorialPage({
           )}
         </nav>
       </article>
+      )}
 
       <div className="px-6 pb-8">
         <TutorialRating lang={lang} tutorialSlug={slug} />

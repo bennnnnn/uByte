@@ -1,14 +1,20 @@
 ---
 title: "HTTP in Python"
-description: "Make HTTP requests and build simple servers. requests, urllib, and http.server."
+seoTitle: "Python HTTP Requests with requests and urllib"
+description: "Build HTTP requests in Python. Encode query parameters, send GET and POST requests, inspect headers and handle response errors in an API client."
 order: 23
 difficulty: "intermediate"
 estimatedMinutes: 20
 concepts: ["requests", "GET", "POST", "status codes", "headers", "JSON response", "http.server", "urllib"]
 ---
 
-## Talk to the web
+## How do I encode a query parameter?
 
-APIs power the modern world. Send a GET request to fetch data. POST to submit it. Parse the JSON response. Build your own server.
+Use urlencode to turn a mapping into a query string. Spaces become plus signs and literal plus signs are escaped, so the server can distinguish the two.
 
-Python makes all of this surprisingly simple. Ten steps.
+```python
+from urllib.parse import urlencode
+
+query = urlencode({"q": "C++ course"})
+print(query)  # q=C%2B%2B+course
+```

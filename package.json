@@ -20,6 +20,7 @@
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "test:e2e:report": "playwright show-report",
+    "verify:python-steps": "node --require tsx/cjs scripts/verify-python-steps.ts",
     "verify:go-steps": "tsx scripts/verify-go-steps.ts"
   },
   "dependencies": {

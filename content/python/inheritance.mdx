@@ -1,14 +1,25 @@
 ---
 title: "Inheritance"
-description: "Build on top of existing classes. Extend, override, and reuse without copying code."
+seoTitle: "Python Inheritance, super() and Method Overriding"
+description: "Extend a Python class, reuse parent behavior with super() and override a method. Check relationships with isinstance() in an animal hierarchy."
 order: 14
 difficulty: "intermediate"
 estimatedMinutes: 20
 concepts: ["inheritance", "super()", "method override", "isinstance", "issubclass", "multiple inheritance", "MRO"]
 ---
 
-## Build on what already exists
+## How do I extend an inherited method?
 
-You have a `User` class. Now you need `AdminUser` — just like `User` but with extra powers.
+Override the method in the subclass and call super() to reuse the next implementation in the method resolution order. Here the subclass adds a name to the greeting.
 
-Inheritance lets a new class inherit everything from an existing one, then add or change only what is different. Ten steps.
+```python
+class Welcome:
+    def greet(self):
+        return "Hello"
+
+class Personal(Welcome):
+    def greet(self):
+        return super().greet() + ", Ada!"
+
+print(Personal().greet())
+```

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import ShareButton from "@/components/ShareButton";
+import { apiFetch } from "@/lib/api-client";
 import { tutorialUrl } from "@/lib/urls";
 
 interface Props {
@@ -11,6 +12,8 @@ interface Props {
   tutorialSlug: string;
   next: { slug: string; title: string } | null;
   onDismiss: () => void;
+  preview?: string;
+  guest?: boolean;
   stepsDone?: number;
   streakDays?: number;
   totalXp?: number;
@@ -23,6 +26,8 @@ export default function CongratsModal({
   tutorialSlug,
   next,
   onDismiss,
+  preview,
+  guest,
   stepsDone = 0,
   streakDays = 0,
   totalXp = 0,
@@ -33,7 +38,7 @@ export default function CongratsModal({
   async function submitRating(rating: 1 | -1) {
     setRated(rating);
     try {
-      await fetch(`/api/tutorials/${lang}/${tutorialSlug}/rate`, {
+      await apiFetch(`/api/tutorials/${lang}/${tutorialSlug}/rate`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ rating }),
@@ -52,7 +57,7 @@ export default function CongratsModal({
       if (totalXp >= thresholds[i]) { level = i; break; }
     }
     const nextXp = thresholds[level + 1] ?? thresholds[thresholds.length - 1];
-    return { level: level + 1, label: labels[level] ?? "Legend", nextXp, xpProgress: Math.min(100, Math.round((totalXp / nextXp) * 100)) };
+    return { nextLabel: labels[level + 1], level: level + 1, label: labels[level] ?? "Legend", nextXp, xpProgress: Math.min(100, Math.round((totalXp / nextXp) * 100)) };
   })();
 
   return (
@@ -62,7 +67,7 @@ export default function CongratsModal({
       aria-modal="true"
       aria-labelledby="congrats-title"
     >
-      <div className="w-full max-w-md rounded-2xl border border-emerald-300 bg-white p-6 text-center shadow-2xl  ">
+      <div className="max-h-[95dvh] overflow-y-auto w-full max-w-md rounded-2xl border border-emerald-300 bg-white p-6 text-center shadow-2xl  ">
         {/* Big celebration */}
         <div className="relative mb-3">
           <div className="text-6xl">🎉</div>
@@ -80,6 +85,16 @@ export default function CongratsModal({
           <span className="font-medium text-zinc-800 ">{tutorialTitle}</span>.
         </p>
 
+        {preview && next && (
+          <Link
+            href={tutorialUrl(lang, next.slug)}
+            className="mb-4 block rounded-xl bg-indigo-700 p-3 font-semibold text-white hover:bg-indigo-600"
+          >
+            Continue to {next.title} →
+            <span className="mt-1 block text-sm font-normal text-indigo-100">{preview}</span>
+          </Link>
+        )}
+
         {/* Track progress badge */}
         {allTutorials.length > 1 && (
           <div className="mb-4 flex justify-center">
@@ -93,7 +108,8 @@ export default function CongratsModal({
         )}
 
         {/* Stats row */}
-        {stepsDone > 0 && (
+        {guest && <p className="mb-4 text-sm text-zinc-600">{stepsDone} exercises completed as a guest</p>}
+        {!guest && stepsDone > 0 && (
           <div className="mb-5 grid grid-cols-3 gap-3">
             <div className="rounded-xl border border-zinc-100 bg-zinc-50 p-3  ">
               <p className="text-lg font-black text-zinc-900 ">{stepsDone}</p>
@@ -111,7 +127,7 @@ export default function CongratsModal({
         )}
 
         {/* XP progress to next level */}
-        {totalXp > 0 && (
+        {totalXp > 0 && nextLevelAt.nextLabel && (
           <div className="mb-5">
             <div className="flex items-center justify-between text-xs text-zinc-400 mb-1">
               <span>{totalXp.toLocaleString()} XP</span>
@@ -124,7 +140,7 @@ export default function CongratsModal({
               />
             </div>
             <p className="mt-1 text-xs text-zinc-400">
-              {nextLevelAt.nextXp - totalXp} XP to {nextLevelAt.label === "Legend" ? "max level" : `${nextLevelAt.label}`}
+              {nextLevelAt.nextXp - totalXp} XP to {nextLevelAt.nextLabel}
             </p>
           </div>
         )}
@@ -141,7 +157,7 @@ export default function CongratsModal({
             text={`I just completed "${tutorialTitle}" on uByte! 🐹`}
             url={typeof window !== "undefined" ? `${window.location.origin}${tutorialUrl(lang, tutorialSlug)}` : ""}
           />
-          {next ? (
+          {preview && next ? null : next ? (
             <Link
               href={tutorialUrl(lang, next.slug)}
               className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-700 px-5 py-2 text-sm font-bold text-white shadow-md shadow-indigo-500/20 transition-all hover:-translate-y-0.5 hover:bg-indigo-600 hover:shadow-lg"
@@ -160,7 +176,7 @@ export default function CongratsModal({
 
         {/* Thumbs rating */}
         <div className="mt-5 border-t border-zinc-100 pt-4 ">
-          {rated === null ? (
+          {guest ? null : rated === null ? (
             <>
               <p className="mb-2 text-sm text-zinc-500 ">
                 Was this tutorial helpful?

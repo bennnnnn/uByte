@@ -1,14 +1,23 @@
 ---
 title: "Encapsulation"
-description: "Hide the internals. Control access with properties, getters, setters, and private attributes."
+seoTitle: "Python Encapsulation with @property and Setters"
+description: "Use Python properties to control attribute access. Write a read-only property, add a setter, and validate changes to a user object."
 order: 15
 difficulty: "intermediate"
 estimatedMinutes: 18
 concepts: ["@property", "getter", "setter", "private attributes", "_convention", "__name mangling", "read-only properties"]
 ---
 
-## Keep internals private
+## How can I calculate an attribute on demand?
 
-Should users of your class be able to set `balance = -10000` directly? Or `age = -5`?
+A property runs a method when someone reads the attribute. Without a setter, assigning to the property raises AttributeError.
 
-Encapsulation lets you control how class data is accessed and modified. You decide what is public, what is private, and what the rules are. Ten steps.
+```python
+class Box:
+    width = 4
+    @property
+    def area(self):
+        return self.width ** 2
+
+print(Box().area)  # 16
+```

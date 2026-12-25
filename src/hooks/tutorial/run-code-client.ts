@@ -10,7 +10,14 @@ export async function runCodeRequest(
     body: JSON.stringify({ code: currentCode, language: lang }),
   });
   const data = await res.json();
-  if (data.Errors) return { output: data.Errors as string, hasError: true };
+  const error = data.Errors || data.CompileErrors || data.error;
+  if (!res.ok || error) {
+    return {
+      output: res.status === 429 ? "Too many runs. Wait a minute, then try again." :
+        typeof error === "string" ? error : "The runner is unavailable. Please try again.",
+      hasError: true,
+    };
+  }
   const out = ((data.Events ?? []) as { Kind: string; Message: string }[])
     .filter((e) => e.Kind === "stdout")
     .map((e) => e.Message)

@@ -1,6 +1,7 @@
 ---
 title: "Sets"
-description: "Unique collections with lightning-fast lookups. Remove duplicates, find intersections, and compare groups."
+seoTitle: "Python Sets, Union, Intersection and Difference"
+description: "Remove duplicates with Python sets. Compare collections using union, intersection and difference, then apply those operations to tags."
 order: 9.5
 difficulty: "beginner"
 estimatedMinutes: 14
@@ -12,3 +13,13 @@ subtopics:
   - id: practical
     title: Practical Uses
 ---
+
+## How do I find shared tags?
+
+The & operator keeps only elements present in both sets. Sort the result when you need a consistent display order.
+
+```python
+a = {"art", "music", "science"}
+b = {"music", "sports"}
+print(sorted(a & b))  # ['music']
+```

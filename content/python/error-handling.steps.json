@@ -1,10 +1,10 @@
 [
   {
-    "title": "Things go wrong — handle it",
-    "instruction": "Your programs will encounter errors. Files that don't exist. Networks that go down. Users who type nonsense when asked for a number.\n\nWithout error handling, your program crashes and shows the user a scary stack trace. With error handling, you catch the problem and respond gracefully.\n\nRun this. Notice the crash kills the second print too — nothing after the error runs.",
-    "starter": "print(\"Starting...\")\nresult = 10 / 0  # ZeroDivisionError — crashes here\nprint(\"This never runs.\")  # skipped because of crash",
-    "expectedOutput": ["Starting..."],
-    "successMessage": "The exception propagated up and crashed the program. Error handling lets you catch these and keep going — or fail gracefully instead of screaming at the user."
+    "title": "Catch a division error",
+    "instruction": "Dividing by zero raises `ZeroDivisionError`. Run this program to see how `except` catches the error so the last line can still run.",
+    "starter": "print(\"Starting...\")\ntry:\n    result = 10 / 0\nexcept ZeroDivisionError:\n    print(\"Cannot divide by zero\")\nprint(\"Finished\")",
+    "expectedOutput": ["Starting...", "Cannot divide by zero", "Finished"],
+    "successMessage": "The failing line raised an exception. Python ran the matching handler and continued to the last line."
   },
   {
     "title": "try/except — catch the crash",

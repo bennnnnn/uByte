@@ -1,14 +1,19 @@
 ---
 title: "Loops"
-description: "Stop writing the same code ten times. for and while loops do the repetition for you."
+seoTitle: "Python for and while Loops with Examples"
+description: "Practice for and while loops in Python. Count with range(), pair values with zip(), use break and continue, and solve FizzBuzz."
 order: 7
 difficulty: "beginner"
 estimatedMinutes: 20
 concepts: ["for", "while", "range", "break", "continue", "else on loops", "enumerate", "zip", "nested loops"]
 ---
 
-## Computers love repetition
+## How do I number the items in a list?
 
-Printing 100 names, summing 1000 numbers, retrying until the user enters valid input — all of that needs loops.
+Use enumerate() to get each position and value together. Passing start=1 gives readers item numbers starting at one while the list keeps its original indexes.
 
-`for` loops over a sequence. `while` loops until a condition is false. Together they handle almost everything. Twelve steps.
+```python
+books = ["Dune", "Emma"]
+for number, book in enumerate(books, start=1):
+    print(number, book)
+```

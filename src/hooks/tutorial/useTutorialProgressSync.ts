@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import type { TutorialStep } from "@/lib/tutorial-steps";
 import { apiFetch } from "@/lib/api-client";
+import { guestSteps } from "@/lib/python-progress";
 import { trackConversion } from "@/lib/analytics";
 
 /**
@@ -10,6 +11,7 @@ import { trackConversion } from "@/lib/analytics";
  */
 export function useTutorialProgressSync(opts: {
   steps: TutorialStep[];
+  loading: boolean;
   lang: string;
   tutorialSlug: string;
   userId?: number;
@@ -29,22 +31,33 @@ export function useTutorialProgressSync(opts: {
   useEffect(() => {
     if (!opts.userId || !opts.tutorialSlug) return;
     trackConversion("started_tutorial", { lang: opts.lang, slug: opts.tutorialSlug });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [opts.userId, opts.lang, opts.tutorialSlug]);
 
   useEffect(() => {
     const sp = new URLSearchParams(window.location.search);
     const s = sp.get("step");
     if (s !== null) {
-      urlHasStepRef.current = true;
-      const idx = parseInt(s, 10);
-      if (!isNaN(idx) && idx >= 0 && idx < opts.steps.length) {
+      const idx = Number(s);
+      if (s.trim() && Number.isInteger(idx) && idx >= 0 && idx < opts.steps.length) {
+        urlHasStepRef.current = true;
         opts.setStepIndex(idx);
         opts.setCode(opts.steps[idx].starter);
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    if (opts.loading || opts.userId != null || opts.lang !== "python") return;
+    const done = guestSteps(opts.tutorialSlug, opts.steps.length);
+    if (!done.length) return;
+    if (done.length === opts.steps.length) opts.markedRef.current = true;
+    opts.setCompletedSteps(prev => new Set([...prev, ...done]));
+    if (urlHasStepRef.current || new URLSearchParams(window.location.search).has("share")) return;
+    const resume = opts.steps.findIndex((_, i) => !done.includes(i));
+    if (resume > 0) opts.setStepIndex(resume);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [opts.loading, opts.lang, opts.tutorialSlug, opts.userId, opts.steps.length]);
 
   useEffect(() => {
     try {
@@ -119,12 +132,14 @@ export function useTutorialProgressSync(opts: {
     if (completedSteps.size === steps.length && steps.length > 0 && !markedRef.current) {
       markedRef.current = true;
       setTutorialDone(true);
-      toggleProgress(tutorialSlug, lang).then(() => {
-        void refreshProfile();
-      });
+      if (opts.userId != null) {
+        toggleProgress(tutorialSlug, lang).then(() => {
+          void refreshProfile();
+        });
+      }
       trackConversion("completed_tutorial", { lang, slug: tutorialSlug });
     }
-  }, [completedSteps, steps.length, tutorialSlug, toggleProgress, lang, refreshProfile, markedRef, setTutorialDone]);
+  }, [opts.userId, completedSteps, steps.length, tutorialSlug, toggleProgress, lang, refreshProfile, markedRef, setTutorialDone]);
 
   return { urlHasStepRef };
 }

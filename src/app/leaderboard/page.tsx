@@ -75,7 +75,7 @@ export default async function LeaderboardPage() {
         <section>
           <h2>How XP Works</h2>
           <ul>
-            <li>Complete a tutorial step to earn XP</li>
+            <li>Finish a chapter to earn 10 XP, plus any new badge rewards</li>
             <li>Finish lessons to build momentum and unlock more progress</li>
             <li>Maintain a daily streak for bonus XP</li>
             <li>Keep learning consistently to move up the board</li>

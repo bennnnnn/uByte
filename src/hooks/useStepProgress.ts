@@ -5,6 +5,7 @@ import type { TutorialStep } from "@/lib/tutorial-steps";
 import type { FailureKind } from "@/lib/step-validation";
 import { useAuth } from "@/components/AuthProvider";
 import { apiFetch } from "@/lib/api-client";
+import { rememberGuestPass } from "@/lib/python-progress";
 import { useToast } from "@/components/Toast";
 import { useTutorialStepCheck } from "@/hooks/tutorial/useTutorialStepCheck";
 import { useTutorialProgressSync } from "@/hooks/tutorial/useTutorialProgressSync";
@@ -42,7 +43,7 @@ export function useStepProgress(
   userId?: number
 ): StepProgressState {
   void next;
-  const { toggleProgress, incrementStepCount, refreshProfile } = useAuth();
+  const { toggleProgress, incrementStepCount, refreshProfile, loading } = useAuth();
   const { toast } = useToast();
 
   const [stepIndex, setStepIndex] = useState(0);
@@ -60,6 +61,7 @@ export function useStepProgress(
 
   useTutorialProgressSync({
     steps,
+    loading,
     lang,
     tutorialSlug,
     userId,
@@ -89,7 +91,15 @@ export function useStepProgress(
     onPassed: () => {
       setFailCount(0);
       setCompletedSteps((prev) => new Set([...prev, stepIndex]));
-      if (userId != null) incrementStepCount(lang);
+      if (skippedSteps.has(stepIndex)) {
+        setSkippedSteps(prev => {
+          const updated = new Set(prev);
+          updated.delete(stepIndex);
+          return updated;
+        });
+      }
+      if (userId != null && (!completedSteps.has(stepIndex) || skippedSteps.has(stepIndex))) incrementStepCount(lang);
+      if (!loading && userId == null && lang === "python") rememberGuestPass(tutorialSlug, steps.length, stepIndex);
     },
     onFail: () => {
       setFailCount((n) => n + 1);
