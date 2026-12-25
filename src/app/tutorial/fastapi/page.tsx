@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { CourseOutline } from "@/components/fastapi/Progress";
+import { Start } from "@/components/fastapi/Progress";
+import { Example } from "@/components/fastapi/Example";
 import lessons from "../../../../content/fastapi/lessons.json";
 import { coursePath, courseTitle, courseDescription } from "@/lib/fastapi";
 import { absoluteUrl, buildCourseJsonLd, buildBreadcrumbJsonLd } from "@/lib/seo";
@@ -8,42 +9,30 @@ import { courseMetadata } from "./metadata";
 export const metadata = courseMetadata(courseTitle, courseDescription, coursePath);
 
 export default function FastApiCourse() {
-  const topics = lessons.map(({ slug, title, section }) => ({ slug, title, section }));
   const schema = [
     {
       ...buildCourseJsonLd({ name: courseTitle, description: courseDescription, url: coursePath }),
       coursePrerequisites: "Basic Python functions, dictionaries and type hints",
-      hasPart: topics.map(({slug,title}, i) => ({
+      hasPart: lessons.map(({slug,title}, i) => ({
         "@type": "LearningResource", name: title, position: i+1, url: absoluteUrl(coursePath + "/" + slug),
       })),
     },
     buildBreadcrumbJsonLd([{ name: "Tutorials", path: "/tutorial" }, { name: "FastAPI", path: coursePath }]),
   ];
   return (
-    <div className="flex-1 bg-white text-slate-900">
+    <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g,"\\u003c") }} />
-      <div className="mx-auto max-w-6xl px-4 pb-32 pt-9 sm:px-8">
-        <Link href="/tutorial" className="text-sm font-medium text-teal-800">← All tutorials</Link>
-        <header className="grid items-center gap-8 py-9 lg:grid-cols-[1.4fr_1fr]">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-teal-700">Python · {lessons.length} lessons · Free</p>
-            <h1 className="my-4 text-4xl font-black tracking-tight sm:text-5xl">FastAPI course<br/><span className="text-teal-700">Build a reading list API</span></h1>
-            <p className="max-w-xl leading-7 text-slate-600">Start with a single GET route. Add validation, SQLite and access rules, then test a complete REST API. Edit Python in your browser and compare recorded FastAPI responses. No installation required.</p>
-            <p className="mt-3 text-sm text-slate-600">New to functions or dictionaries? <Link className="font-semibold text-teal-800 underline" href="/tutorial/python">Learn Python first</Link>.</p>
-          </div>
-          <div className="hidden rounded-2xl bg-slate-950 sm:block p-5 font-mono text-sm text-slate-200 shadow-lg sm:p-7">
-            <div className="mb-5 flex items-center gap-2 text-xs text-slate-400">
-              <span className="h-2 w-2 rounded-full bg-teal-400" />Reading list · Sample exchange
-            </div>
-            <div><span className="font-bold text-teal-300">POST</span> /books</div>
-            <pre className="mt-3 text-amber-200">{'{"title": "Drift"}'}</pre>
-            <div className="my-5 border-t border-slate-700" />
-            <div className="text-teal-300">201 Created</div>
-            <pre className="mt-3">{JSON.stringify({ id: 2, title: "Drift", read: false }, null, 2)}</pre>
-          </div>
-        </header>
-        <CourseOutline topics={topics} />
-      </div>
-    </div>
+      <h1 className="text-4xl font-medium tracking-tight sm:text-[40px]">FastAPI Tutorial</h1>
+      <p className="mt-5">FastAPI is a Python framework for building web APIs.</p>
+      <p className="my-4">In this tutorial, you’ll build a reading list API. You’ll learn how to add books, look them up by ID and mark them as read.</p>
+      <Start slugs={lessons.map(item => item.slug)} />
+      <h2 className="mt-8 border-t border-gray-200 pt-6 text-2xl font-medium">Your first FastAPI app</h2>
+      <p className="mt-3">This app returns a greeting when you visit <code>/</code>. Try changing the greeting in your browser.</p>
+      <Example lesson={lessons[0]} showResult={false} />
+      <h2 className="mt-8 text-2xl font-medium">Before you start</h2>
+      <p className="mt-3">It helps to know Python functions, dictionaries and type hints. You can review them in the <Link className="text-emerald-800 underline" href="/tutorial/python">Python tutorial</Link>.</p>
+      <p className="mt-3">You can follow all {lessons.length} lessons without installing FastAPI. Each example includes a saved response.</p>
+      <div className="mt-6"><Link className="fastapi-button" href={coursePath + "/" + lessons[0].slug}>Getting Started ›</Link></div>
+    </>
   );
 }
