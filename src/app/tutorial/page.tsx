@@ -140,7 +140,7 @@ export default function TutorialsPage() {
         <Link href="/tutorial/fastapi" className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-teal-200 bg-teal-50 p-6 text-teal-950 hover:bg-teal-100">
           <div>
             <h2 className="text-xl font-bold">FastAPI for Python developers</h2>
-            <p className="mt-1 text-sm">Build a reading list API with editable Python and recorded responses.</p>
+            <p className="mt-1 text-sm">Learn to build a REST API with Python.</p>
           </div>
           <span className="font-semibold">Explore course →</span>
         </Link>

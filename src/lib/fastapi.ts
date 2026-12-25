@@ -14,6 +14,8 @@ export type Sample = {
 };
 
 export type Lesson = {
+  name: string;
+  intro: string;
   title: string;
   slug: string;
   section: string;
@@ -24,6 +26,7 @@ export type Lesson = {
   before: string;
   after: string;
   secondEdit?: string[];
+  exampleRequest?: number;
   requests: Sample[];
   question: string;
   right: string;

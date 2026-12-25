@@ -29,6 +29,19 @@ describe("FastAPI course", () => {
     }
   });
 
+  it("has a readable heading and a valid example for every lesson", () => {
+    expect(new Set(lessons.map(x => x.name)).size).toBe(lessons.length);
+    for (const lesson of lessons) {
+      const index = lesson.exampleRequest ?? 0;
+      expect(lesson.requests[index]).toBeDefined();
+      expect(responses[lesson.slug as keyof typeof responses][0][index]).toBeDefined();
+      for (const text of [lesson.intro, lesson.explanation, lesson.question, lesson.task, lesson.right, lesson.wrong]) {
+        expect(text.trim()).not.toBe("");
+        expect(text.split("`").length % 2).toBe(1);
+      }
+    }
+  });
+
   it.each(lessons)("pairs both code variants with real samples for $slug", lesson => {
     const pairs = responses[lesson.slug as keyof typeof responses];
     expect(lesson.requests.length).toBe(2);

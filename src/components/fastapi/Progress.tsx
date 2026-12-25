@@ -1,9 +1,11 @@
 "use client";
 
-import { useSyncExternalStore, useState } from "react";
+import { useSyncExternalStore, useState, useRef, useEffect } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useAuth } from "@/components/AuthProvider";
 import { coursePath } from "@/lib/fastapi";
+import { InlineCode } from "./Sample";
 
 const guestKey = "ubyte:fastapi:completed";
 function subscribe(refresh: () => void) {
@@ -55,44 +57,104 @@ export function useCourseProgress() {
   return { completed, save, error, saving, loading, user };
 }
 
-type Topic = { slug: string; title: string; section: string };
-export function CourseOutline({ topics }: { topics: Topic[] }) {
-  const { completed, user } = useCourseProgress();
-  const done = topics.filter(t => completed.has(t.slug)).length;
-  const next = topics.find(t => !completed.has(t.slug));
-  const groups = [...new Set(topics.map(t => t.section))];
+type Topic = { slug: string; name: string; section: string };
+
+export function Sidebar({ topics }: { topics: Topic[] }) {
+  const path = usePathname();
+  const { completed } = useCourseProgress();
+  const list = useRef<HTMLElement>(null);
+  const menu = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const nav = list.current;
+    const active = nav?.querySelector<HTMLElement>("[aria-current]");
+    if (nav && active) {
+      const top = active.offsetTop;
+      if (top < nav.scrollTop || top + active.offsetHeight > nav.scrollTop + nav.clientHeight) {
+        nav.scrollTop = top - nav.clientHeight / 2;
+      }
+    }
+  }, [path]);
+
+  function contents() {
+    return (
+      <>
+        <Link href={coursePath} onClick={() => menu.current?.close()}
+          className="block px-5 pb-1 text-xl font-medium hover:underline">FastAPI Tutorial</Link>
+        {topics.map(({ slug, name, section }, i) => {
+          const href = coursePath + "/" + slug;
+          return (
+            <div key={slug}>
+              {topics[i-1]?.section !== section && <h2 className="px-5 pt-5 pb-1.5 font-semibold">{section}</h2>}
+              <Link href={href} prefetch={false} aria-current={path === href ? "page" : undefined}
+                onClick={() => menu.current?.close()}
+                className="flex items-center justify-between px-5 py-2 text-[15px] hover:bg-black/5 aria-[current]:bg-emerald-700 aria-[current]:text-white lg:py-1">
+                {name}{completed.has(slug) && <span aria-label="Completed">✓</span>}
+              </Link>
+            </div>
+          );
+        })}
+      </>
+    );
+  }
+
   return (
     <>
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-zinc-200 pb-7">
-        <Link href={coursePath + "/" + (next ?? topics[0]).slug}
-          className="rounded-xl bg-teal-800 px-6 py-3 font-semibold text-white hover:bg-teal-900">
-          {!next ? "Review course" : done ? "Resume course" : "Start lesson 1"} →
-        </Link>
-        <div className="min-w-48 flex-1 text-sm font-medium text-slate-600">
-          {done} of {topics.length} complete · {user ? "Saved to your account" : "Guest progress stays in this browser"}
-          <progress aria-label="Course completion" className="mt-2 block h-1.5 w-full accent-teal-700" value={done} max={topics.length} />
-        </div>
-      </div>
-      <div className="mt-9 grid gap-6 md:grid-cols-2">
-        {groups.map((section, group) => (
-          <section key={section} className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white">
-            <h2 className="bg-slate-50 px-5 py-4 text-lg font-bold">
-              <span className="mr-2 text-xs font-bold uppercase tracking-wider text-teal-700">Unit {group+1}</span> {section}
-            </h2>
-            <ol className="divide-y divide-slate-100">
-              {topics.map(({title,slug,section: unit}, i) => unit === section && (
-                <li key={slug}>
-                  <Link prefetch={false} className="group flex items-center gap-3 px-5 py-3.5 text-sm font-medium leading-5 hover:bg-teal-50" href={coursePath + "/" + slug}>
-                    <span className="w-5 shrink-0 font-mono text-xs text-teal-700">{completed.has(slug) ? <span aria-label="Completed">✓</span> : String(i+1).padStart(2,"0")}</span>
-                    {title.replace(/^FastAPI /, "")}
-                    <span aria-hidden className="ml-auto text-slate-400 group-hover:text-teal-700">→</span>
-                  </Link>
-                </li>
-              ))}
-            </ol>
-          </section>
-        ))}
+      <nav ref={list} aria-label="FastAPI lessons"
+        className="sticky top-12 hidden h-[calc(100dvh-3rem)] w-64 shrink-0 overflow-y-auto bg-[#f1f3f4] pt-7 pb-24 lg:block">
+        {contents()}
+      </nav>
+      <div className="bg-[#f1f3f4] lg:hidden">
+        <button onClick={() => menu.current?.showModal()} className="px-4 py-2.5 text-sm font-medium">
+          <span aria-hidden="true" className="mr-2">☰</span>FastAPI lessons
+        </button>
+        <dialog ref={menu} aria-label="FastAPI lessons" className="m-0 h-dvh max-h-none w-72 bg-[#f1f3f4] pb-10 text-slate-900 backdrop:bg-black/40">
+          <form method="dialog" className="sticky top-0 bg-inherit text-right">
+            <button className="px-5 py-3 text-sm font-medium">Close</button>
+          </form>
+          <nav>{contents()}</nav>
+        </dialog>
       </div>
     </>
+  );
+}
+
+export function Start({ slugs }: { slugs: string[] }) {
+  const { completed } = useCourseProgress();
+  const next = slugs.find(slug => !completed.has(slug));
+  return (
+    <Link className="fastapi-button" href={coursePath + "/" + (next ?? slugs[0])}>
+      {!next ? "Review FastAPI" : next === slugs[0] ? "Start learning FastAPI" : "Continue learning"} »
+    </Link>
+  );
+}
+
+export function Exercise({ slug, question, right, wrong, position }: {
+  slug: string; question: string; right: string; wrong: string; position: number;
+}) {
+  const { completed, save, error, saving, loading } = useCourseProgress();
+  const [answer, setAnswer] = useState("");
+  const correct = answer === right;
+  return (
+    <section className="my-8 border-y border-gray-200 py-6">
+      <h2 className="text-2xl font-medium">Exercise</h2>
+      <p className="my-3"><InlineCode text={question} /></p>
+      <div className="flex flex-col items-start gap-2">
+        {(position % 2 ? [wrong, right] : [right, wrong]).map(option => (
+          <button key={option} disabled={loading || saving} aria-pressed={answer === option}
+            className="rounded border border-gray-300 px-4 py-2 text-left hover:bg-gray-50 aria-pressed:border-slate-500 aria-pressed:bg-slate-100"
+            onClick={() => {
+              setAnswer(option);
+              if (option === right) void save(slug);
+            }}><InlineCode text={option} /></button>
+        ))}
+      </div>
+      <div aria-live="polite" className="mt-3">
+        {answer && (correct ? (
+          <p className="font-medium text-emerald-800">Correct! {saving ? "Saving…" : completed.has(slug) && "Lesson complete."}</p>
+        ) : <p>Try again. Review the example above.</p>)}
+        {error && <p>{error} <button className="underline" onClick={() => void save(slug)}>Retry save</button></p>}
+      </div>
+    </section>
   );
 }

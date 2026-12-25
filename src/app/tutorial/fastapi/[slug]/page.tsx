@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import lessons from "../../../../../content/fastapi/lessons.json";
-import responses from "../../../../../content/fastapi/responses.json";
 import { coursePath, courseTitle } from "@/lib/fastapi";
 import { absoluteUrl, buildBreadcrumbJsonLd } from "@/lib/seo";
-import { highlightPython } from "@/lib/highlight-python";
-import { Workshop } from "@/components/fastapi/Workshop";
+import { Example } from "@/components/fastapi/Example";
+import { InlineCode } from "@/components/fastapi/Sample";
+import { Exercise } from "@/components/fastapi/Progress";
 import { courseMetadata } from "../metadata";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -35,7 +35,7 @@ export default async function LessonPage({ params }: Props) {
       name: lesson.title, description: lesson.description, url: absoluteUrl(path),
       position: index+1, isAccessibleForFree: true, inLanguage: "en", learningResourceType: "Tutorial",
       isPartOf: { "@type": "Course", name: courseTitle, url: absoluteUrl(coursePath) },
-      teaches: lesson.task, author: { "@type": "Organization", name: "uByte" },
+      teaches: lesson.name, author: { "@type": "Organization", name: "uByte" },
     },
     buildBreadcrumbJsonLd([
       { name: "Tutorials", path: "/tutorial" }, { name: "FastAPI", path: coursePath },
@@ -43,37 +43,32 @@ export default async function LessonPage({ params }: Props) {
     ]),
   ];
   return (
-    <article className="flex-1 bg-slate-50 text-slate-900">
+    <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g,"\\u003c") }} />
-      <div className="mx-auto max-w-6xl px-4 pb-40 pt-7 sm:px-8">
-        <nav aria-label="Course navigation" className="flex flex-wrap items-center justify-between gap-2 text-sm font-semibold text-teal-800">
-          <Link href={coursePath}>← FastAPI course</Link>
-          <span>Lesson {index+1} of {lessons.length} · {lesson.section}</span>
-        </nav>
-        <header className="my-7">
-          <h1 className="max-w-4xl text-3xl font-black tracking-tight sm:text-4xl">{lesson.title}</h1>
-          <p className="mt-3 max-w-3xl text-base leading-7 text-slate-600">{lesson.description}</p>
-        </header>
-        <Workshop key={slug} lesson={lesson} number={index+1} recordings={responses[slug as keyof typeof responses]}
-          next={next && { slug: next.slug, title: next.title }}>
-          <pre className="max-h-[30rem] overflow-auto whitespace-pre-wrap break-words p-4 text-sm sm:whitespace-pre leading-6"><code dangerouslySetInnerHTML={{ __html: highlightPython(lesson.source) }} /></pre>
-        </Workshop>
-        <section id="explanation" className="mt-8 max-w-3xl scroll-mt-20">
-          <h2 className="text-xl font-bold">How it works</h2>
-          <p className="my-3 leading-7 text-slate-700">{lesson.explanation}</p>
-          <a href={lesson.docs} className="text-sm font-semibold text-teal-800 underline">FastAPI documentation ↗</a>
-          <details className="mt-5 rounded-xl border border-slate-200 bg-white p-4" open={index === 0}>
-            <summary className="cursor-pointer font-semibold">Run this example locally</summary>
-            <p className="my-3 text-sm leading-6">Download main.py into a new folder. In that folder, use a Python 3.12 virtual environment and run the commands below.</p>
-            <pre className="overflow-x-auto whitespace-pre-wrap break-words rounded-lg bg-slate-950 p-4 text-sm leading-6 text-teal-100"><code>{'python -m pip install "fastapi[standard]" pytest\nfastapi dev main.py'}</code></pre>
-            <p className="mt-3 text-sm leading-6">Open <code>http://127.0.0.1:8000/docs</code> to explore HTTP operations. Press Ctrl+C to stop the server. {slug === "websockets" && "For the socket example, connect a WebSocket client to ws://127.0.0.1:8000/echo."}</p>
-          </details>
-        </section>
-        <nav aria-label="Adjacent lessons" className="mt-8 flex flex-wrap justify-between gap-5 border-t border-slate-200 pt-6 text-sm font-semibold text-teal-800">
-          {prev && <Link href={coursePath + "/" + prev.slug}>← {prev.title}</Link>}
-          <Link className="ml-auto" href={next ? coursePath + "/" + next.slug : coursePath}>{next ? next.title : "All lessons"} →</Link>
-        </nav>
-      </div>
-    </article>
+      <h1 className="text-[28px] leading-tight text-balance font-medium tracking-tight sm:text-[40px]">{index === 0 ? "Getting Started with FastAPI" : "FastAPI " + lesson.name}</h1>
+      <nav aria-label="Lesson navigation" className="my-5 flex justify-between border-b border-gray-200 pb-5">
+        <Link className="fastapi-button" href={prev ? coursePath + "/" + prev.slug : coursePath}>‹ Previous</Link>
+        <Link className="fastapi-button" href={next ? coursePath + "/" + next.slug : coursePath}>{next ? "Next ›" : "All lessons"}</Link>
+      </nav>
+      <p><InlineCode text={lesson.intro} /></p>
+      <Example lesson={lesson} />
+      <section className="mt-7">
+        <h2 className="text-2xl font-medium">How it works</h2>
+        {lesson.explanation.split("\n\n").map((text, i) => <p className="mt-3" key={i}><InlineCode text={text} /></p>)}
+        <details className="my-4">
+          <summary className="font-medium text-emerald-800">Run the example on your computer</summary>
+          <p className="my-3">Save the example as <code>main.py</code>. In the same folder, activate a Python 3.12 virtual environment and run these commands.</p>
+          <pre className="overflow-x-auto bg-[#f1f3f4] p-4 text-sm"><code>{'python -m pip install "fastapi[standard]" pytest\nfastapi dev main.py'}</code></pre>
+          <p className="mt-3">{slug === "websockets" ? <>Connect a WebSocket client to <code>ws://127.0.0.1:8000/echo</code>.</> :
+            <>Open <code>http://127.0.0.1:8000/docs</code> in your browser to try the API.</>} Press Ctrl+C to stop the server.</p>
+        </details>
+        <a href={lesson.docs} className="text-base text-emerald-800 underline">FastAPI documentation</a>
+      </section>
+      <Exercise key={slug} slug={slug} question={lesson.question} right={lesson.right} wrong={lesson.wrong} position={index} />
+      <nav aria-label="Adjacent lessons" className="flex items-start justify-between gap-3">
+        <Link className="fastapi-button" href={prev ? coursePath + "/" + prev.slug : coursePath}>‹ Previous</Link>
+        <Link className="fastapi-button text-right" href={next ? coursePath + "/" + next.slug : coursePath}>{next ? next.name + " ›" : "All lessons"}</Link>
+      </nav>
+    </>
   );
 }

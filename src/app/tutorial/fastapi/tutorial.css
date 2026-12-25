@@ -1,0 +1,30 @@
+body:has(.fastapi-tutorial dialog[open]) {
+  overflow: hidden;
+}
+
+.fastapi-tutorial button, .fastapi-tutorial summary {
+  cursor: pointer;
+}
+
+.fastapi-tutorial .fastapi-button {
+  display: inline-block;
+  border-radius: 6px;
+  background: #057857;
+  color: white;
+  padding: 9px 18px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.fastapi-tutorial .fastapi-button:hover {
+  background: #045c44;
+}
+
+.fastapi-tutorial p code {
+  padding: .1em .25em;
+  background: #f1f3f4;
+  color: #ad2441;
+  font-size: .92em;
+  overflow-wrap: anywhere;
+}

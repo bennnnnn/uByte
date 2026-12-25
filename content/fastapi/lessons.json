@@ -1,12 +1,12 @@
 [
   {
     "slug": "getting-started",
-    "section": "First endpoints",
+    "section": "FastAPI Basics",
     "title": "FastAPI Tutorial for Beginners: Your First GET Endpoint",
     "description": "Create a FastAPI app in Python, connect a GET route to a function and see how a Python dictionary becomes a JSON response.",
-    "explanation": "A client asks for a URL using an HTTP method. The decorator above hello registers the pair GET and /. FastAPI calls hello only when both match. Compare the second request, which uses the same path with POST. Its 405 tells you the path exists but that method is unavailable.",
+    "explanation": "`app = FastAPI()` creates the application. The line `@app.get(\"/\")` tells FastAPI to call `hello()` when it receives a `GET` request for `/`.\n\nThe function returns a Python dictionary. FastAPI converts it to JSON and sends it back to the browser.",
     "source": "from fastapi import FastAPI\n\napp = FastAPI()\n\n@app.get(\"/\")\ndef hello():\n    return {\"message\": \"Hello, reader!\"}\n",
-    "task": "Personalize the greeting to say Hello, Ada! Keep the message key.",
+    "task": "Change `Hello, reader!` to `Hello, Ada!`.",
     "before": "Hello, reader!",
     "after": "Hello, Ada!",
     "requests": [
@@ -19,19 +19,21 @@
         "path": "/"
       }
     ],
-    "question": "What selects the function that handles a request?",
-    "right": "The HTTP method and path",
-    "wrong": "The Python function name",
-    "docs": "https://fastapi.tiangolo.com/tutorial/first-steps/"
+    "question": "How does FastAPI choose which function to call?",
+    "right": "By the HTTP method and path",
+    "wrong": "By the Python function name",
+    "docs": "https://fastapi.tiangolo.com/tutorial/first-steps/",
+    "name": "Getting Started",
+    "intro": "Let’s build a small API in Python. When you visit the home page, the app returns a greeting."
   },
   {
     "slug": "swagger-ui-openapi",
-    "section": "First endpoints",
+    "section": "FastAPI Basics",
     "title": "FastAPI Swagger UI, ReDoc and OpenAPI Schema",
     "description": "Explore /docs, /redoc and /openapi.json. Change a FastAPI operation summary and inspect the documentation an API client sees.",
-    "explanation": "Open /docs on a local app to try a request from Swagger UI. ReDoc at /redoc renders a reference from the same OpenAPI document. The first preview shows just the operation summary from that document. Changing it leaves the second request and its JSON data intact.",
+    "explanation": "Both pages use the same API description, called an OpenAPI schema. You can read it at `/openapi.json`.\n\nThe `summary` describes the route in the documentation. Changing it leaves the list returned by `GET /books` unchanged.",
     "source": "from fastapi import FastAPI\n\napp = FastAPI(title=\"Reading list\")\n\n@app.get(\"/books\", summary=\"Books\")\ndef list_books():\n    return [\"Orbit\", \"Drift\"]\n",
-    "task": "Give the GET operation the more descriptive summary List all books.",
+    "task": "Change the summary from `Books` to `List all books`.",
     "before": "summary=\"Books\"",
     "after": "summary=\"List all books\"",
     "requests": [
@@ -48,16 +50,18 @@
     "question": "Which URL returns the machine-readable schema?",
     "right": "/openapi.json",
     "wrong": "/redoc",
-    "docs": "https://fastapi.tiangolo.com/tutorial/metadata/"
+    "docs": "https://fastapi.tiangolo.com/tutorial/metadata/",
+    "name": "API Documentation",
+    "intro": "FastAPI creates documentation from your Python code. Open `/docs` to try an endpoint or `/redoc` to read about it."
   },
   {
     "slug": "path-parameters",
-    "section": "First endpoints",
+    "section": "FastAPI Basics",
     "title": "FastAPI Path Parameters and Integer Validation",
     "description": "Read a book ID from a FastAPI URL, convert it to an integer and interpret the 422 response for an invalid path value.",
-    "explanation": "The path placeholder and function argument share a name. With an int annotation, FastAPI converts 7 before calling the function. An ID like A7 never reaches the return line. Switch to str to support a catalog with letters in its IDs, then compare the JSON types for 7.",
+    "explanation": "The name inside `{book_id}` matches the argument in `read_book()`. The type hint `int` tells FastAPI to convert the text in the URL to an integer.\n\nTry `/books/A7`. Because `A7` cannot be converted to an integer, FastAPI returns `422` before calling your function.",
     "source": "from fastapi import FastAPI\n\napp = FastAPI()\n\n@app.get(\"/books/{book_id}\")\ndef read_book(book_id: int):\n    return {\"id\": book_id}\n",
-    "task": "Accept alphanumeric IDs by changing the type of book_id to str.",
+    "task": "Change the type of `book_id` from `int` to `str` to allow IDs like `A7`.",
     "before": "book_id: int",
     "after": "book_id: str",
     "requests": [
@@ -70,19 +74,22 @@
         "path": "/books/7"
       }
     ],
-    "question": "Where does FastAPI look for book_id?",
+    "question": "Where does FastAPI look for `book_id`?",
     "right": "In the path segment",
     "wrong": "In the JSON body",
-    "docs": "https://fastapi.tiangolo.com/tutorial/path-params/"
+    "docs": "https://fastapi.tiangolo.com/tutorial/path-params/",
+    "name": "Path Parameters",
+    "intro": "A path parameter takes a value from a URL. In `/books/7`, the number `7` identifies the book.",
+    "exampleRequest": 1
   },
   {
     "slug": "route-order",
-    "section": "First endpoints",
+    "section": "FastAPI Basics",
     "title": "FastAPI Route Order: Fixed Paths and Dynamic URLs",
     "description": "See why a dynamic FastAPI path can capture a fixed URL. Put a featured book route before the general book lookup.",
-    "explanation": "FastAPI checks routes in declaration order. A string path parameter accepts the word featured just as easily as orbit. Put the specific route first so it can handle that word. The generic lookup still receives the second request.",
+    "explanation": "Here, `/books/{slug}` accepts any single path segment, including the word `featured`. FastAPI calls `book(\"featured\")` and stops looking.\n\nPut the fixed path first. Then `/books/featured` returns the featured book and `/books/orbit` still uses the general route.",
     "source": "from fastapi import FastAPI\n\napp = FastAPI()\n\n@app.get(\"/books/{slug}\")\ndef book(slug: str):\n    return {\"lookup\": slug}\n\n@app.get(\"/books/featured\")\ndef featured():\n    return {\"pick\": \"Orbit\"}\n",
-    "task": "Move the entire featured route above the book lookup, including its decorator.",
+    "task": "Move `featured()` and its decorator above `book()`.",
     "before": "@app.get(\"/books/{slug}\")\ndef book(slug: str):\n    return {\"lookup\": slug}\n\n@app.get(\"/books/featured\")\ndef featured():\n    return {\"pick\": \"Orbit\"}",
     "after": "@app.get(\"/books/featured\")\ndef featured():\n    return {\"pick\": \"Orbit\"}\n\n@app.get(\"/books/{slug}\")\ndef book(slug: str):\n    return {\"lookup\": slug}",
     "requests": [
@@ -98,16 +105,18 @@
     "question": "Which matching route handles the request?",
     "right": "The first one declared",
     "wrong": "The one with the longest path",
-    "docs": "https://fastapi.tiangolo.com/tutorial/path-params/"
+    "docs": "https://fastapi.tiangolo.com/tutorial/path-params/",
+    "name": "Route Order",
+    "intro": "FastAPI checks routes in the order you write them. What happens if two routes match the same URL?"
   },
   {
     "slug": "query-parameters",
-    "section": "First endpoints",
+    "section": "FastAPI Basics",
     "title": "FastAPI Query Parameters, Filters and Defaults",
     "description": "Filter a reading list with a boolean query parameter. Compare an omitted parameter with an explicit false value in the URL.",
-    "explanation": "Unlike a path parameter, available is absent from the route template. FastAPI reads it after the question mark. The default applies only when the client omits it. A client can always override the default with an explicit value.",
+    "explanation": "FastAPI treats `available` as a query parameter because it isn’t part of the path. The type hint `bool` turns the text `true` or `false` into a Python boolean.\n\nWhen the URL is just `/books`, Python uses the default. A value in the URL overrides that default.",
     "source": "from fastapi import FastAPI\n\napp = FastAPI()\n\n@app.get(\"/books\")\ndef books(available: bool = False):\n    if available:\n        return [\"Orbit\"]\n    return [\"Orbit\", \"Drift\"]\n",
-    "task": "Show available books by default. Keep the explicit filter working.",
+    "task": "Set the default for `available` to `True`.",
     "before": "bool = False",
     "after": "bool = True",
     "requests": [
@@ -120,19 +129,21 @@
         "path": "/books?available=false"
       }
     ],
-    "question": "When is the default used?",
-    "right": "When available is omitted",
-    "wrong": "Whenever available is false",
-    "docs": "https://fastapi.tiangolo.com/tutorial/query-params/"
+    "question": "When does FastAPI use the default value of `available`?",
+    "right": "When the URL omits it",
+    "wrong": "When the URL includes `available=false`",
+    "docs": "https://fastapi.tiangolo.com/tutorial/query-params/",
+    "name": "Query Parameters",
+    "intro": "A query parameter comes after the question mark in a URL. For example, `/books?available=true` asks for available books."
   },
   {
     "slug": "pagination",
-    "section": "First endpoints",
+    "section": "FastAPI Basics",
     "title": "FastAPI Pagination with Query, Offset and Limit",
     "description": "Paginate results using offset and limit. Constrain page sizes with Annotated and Query and check an out-of-range request.",
-    "explanation": "An offset skips rows. A limit caps the number returned. For offset 1 and limit 2, Python slices from position 1 up to, but excluding, position 3. Bounds prevent negative skips and oversized pages. In a database, order rows by a stable key before paginating.",
+    "explanation": "For `offset=1&limit=2`, the slice is `titles[1:3]`. It starts at the second book and stops just before the fourth.\n\n`ge=0` allows zero or more. `le=2` limits the page size to two, so asking for three books returns a validation error.",
     "source": "from typing import Annotated\nfrom fastapi import FastAPI, Query\n\napp = FastAPI()\n\n@app.get(\"/books\")\ndef books(\n    offset: Annotated[int, Query(ge=0)] = 0,\n    limit: Annotated[int, Query(ge=1, le=2)] = 2,\n):\n    titles = [\"Orbit\", \"Drift\", \"Tide\", \"Ice\"]\n    return titles[offset:offset + limit]\n",
-    "task": "Allow pages of up to three books. Keep the default at two.",
+    "task": "Change `le=2` to `le=3`. Leave the default page size at two.",
     "before": "le=2",
     "after": "le=3",
     "requests": [
@@ -145,19 +156,22 @@
         "path": "/books?offset=1&limit=2"
       }
     ],
-    "question": "What does ge=0 mean for offset?",
-    "right": "Zero is allowed",
-    "wrong": "Offset must be positive",
-    "docs": "https://fastapi.tiangolo.com/tutorial/query-params-str-validations/"
+    "question": "What does `ge=0` mean for `offset`?",
+    "right": "It can be zero or greater",
+    "wrong": "It must be greater than zero",
+    "docs": "https://fastapi.tiangolo.com/tutorial/query-params-str-validations/",
+    "name": "Pagination",
+    "intro": "Pagination splits a long list into smaller pages. Use `offset` to skip books and `limit` to choose how many to return.",
+    "exampleRequest": 1
   },
   {
     "slug": "post-request-body",
-    "section": "Inputs and validation",
+    "section": "Request Data",
     "title": "FastAPI POST Request Body with Pydantic Models",
     "description": "Define a JSON request body with a Pydantic model, post a book and distinguish a required field from one with a default.",
-    "explanation": "Book describes the object that must arrive in the request body. FastAPI parses the JSON and supplies a validated Book instance to create. The first request omits pages. Giving that field a default lets old clients keep submitting just a title. This example echoes the model without persisting it.",
+    "explanation": "The `Book` model requires a title and a page count. FastAPI checks the incoming JSON and passes a `Book` object to `create()`.\n\nA request with only a title gets a `422` response. Giving `pages` a default makes that field optional. This example returns the book without storing it.",
     "source": "from fastapi import FastAPI\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\nclass Book(BaseModel):\n    title: str\n    pages: int\n\n@app.post(\"/books\", status_code=201)\ndef create(book: Book):\n    return book\n",
-    "task": "Give pages a default of 0 for books whose length is unknown.",
+    "task": "Give `pages` a default value of `0`.",
     "before": "pages: int",
     "after": "pages: int = 0",
     "requests": [
@@ -177,19 +191,22 @@
         }
       }
     ],
-    "question": "Which field remains required after the edit?",
+    "question": "If `pages` has a default value, which field is still required?",
     "right": "title",
     "wrong": "pages",
-    "docs": "https://fastapi.tiangolo.com/tutorial/body/"
+    "docs": "https://fastapi.tiangolo.com/tutorial/body/",
+    "name": "Request Bodies",
+    "intro": "Use `POST` to send data to an API. A Pydantic model describes the fields FastAPI expects in the JSON body.",
+    "exampleRequest": 1
   },
   {
     "slug": "pydantic-validation",
-    "section": "Inputs and validation",
+    "section": "Request Data",
     "title": "FastAPI Field Validation and 422 Error Responses",
     "description": "Validate book ratings with Pydantic Field. Read the location, input and message in a FastAPI validation error.",
-    "explanation": "A rating of 6 falls outside the original five-point scale. In a validation error, loc identifies the source and field, while msg explains the failed rule. Expanding the upper limit should leave the lower bound in place. Check the second sample to confirm it.",
+    "explanation": "`ge=1` means the rating must be at least 1. `le=5` means it can be at most 5. A rating of 6 fails the second rule.\n\nRead `loc` in the error to find the field. The first entry, `body`, tells you where FastAPI found the value. The `msg` entry explains the problem.",
     "source": "from fastapi import FastAPI\nfrom pydantic import BaseModel, Field\n\napp = FastAPI()\n\nclass Review(BaseModel):\n    rating: int = Field(ge=1, le=5)\n\n@app.post(\"/reviews\")\ndef review(data: Review):\n    return data\n",
-    "task": "Change the rating scale to 1 through 10.",
+    "task": "Raise the maximum rating from `5` to `10`.",
     "before": "le=5",
     "after": "le=10",
     "requests": [
@@ -208,19 +225,21 @@
         }
       }
     ],
-    "question": "What does the first location element body identify?",
-    "right": "The source of invalid data",
-    "wrong": "The name of a database table",
-    "docs": "https://fastapi.tiangolo.com/tutorial/body-fields/"
+    "question": "What does `body` mean in the error location?",
+    "right": "The invalid value came from the request body",
+    "wrong": "A database table is missing",
+    "docs": "https://fastapi.tiangolo.com/tutorial/body-fields/",
+    "name": "Field Validation",
+    "intro": "Use `Field()` to set rules for a value. This example accepts book ratings from 1 to 5."
   },
   {
     "slug": "nested-models",
-    "section": "Inputs and validation",
+    "section": "Request Data",
     "title": "FastAPI Nested JSON Models and Lists with Pydantic",
     "description": "Accept nested author data and lists of tags in a FastAPI request. Inspect how validation locates missing fields inside objects.",
-    "explanation": "An author is a nested object, so it gets its own model. A list annotation checks each tag. A default factory creates a fresh list for each book. Look at the second response to see how FastAPI identifies a missing name inside author.",
+    "explanation": "FastAPI converts the nested object into an `Author`. You can read the name with `data.author.name`. Each book also gets its own list of tags.\n\nIf the author object is empty, the validation error points to `body`, `author` and then `name`.",
     "source": "from fastapi import FastAPI\nfrom pydantic import BaseModel, Field\n\napp = FastAPI()\n\nclass Author(BaseModel):\n    name: str\n\nclass Book(BaseModel):\n    author: Author\n    tags: list[str] = Field(default_factory=list)\n\n@app.post(\"/books\")\ndef book(data: Book):\n    return {\"author\": data.author.name, \"tags\": data.tags}\n",
-    "task": "Return the number of tags instead of the list. Keep the tags key.",
+    "task": "Return `len(data.tags)` under the `tags` key.",
     "before": "\"tags\": data.tags",
     "after": "\"tags\": len(data.tags)",
     "requests": [
@@ -245,19 +264,21 @@
         }
       }
     ],
-    "question": "What type is data.author inside the function?",
+    "question": "What type is `data.author` inside the function?",
     "right": "An Author instance",
     "wrong": "A raw JSON string",
-    "docs": "https://fastapi.tiangolo.com/tutorial/body-nested-models/"
+    "docs": "https://fastapi.tiangolo.com/tutorial/body-nested-models/",
+    "name": "Nested Models",
+    "intro": "A book can contain another object, such as an author. Give each object its own Pydantic model."
   },
   {
     "slug": "headers-and-cookies",
-    "section": "Inputs and validation",
+    "section": "Request Data",
     "title": "FastAPI Headers and Cookies with Annotated",
     "description": "Read an X-Reader header and a theme cookie using FastAPI Header and Cookie. Supply defaults when a browser sends neither.",
-    "explanation": "Header maps the Python name x_reader to the HTTP header X-Reader. Cookie looks for a cookie named theme. Both values come from the client, so use them for preferences here. Anyone can supply a name in a request.",
+    "explanation": "`Header()` maps the Python name `x_reader` to the HTTP header `X-Reader`. `Cookie()` reads a cookie named `theme`.\n\nA missing value uses its default. A client can set both values, so a name supplied this way does not prove who the reader is.",
     "source": "from typing import Annotated\nfrom fastapi import Cookie, FastAPI, Header\n\napp = FastAPI()\n\n@app.get(\"/preferences\")\ndef preferences(\n    x_reader: Annotated[str, Header()] = \"Guest\",\n    theme: Annotated[str, Cookie()] = \"light\",\n):\n    return {\"reader\": x_reader, \"theme\": theme}\n",
-    "task": "Make dark the fallback theme for new readers.",
+    "task": "Change the default theme from `light` to `dark`.",
     "before": "\"light\"",
     "after": "\"dark\"",
     "requests": [
@@ -274,19 +295,21 @@
         }
       }
     ],
-    "question": "Which header supplies x_reader?",
+    "question": "Which header supplies `x_reader`?",
     "right": "X-Reader",
     "wrong": "Reader-Name",
-    "docs": "https://fastapi.tiangolo.com/tutorial/header-params/"
+    "docs": "https://fastapi.tiangolo.com/tutorial/header-params/",
+    "name": "Headers and Cookies",
+    "intro": "A request can carry information outside the URL and body. Here the reader’s name comes from a header and the theme comes from a cookie."
   },
   {
     "slug": "form-data",
-    "section": "Inputs and validation",
+    "section": "Request Data",
     "title": "FastAPI Form Data and URL-Encoded POST Requests",
     "description": "Use Form to accept a browser form submission, validate a title and compare URL-encoded data with a JSON body.",
-    "explanation": "A plain HTML form typically posts application/x-www-form-urlencoded data. A JSON body with the same keys has a different content type and will fail this contract. Form parsing uses python-multipart, included in the local setup below.",
+    "explanation": "A standard form sends data such as `title=Up` using URL encoding. A JSON object with the same key has a different format.\n\nThe title `Up` has two characters. It fails the three-character minimum even when the browser sends the correct format.",
     "source": "from typing import Annotated\nfrom fastapi import FastAPI, Form\n\napp = FastAPI()\n\n@app.post(\"/suggest\")\ndef suggest(title: Annotated[str, Form(min_length=3)]):\n    return {\"suggestion\": title}\n",
-    "task": "Allow titles with two characters.",
+    "task": "Set `min_length` to `2` so the title `Up` is accepted.",
     "before": "min_length=3",
     "after": "min_length=2",
     "requests": [
@@ -305,19 +328,21 @@
         }
       }
     ],
-    "question": "Which input does Form read here?",
+    "question": "Which input does `Form` read here?",
     "right": "URL-encoded fields",
     "wrong": "An application/json body",
-    "docs": "https://fastapi.tiangolo.com/tutorial/request-forms/"
+    "docs": "https://fastapi.tiangolo.com/tutorial/request-forms/",
+    "name": "Form Data",
+    "intro": "Use `Form()` to receive fields from an HTML form. This form sends a single field named `title`."
   },
   {
     "slug": "file-uploads",
-    "section": "Inputs and validation",
+    "section": "Request Data",
     "title": "FastAPI File Uploads with UploadFile and Multipart",
     "description": "Read a multipart file with UploadFile, cap the number of bytes read and return an HTTP 413 response for oversized content.",
-    "explanation": "The request contains a text file in the file field. Read one byte past the limit to distinguish an exact fit from a longer file. That bounds this read only. A deployed service also needs upload size limits before multipart parsing.",
+    "explanation": "The function reads one byte past the limit. If the file has exactly four bytes, it fits. A fifth byte tells us the file is too large.\n\nThe word `Orbit` takes five bytes in UTF-8. The API returns `413` for this file. A deployed app also needs a limit on the incoming upload itself.",
     "source": "from fastapi import FastAPI, HTTPException, UploadFile\n\napp = FastAPI()\n\n@app.post(\"/notes\")\nasync def upload(file: UploadFile):\n    limit = 4\n    content = await file.read(limit + 1)\n    if len(content) > limit:\n        raise HTTPException(413, \"Note too large\")\n    return {\"bytes\": len(content)}\n",
-    "task": "Raise the practice limit to eight bytes.",
+    "task": "Raise the file size limit from `4` to `8` bytes.",
     "before": "limit = 4",
     "after": "limit = 8",
     "requests": [
@@ -335,16 +360,18 @@
     "question": "Why read one extra byte?",
     "right": "To detect a file over the limit",
     "wrong": "To skip the first character",
-    "docs": "https://fastapi.tiangolo.com/tutorial/request-files/"
+    "docs": "https://fastapi.tiangolo.com/tutorial/request-files/",
+    "name": "File Uploads",
+    "intro": "Use `UploadFile` to receive a file from a multipart form. This example accepts a short text note."
   },
   {
     "slug": "response-models",
-    "section": "Write a REST API",
+    "section": "REST API",
     "title": "FastAPI Response Models and Output Filtering",
     "description": "Choose which fields leave your API with response_model. Compare an internal Python dictionary with the public JSON a reader receives.",
-    "explanation": "The service returns a dictionary with three keys. FastAPI validates and serializes it through the public model. Only fields declared on that model appear in the output. This lets you expose a title and page count while keeping an internal note out of both responses.",
+    "explanation": "The function returns three fields. FastAPI checks the result against `PublicBook` and includes only `title` in the JSON.\n\nAdding `pages` to the model exposes the page count. The note stays private because the model still omits it.",
     "source": "from fastapi import FastAPI\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\nclass PublicBook(BaseModel):\n    title: str\n\n@app.get(\"/books/{title}\", response_model=PublicBook)\ndef read(title: str):\n    return {\"title\": title, \"pages\": 96, \"note\": \"draft\"}\n",
-    "task": "Expose pages as an integer on PublicBook. Keep note private.",
+    "task": "Add `pages: int` below `title: str` in `PublicBook`.",
     "before": "    title: str",
     "after": "    title: str\n    pages: int",
     "requests": [
@@ -357,19 +384,21 @@
         "path": "/books/Tide"
       }
     ],
-    "question": "What keeps note out of the response?",
+    "question": "What keeps `note` out of the response?",
     "right": "The declared response model",
     "wrong": "The GET method",
-    "docs": "https://fastapi.tiangolo.com/tutorial/response-model/"
+    "docs": "https://fastapi.tiangolo.com/tutorial/response-model/",
+    "name": "Response Models",
+    "intro": "A response model controls which fields your API sends back. This example keeps an internal note out of the public response."
   },
   {
     "slug": "status-codes",
-    "section": "Write a REST API",
+    "section": "REST API",
     "title": "FastAPI HTTP Status Codes for Creating Resources",
     "description": "Return 201 Created for a successful POST and compare it with a validation error when required JSON data is missing.",
-    "explanation": "The decorator sets the status used when the function returns a regular value. A client can distinguish the creation of a resource from a normal read. A request that fails validation never enters create, so its status is unaffected. Here a dictionary stands in for storage.",
+    "explanation": "The decorator sets the status for a successful request. Here the API adds a book to a dictionary and returns its ID and title.\n\nIf the title is missing, validation fails before `create()` runs. The client still gets `422`.",
     "source": "from fastapi import FastAPI\nfrom pydantic import BaseModel\n\napp = FastAPI()\nbooks = {}\n\nclass Book(BaseModel):\n    title: str\n\n@app.post(\"/books\", status_code=200)\ndef create(book: Book):\n    key = len(books) + 1\n    books[key] = book\n    return {\"id\": key, \"title\": book.title}\n",
-    "task": "Report a successful creation with 201.",
+    "task": "Change the success status from `200` to `201`.",
     "before": "status_code=200",
     "after": "status_code=201",
     "requests": [
@@ -389,16 +418,18 @@
     "question": "What happens to a request with no title?",
     "right": "It still fails validation",
     "wrong": "It creates an empty book",
-    "docs": "https://fastapi.tiangolo.com/tutorial/response-status-code/"
+    "docs": "https://fastapi.tiangolo.com/tutorial/response-status-code/",
+    "name": "HTTP Status Codes",
+    "intro": "A status code tells the client what happened. This route returns `200 OK`. When it creates a book, `201 Created` is more precise."
   },
   {
     "slug": "http-exception",
-    "section": "Write a REST API",
+    "section": "REST API",
     "title": "FastAPI HTTPException and Custom 404 Errors",
     "description": "Raise HTTPException for a missing book and customize the JSON detail field while preserving successful lookups.",
-    "explanation": "The ID 99 is a valid integer, so it passes type validation. Finding that the book does not exist is a separate application decision. Raising an exception exits the function immediately and FastAPI builds the error response. Compare it with the existing ID.",
+    "explanation": "The ID `99` is an integer, but the dictionary only contains book `1`. The lookup fails after FastAPI has checked the type.\n\nRaising the exception stops the function. FastAPI puts your error message in the `detail` field of the JSON response.",
     "source": "from fastapi import FastAPI, HTTPException\n\napp = FastAPI()\nbooks = {1: \"Orbit\"}\n\n@app.get(\"/books/{key}\")\ndef read(key: int):\n    if key not in books:\n        raise HTTPException(404, \"Missing\")\n    return {\"title\": books[key]}\n",
-    "task": "Include the missing ID in the error, as in Book 99 not found.",
+    "task": "Use an f-string to return `Book 99 not found` for ID 99.",
     "before": "\"Missing\"",
     "after": "f\"Book {key} not found\"",
     "requests": [
@@ -411,19 +442,21 @@
         "path": "/books/1"
       }
     ],
-    "question": "Which status fits a valid ID that is absent?",
+    "question": "Which status code tells the client that a book was not found?",
     "right": "404",
     "wrong": "422",
-    "docs": "https://fastapi.tiangolo.com/tutorial/handling-errors/"
+    "docs": "https://fastapi.tiangolo.com/tutorial/handling-errors/",
+    "name": "Handling Errors",
+    "intro": "Use `HTTPException` to stop a request and send an error. A missing book is a good reason to return `404 Not Found`."
   },
   {
     "slug": "put-replace",
-    "section": "Write a REST API",
+    "section": "REST API",
     "title": "FastAPI PUT Requests and Full Resource Replacement",
     "description": "Replace a book using PUT and a Pydantic model. See how an omitted field takes its default when the whole record is replaced.",
-    "explanation": "PUT replaces the record at a known URL. Start with a book marked as read. The first request contains only a title, so the new model supplies its default for read. The second request sends read explicitly. Making read required prevents accidental resets.",
+    "explanation": "The original book has `read=True`. Sending only a new title builds a new `Book` with the default `read=False`.\n\nRemove the default when clients must supply the reading status every time. An incomplete replacement will then fail validation.",
     "source": "from fastapi import FastAPI\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\nclass Book(BaseModel):\n    title: str\n    read: bool = False\n\nbooks = {1: Book(title=\"Orbit\", read=True)}\n\n@app.put(\"/books/1\")\ndef replace(book: Book):\n    books[1] = book\n    return books[1]\n",
-    "task": "Require clients to supply read in every replacement.",
+    "task": "Remove `= False` from the `read` field.",
     "before": "read: bool = False",
     "after": "read: bool",
     "requests": [
@@ -446,16 +479,18 @@
     "question": "What happens when a required field is missing?",
     "right": "The replacement is rejected",
     "wrong": "The previous value is copied",
-    "docs": "https://fastapi.tiangolo.com/tutorial/body-updates/"
+    "docs": "https://fastapi.tiangolo.com/tutorial/body-updates/",
+    "name": "Replacing Data with PUT",
+    "intro": "Use `PUT` to replace an entire record. A field left out of the request can lose its previous value."
   },
   {
     "slug": "patch-partial-updates",
-    "section": "Write a REST API",
+    "section": "REST API",
     "title": "FastAPI PATCH and Pydantic exclude_unset",
     "description": "Update selected book fields using PATCH. Preserve existing values with model_dump(exclude_unset=True) and test an explicit false.",
-    "explanation": "An omitted field and a field sent as false are different. model_dump normally includes default values. Passing exclude_unset=True restricts the update to fields present in the request, even if a client intentionally sends a value equal to its default.",
+    "explanation": "By default, `model_dump()` includes values that came from the model’s defaults. Updating the book with that dictionary can overwrite other fields.\n\nWith `exclude_unset=True`, only fields sent by the client are included. An explicit `false` still counts as a supplied value.",
     "source": "from fastapi import FastAPI\nfrom pydantic import BaseModel\n\napp = FastAPI()\nbook = {\"title\": \"Orbit\", \"read\": True}\n\nclass Changes(BaseModel):\n    title: str = \"Untitled\"\n    read: bool = False\n\n@app.patch(\"/books/1\")\ndef patch(data: Changes):\n    book.update(data.model_dump())\n    return book\n",
-    "task": "Preserve omitted fields by setting exclude_unset=True.",
+    "task": "Pass `exclude_unset=True` to `model_dump()`.",
     "before": "model_dump()",
     "after": "model_dump(exclude_unset=True)",
     "requests": [
@@ -474,19 +509,21 @@
         }
       }
     ],
-    "question": "Does exclude_unset drop an explicitly submitted false?",
-    "right": "No, it keeps the submitted field",
-    "wrong": "Yes, false is always omitted",
-    "docs": "https://fastapi.tiangolo.com/tutorial/body-updates/"
+    "question": "Will `exclude_unset=True` keep `read` if the client sends `false`?",
+    "right": "Yes, the client supplied a value",
+    "wrong": "No, it always skips false values",
+    "docs": "https://fastapi.tiangolo.com/tutorial/body-updates/",
+    "name": "Partial Updates with PATCH",
+    "intro": "Use `PATCH` to update part of a record. Changing a title should leave the reading status alone."
   },
   {
     "slug": "delete-endpoint",
-    "section": "Write a REST API",
+    "section": "REST API",
     "title": "FastAPI DELETE Endpoint and 204 No Content",
     "description": "Remove an item with DELETE and return an empty Response. Distinguish a successful deletion from a missing resource.",
-    "explanation": "The dictionary starts fresh for each recorded request. Calling pop returns the deleted title or None. A successful delete can use 204 when the client needs no document back. An explicit Response lets you return an empty body without encoding Python None as JSON.",
+    "explanation": "`pop()` removes the book and returns its title. If the key is missing, it returns `None` and the handler raises a `404` error.\n\nReturning a `Response` with no content leaves the body empty. Each example request starts with a fresh dictionary.",
     "source": "from fastapi import FastAPI, HTTPException, Response\n\napp = FastAPI()\nbooks = {1: \"Orbit\"}\n\n@app.delete(\"/books/{key}\")\ndef delete(key: int):\n    if books.pop(key, None) is None:\n        raise HTTPException(404, \"Already absent\")\n    return Response(status_code=200)\n",
-    "task": "Use status 204 for an empty successful response.",
+    "task": "Return `204` for a successful deletion.",
     "before": "status_code=200",
     "after": "status_code=204",
     "requests": [
@@ -499,19 +536,21 @@
         "path": "/books/9"
       }
     ],
-    "question": "What body should accompany 204?",
-    "right": "An empty body",
+    "question": "What should the response body contain for `204 No Content`?",
+    "right": "Nothing",
     "wrong": "A JSON success message",
-    "docs": "https://fastapi.tiangolo.com/tutorial/response-status-code/"
+    "docs": "https://fastapi.tiangolo.com/tutorial/response-status-code/",
+    "name": "Deleting Data",
+    "intro": "Use `DELETE` to remove a resource. This example sends an empty response with status `200`. You can use `204 No Content` to make that explicit."
   },
   {
     "slug": "api-router",
-    "section": "Structure and data",
+    "section": "Application Structure",
     "title": "FastAPI APIRouter, Prefixes and Versioned Routes",
     "description": "Group endpoints with APIRouter, apply a shared URL prefix and move a book catalog from version one to version two.",
-    "explanation": "The router owns the relative path /books. include_router adds that path to the app with a shared prefix. A tag groups operations in the docs. Changing the prefix here moves the endpoint. In a gradual migration you could register both versions while older clients update.",
+    "explanation": "The router defines `/books`. The application adds `/v1` when it includes the router, so the public path is `/v1/books`.\n\nThe `Books` tag groups the route in the documentation. Only the prefix changes the URL.",
     "source": "from fastapi import APIRouter, FastAPI\n\napp = FastAPI()\ncatalog = APIRouter(tags=[\"Books\"])\n\n@catalog.get(\"/books\")\ndef list_books():\n    return [\"Orbit\"]\n\napp.include_router(catalog, prefix=\"/v1\")\n",
-    "task": "Move the catalog to /v2.",
+    "task": "Change the prefix to `/v2`.",
     "before": "prefix=\"/v1\"",
     "after": "prefix=\"/v2\"",
     "requests": [
@@ -527,16 +566,19 @@
     "question": "Which setting changes the public URL?",
     "right": "prefix",
     "wrong": "tags",
-    "docs": "https://fastapi.tiangolo.com/tutorial/bigger-applications/"
+    "docs": "https://fastapi.tiangolo.com/tutorial/bigger-applications/",
+    "name": "APIRouter",
+    "intro": "Use `APIRouter` to group related endpoints. A shared prefix lets you move the entire group to a new URL.",
+    "exampleRequest": 1
   },
   {
     "slug": "dependency-injection",
-    "section": "Structure and data",
+    "section": "Application Structure",
     "title": "FastAPI Dependency Injection with Depends",
     "description": "Extract reusable search rules into a FastAPI dependency and use Depends to pass a normalized query to a route.",
-    "explanation": "FastAPI reads q for the dependency, calls clean, then passes the returned value into search. Endpoints can share this normalization without duplicating parameter parsing. A dependency may return an ordinary Python value, including a string.",
+    "explanation": "FastAPI reads `q` from the query string and passes it to `clean()`. The call to `strip()` removes spaces from both ends.\n\nThe returned string becomes the `term` argument in `search()`. Other endpoints can reuse the same function.",
     "source": "from typing import Annotated\nfrom fastapi import Depends, FastAPI\n\napp = FastAPI()\n\ndef clean(q: str):\n    return q.strip()\n\n@app.get(\"/search\")\ndef search(term: Annotated[str, Depends(clean)]):\n    return {\"term\": term}\n",
-    "task": "Normalize mixed case by calling lower after strip.",
+    "task": "Call `lower()` after `strip()` to make the search term lowercase.",
     "before": "q.strip()",
     "after": "q.strip().lower()",
     "requests": [
@@ -549,19 +591,21 @@
         "path": "/search?q=Drift"
       }
     ],
-    "question": "Who calls clean before search runs?",
-    "right": "FastAPI resolves the dependency",
-    "wrong": "The browser runs it",
-    "docs": "https://fastapi.tiangolo.com/tutorial/dependencies/"
+    "question": "Who calls `clean()` before `search()` runs?",
+    "right": "FastAPI",
+    "wrong": "The browser",
+    "docs": "https://fastapi.tiangolo.com/tutorial/dependencies/",
+    "name": "Dependencies",
+    "intro": "A dependency is a function that FastAPI calls for you. Use `Depends()` to share work across endpoints."
   },
   {
     "slug": "async-await",
-    "section": "Structure and data",
+    "section": "Application Structure",
     "title": "FastAPI Async Routes, await and Blocking I/O",
     "description": "Write an async FastAPI endpoint that awaits a catalog lookup. Trace how the returned value flows back to an HTTP response.",
-    "explanation": "await lets another task run while the lookup is suspended. Here sleep(0) yields control without a real network call. Use an async client for real network I/O. A slow synchronous call inside async def still blocks the event loop. A regular def endpoint is useful for synchronous libraries.",
+    "explanation": "`await lookup(key)` pauses the route until the title is ready. Meanwhile the event loop can work on another request.\n\nHere `asyncio.sleep(0)` gives other tasks a turn. A blocking call inside an async function would still hold up the event loop.",
     "source": "import asyncio\nfrom fastapi import FastAPI\n\napp = FastAPI()\n\nasync def lookup(key: int):\n    await asyncio.sleep(0)\n    return {1: \"Orbit\"}.get(key, \"Unknown\")\n\n@app.get(\"/titles/{key}\")\nasync def title(key: int):\n    return {\"title\": await lookup(key)}\n",
-    "task": "Add a second title, Drift, under the integer key 2.",
+    "task": "Add `2: \"Drift\"` to the dictionary in `lookup()`.",
     "before": "{1: \"Orbit\"}",
     "after": "{1: \"Orbit\", 2: \"Drift\"}",
     "requests": [
@@ -574,19 +618,21 @@
         "path": "/titles/1"
       }
     ],
-    "question": "What does await lookup(key) supply here?",
-    "right": "The resolved title",
+    "question": "What does `await lookup(key)` return here?",
+    "right": "A title or the string “Unknown”",
     "wrong": "A background thread",
-    "docs": "https://fastapi.tiangolo.com/async/"
+    "docs": "https://fastapi.tiangolo.com/async/",
+    "name": "Async and Await",
+    "intro": "Use `async def` when a route needs to wait for an asynchronous operation, such as reading from a network service."
   },
   {
     "slug": "sqlite-database",
-    "section": "Structure and data",
+    "section": "Application Structure",
     "title": "FastAPI SQLite Database Queries with Python sqlite3",
     "description": "Use a bound SQL parameter to query a SQLite table from FastAPI. Compare an existing row with a missing book ID.",
-    "explanation": "The in-memory database belongs to one connection. The example creates and seeds it per request to keep each run independent. A real app would initialize the schema separately and keep data on persistent storage. The placeholder sends the ID as a value separate from the SQL text.",
+    "explanation": "The `?` in the SQL statement is a placeholder. The tuple `(key,)` supplies its value separately from the SQL text.\n\nThis example creates a fresh table on each request. To keep changes between requests, use persistent storage and create the table separately.",
     "source": "import sqlite3\nfrom contextlib import closing\nfrom fastapi import FastAPI, HTTPException\n\napp = FastAPI()\n\n@app.get(\"/books/{key}\")\ndef find(key: int):\n    with closing(sqlite3.connect(\":memory:\")) as db:\n        db.execute(\"CREATE TABLE books(id INTEGER, title TEXT)\")\n        db.execute(\"INSERT INTO books VALUES (1, 'Orbit')\")\n        row = db.execute(\n            \"SELECT title FROM books WHERE id = ?\", (key,)\n        ).fetchone()\n    if row is None:\n        raise HTTPException(404, \"Missing book\")\n    return {\"title\": row[0]}\n",
-    "task": "Seed the table with Drift at ID 2 as well as Orbit.",
+    "task": "Add `(2, 'Drift')` to the INSERT statement after the first row.",
     "before": "(1, 'Orbit')",
     "after": "(1, 'Orbit'), (2, 'Drift')",
     "requests": [
@@ -599,19 +645,22 @@
         "path": "/books/1"
       }
     ],
-    "question": "Why is the comma in (key,) important?",
+    "question": "Why is the comma in `(key,)` important?",
     "right": "It creates a one-element tuple",
     "wrong": "It commits the transaction",
-    "docs": "https://fastapi.tiangolo.com/tutorial/sql-databases/"
+    "docs": "https://fastapi.tiangolo.com/tutorial/sql-databases/",
+    "name": "SQLite Queries",
+    "intro": "Use Python’s `sqlite3` module to look up a book by ID. This example creates a small database in memory.",
+    "exampleRequest": 1
   },
   {
     "slug": "yield-dependencies",
-    "section": "Structure and data",
+    "section": "Application Structure",
     "title": "FastAPI Dependencies with yield and Cleanup",
     "description": "Share a request-scoped resource through a yield dependency. Trace setup, endpoint access and cleanup with a small text catalog.",
-    "explanation": "A dependency can pause at yield and give the endpoint a resource. When its scope ends, the with block closes the stream, including when the handler raises. Use the same pattern to manage a database session. The preview captures the response, so the cleanup itself is visible only in the code.",
+    "explanation": "At `yield stream`, the dependency pauses inside the `with` block. The endpoint can read the stream while it is open.\n\nWhen the dependency finishes, the block closes the stream. The same pattern works for a database session.",
     "source": "from io import StringIO\nfrom fastapi import Depends, FastAPI\n\napp = FastAPI()\n\ndef catalog():\n    with StringIO(\"Orbit\\nDrift\") as stream:\n        yield stream\n\n@app.get(\"/books\")\ndef titles(stream: StringIO = Depends(catalog)):\n    return stream.read().splitlines()\n",
-    "task": "Sort the returned titles alphabetically.",
+    "task": "Wrap `stream.read().splitlines()` in `sorted()`.",
     "before": "return stream.read().splitlines()",
     "after": "return sorted(stream.read().splitlines())",
     "requests": [
@@ -627,16 +676,18 @@
     "question": "What keeps the stream open during the handler?",
     "right": "The dependency pauses at yield",
     "wrong": "StringIO stays open after the with block",
-    "docs": "https://fastapi.tiangolo.com/tutorial/dependencies/dependencies-with-yield/"
+    "docs": "https://fastapi.tiangolo.com/tutorial/dependencies/dependencies-with-yield/",
+    "name": "Dependencies with yield",
+    "intro": "A dependency can open a resource, lend it to a route and close it when the work is done."
   },
   {
     "slug": "lifespan",
-    "section": "Structure and data",
+    "section": "Application Structure",
     "title": "FastAPI Lifespan Events and Application State",
     "description": "Load shared catalog data at startup, use app.state during requests and clean up resources on shutdown with a lifespan context.",
-    "explanation": "The code before yield runs as the application starts. The endpoint reads the prepared catalog instead of rebuilding it on each call. The cleanup runs on shutdown. Each worker has its own memory, so this pattern fits a read-only cache rather than a shared source of truth.",
+    "explanation": "The code before `yield` loads a list into `app.state.books`. Each request reads from that list. The code after `yield` clears it at shutdown.\n\nEach worker has its own memory. A list like this works for a small cache, but workers need shared storage to see each other’s changes.",
     "source": "from contextlib import asynccontextmanager\nfrom fastapi import FastAPI\n\n@asynccontextmanager\nasync def lifespan(app: FastAPI):\n    app.state.books = [\"Orbit\"]\n    yield\n    app.state.books.clear()\n\napp = FastAPI(lifespan=lifespan)\n\n@app.get(\"/catalog\")\ndef catalog(limit: int = 2):\n    return app.state.books[:limit]\n",
-    "task": "Load Drift after Orbit when the application starts.",
+    "task": "Add `\"Drift\"` after `\"Orbit\"` in the startup list.",
     "before": "[\"Orbit\"]",
     "after": "[\"Orbit\", \"Drift\"]",
     "requests": [
@@ -649,19 +700,21 @@
         "path": "/catalog?limit=1"
       }
     ],
-    "question": "When does the code before yield run?",
+    "question": "When does the code before `yield` run?",
     "right": "At application startup",
     "wrong": "Once per query parameter",
-    "docs": "https://fastapi.tiangolo.com/advanced/events/"
+    "docs": "https://fastapi.tiangolo.com/advanced/events/",
+    "name": "Application Lifespan",
+    "intro": "Use a lifespan function to prepare shared resources at startup and release them at shutdown."
   },
   {
     "slug": "bearer-authentication",
-    "section": "Identity and browser clients",
+    "section": "Security and Middleware",
     "title": "FastAPI Bearer Token Authentication with HTTPBearer",
     "description": "Read an Authorization header with HTTPBearer. Compare missing credentials with a recognized classroom token and a protected response.",
-    "explanation": "HTTPBearer parses the scheme and token. The role dependency checks a fixed classroom lookup before returning a role. These public values are for practice only. Production APIs need a trusted identity provider or a proper token verifier with expiry checks. Never paste a real credential into the editor.",
+    "explanation": "`HTTPBearer` extracts the token. The `role()` function checks whether it appears in the example dictionary. A missing or unknown token gets a `401` response.\n\nThe tokens here are public examples. Use a trusted verifier in a real application and keep real credentials out of this editor.",
     "source": "from fastapi import Depends, FastAPI, HTTPException\nfrom fastapi.security import HTTPBearer\n\napp = FastAPI()\nbearer = HTTPBearer()\n\n# Public classroom fixtures only\ntokens = {\"demo-reader\": \"reader\", \"demo-editor\": \"editor\"}\n\ndef role(credentials=Depends(bearer)):\n    value = tokens.get(credentials.credentials)\n    if value is None:\n        raise HTTPException(401, \"Invalid token\",\n                            headers={\"WWW-Authenticate\": \"Bearer\"})\n    return value\n\n@app.get(\"/me\")\ndef me(value: str = Depends(role)):\n    return {\"role\": value}\n",
-    "task": "Change the demo-reader role to member in the fixture.",
+    "task": "Change the role for `demo-reader` from `reader` to `member`.",
     "before": "\": \"reader\"",
     "after": "\": \"member\"",
     "requests": [
@@ -680,16 +733,18 @@
     "question": "Does parsing a Bearer header prove the token is valid?",
     "right": "No, the token needs verification",
     "wrong": "Yes, the prefix proves identity",
-    "docs": "https://fastapi.tiangolo.com/tutorial/security/first-steps/"
+    "docs": "https://fastapi.tiangolo.com/tutorial/security/first-steps/",
+    "name": "Bearer Authentication",
+    "intro": "A bearer token is a credential sent in the `Authorization` header. FastAPI can read it with `HTTPBearer`."
   },
   {
     "slug": "authorization",
-    "section": "Identity and browser clients",
+    "section": "Security and Middleware",
     "title": "FastAPI Role-Based Authorization with Dependencies",
     "description": "Protect an editor route with a permission check. Compare a 403 Forbidden response for a reader with a successful editor request.",
-    "explanation": "Authentication identifies the caller. Authorization decides what that identity may do. Both sample clients have a recognized practice token. Only one has the editor role. A dependency can enforce that policy before the handler runs. Use a real verified identity source outside this exercise.",
+    "explanation": "Both sample tokens identify a user. Only the editor may read drafts. The dependency checks the role before the route runs.\n\nA reader with a recognized token gets `403 Forbidden`. Use verified identities in a real application.",
     "source": "from fastapi import Depends, FastAPI, HTTPException\nfrom fastapi.security import HTTPBearer\n\napp = FastAPI()\nbearer = HTTPBearer()\n\n# Public classroom fixtures only\ntokens = {\"demo-reader\": \"reader\", \"demo-editor\": \"editor\"}\n\ndef role(credentials=Depends(bearer)):\n    value = tokens.get(credentials.credentials)\n    if value is None:\n        raise HTTPException(401, \"Invalid token\",\n                            headers={\"WWW-Authenticate\": \"Bearer\"})\n    return value\n\ndef require_editor(value: str = Depends(role)):\n    if value != \"editor\":\n        raise HTTPException(403, \"Denied\")\n\n@app.get(\"/drafts\", dependencies=[Depends(require_editor)])\ndef drafts():\n    return [\"Tide\"]\n",
-    "task": "Explain the missing permission by returning Editor access required.",
+    "task": "Replace `Denied` with `Editor access required`.",
     "before": "\"Denied\"",
     "after": "\"Editor access required\"",
     "requests": [
@@ -708,19 +763,21 @@
         }
       }
     ],
-    "question": "Which status describes a known caller without permission?",
+    "question": "Which status code means the user is signed in but lacks permission?",
     "right": "403",
     "wrong": "201",
-    "docs": "https://fastapi.tiangolo.com/tutorial/dependencies/dependencies-in-path-operation-decorators/"
+    "docs": "https://fastapi.tiangolo.com/tutorial/dependencies/dependencies-in-path-operation-decorators/",
+    "name": "Authorization",
+    "intro": "Authentication tells you who is making a request. Authorization determines what that person can do."
   },
   {
     "slug": "middleware",
-    "section": "Identity and browser clients",
+    "section": "Security and Middleware",
     "title": "FastAPI Middleware and Custom Response Headers",
     "description": "Use HTTP middleware to add a response header after each route runs. Check headers on a successful request and a missing path.",
-    "explanation": "Middleware wraps the application. await call_next(request) passes control to the handler and returns its response. Add the header before returning that response. Compare the second sample to see that an ordinary 404 also travels back through the middleware.",
+    "explanation": "`await call_next(request)` passes the request to the application. When the response comes back, the middleware adds `X-Catalog`.\n\nEven a request for `/missing` gets the header on its `404` response.",
     "source": "from fastapi import FastAPI, Request\n\napp = FastAPI()\n\n@app.middleware(\"http\")\nasync def version(request: Request, call_next):\n    response = await call_next(request)\n    response.headers[\"X-Catalog\"] = \"v1\"\n    return response\n\n@app.get(\"/books\")\ndef books():\n    return [\"Orbit\"]\n",
-    "task": "Set the X-Catalog response header to v2.",
+    "task": "Change the value of `X-Catalog` to `v2`.",
     "before": "\"v1\"",
     "after": "\"v2\"",
     "requests": [
@@ -733,19 +790,21 @@
         "path": "/missing"
       }
     ],
-    "question": "When is X-Catalog added in this example?",
+    "question": "When is `X-Catalog` added in this example?",
     "right": "After call_next returns",
     "wrong": "Before the route runs",
-    "docs": "https://fastapi.tiangolo.com/tutorial/middleware/"
+    "docs": "https://fastapi.tiangolo.com/tutorial/middleware/",
+    "name": "Middleware",
+    "intro": "Middleware runs around a request. You can use it to add a header to every response."
   },
   {
     "slug": "cors",
-    "section": "Identity and browser clients",
+    "section": "Security and Middleware",
     "title": "FastAPI CORS Setup and Browser Preflight Requests",
     "description": "Configure CORSMiddleware with allowed origins and inspect OPTIONS preflight responses for two browser clients.",
-    "explanation": "An origin includes the scheme, host and port. Browsers can send OPTIONS before the real request to check cross-origin permissions. The allowed origin receives an Access-Control-Allow-Origin header. CORS governs what browser scripts can read. Endpoints still need their own access checks.",
+    "explanation": "An origin includes a scheme, host and port. A browser can send an `OPTIONS` request first to check whether an origin and method are allowed.\n\nHere the reader site is allowed, but the desk site is missing from the list. The API still needs its own permission checks.",
     "source": "from fastapi import FastAPI\nfrom fastapi.middleware.cors import CORSMiddleware\n\napp = FastAPI()\napp.add_middleware(\n    CORSMiddleware,\n    allow_origins=[\"https://reader.example\"],\n    allow_methods=[\"GET\"],\n)\n\n@app.get(\"/books\")\ndef books():\n    return [\"Orbit\"]\n",
-    "task": "Add https://desk.example to the allowed origins and keep the reader site.",
+    "task": "Add `https://desk.example` to `allow_origins` and keep the reader site.",
     "before": "[\"https://reader.example\"]",
     "after": "[\"https://reader.example\", \"https://desk.example\"]",
     "requests": [
@@ -769,16 +828,18 @@
     "question": "Which HTTP method does a preflight use?",
     "right": "OPTIONS",
     "wrong": "PATCH",
-    "docs": "https://fastapi.tiangolo.com/tutorial/cors/"
+    "docs": "https://fastapi.tiangolo.com/tutorial/cors/",
+    "name": "CORS",
+    "intro": "Cross-Origin Resource Sharing (CORS) tells a browser which websites may read responses from your API."
   },
   {
     "slug": "background-tasks",
-    "section": "Identity and browser clients",
+    "section": "Security and Middleware",
     "title": "FastAPI BackgroundTasks and 202 Accepted",
     "description": "Queue a small follow-up task after a response. Return a receipt for an accepted request without waiting for the task result.",
-    "explanation": "add_task receives the function itself and its arguments. FastAPI runs this work after sending the response. The preview shows the receipt, while the print goes to a local server console. For important work that must survive a restart, use a durable queue and a separate worker.",
+    "explanation": "Pass the function and its arguments to `add_task()`. The client receives `202 Accepted` while the job writes the number of books to the server log.\n\nThe response confirms that the request was accepted. For jobs that must survive a restart, use a durable queue.",
     "source": "from fastapi import BackgroundTasks, FastAPI\n\napp = FastAPI()\n\ndef log_import(count: int):\n    print(\"Import size\", count)\n\n@app.post(\"/imports\", status_code=202)\ndef submit(titles: list[str], tasks: BackgroundTasks):\n    tasks.add_task(log_import, len(titles))\n    return {\"queued\": True}\n",
-    "task": "Return the number of submitted titles in the queued field.",
+    "task": "Replace `True` with `len(titles)` to report the number of books.",
     "before": "\"queued\": True",
     "after": "\"queued\": len(titles)",
     "requests": [
@@ -796,19 +857,21 @@
         "json": []
       }
     ],
-    "question": "What does 202 tell the client?",
-    "right": "The request was accepted",
+    "question": "What does `202 Accepted` mean?",
+    "right": "The server received the job for processing",
     "wrong": "Every background job finished",
-    "docs": "https://fastapi.tiangolo.com/tutorial/background-tasks/"
+    "docs": "https://fastapi.tiangolo.com/tutorial/background-tasks/",
+    "name": "Background Tasks",
+    "intro": "Use `BackgroundTasks` for small jobs that can run after the API sends a response."
   },
   {
     "slug": "streaming-response",
-    "section": "Identity and browser clients",
+    "section": "Security and Middleware",
     "title": "FastAPI StreamingResponse with Python Generators",
     "description": "Stream a reading list as plain text with a Python generator. Compare a full export with a filtered export.",
-    "explanation": "Each yield provides a piece of the response to StreamingResponse. The server can send pieces without first assembling a large string. Network buffering may combine pieces. The recorded body shown here is the final text, so it does not measure timing or chunk boundaries.",
+    "explanation": "Each `yield` produces one title and a newline. `StreamingResponse` reads those pieces from the generator.\n\nThe output shows the full text after all the pieces arrive. A client can filter the export with `?prefix=D`.",
     "source": "from fastapi import FastAPI\nfrom fastapi.responses import StreamingResponse\n\napp = FastAPI()\n\ndef lines(prefix: str):\n    for title in [\"Orbit\", \"Drift\"]:\n        if title.startswith(prefix):\n            yield title + \"\\n\"\n\n@app.get(\"/export\")\ndef export(prefix: str = \"\"):\n    return StreamingResponse(lines(prefix), media_type=\"text/plain\")\n",
-    "task": "Export each title in uppercase.",
+    "task": "Call `upper()` on the title before yielding it.",
     "before": "yield title +",
     "after": "yield title.upper() +",
     "requests": [
@@ -824,16 +887,18 @@
     "question": "What supplies each piece of the response?",
     "right": "A yield in the generator",
     "wrong": "A new browser request",
-    "docs": "https://fastapi.tiangolo.com/advanced/custom-response/"
+    "docs": "https://fastapi.tiangolo.com/advanced/custom-response/",
+    "name": "Streaming Responses",
+    "intro": "A streaming response sends data in pieces. You can start sending a long list before you’ve built the entire response."
   },
   {
     "slug": "websockets",
-    "section": "Testing and delivery",
+    "section": "Testing and Deployment",
     "title": "FastAPI WebSockets with send_text and receive_text",
     "description": "Accept a WebSocket connection, read one message and send a reply. Inspect two recorded exchanges without a running socket server.",
-    "explanation": "A WebSocket stays open for messages in both directions. This endpoint accepts a connection, replies once and closes it. A chat room would usually keep reading in a loop and handle disconnects. A message frame has no ordinary HTTP response status, so the preview shows the returned text.",
+    "explanation": "First the server accepts the connection. Then `receive_text()` waits for a message and `send_text()` sends a reply.\n\nThe example closes the connection after one reply. A chat application would usually read messages in a loop and handle disconnects.",
     "source": "from fastapi import FastAPI, WebSocket\n\napp = FastAPI()\n\n@app.websocket(\"/echo\")\nasync def echo(socket: WebSocket):\n    await socket.accept()\n    text = await socket.receive_text()\n    await socket.send_text(text)\n    await socket.close()\n",
-    "task": "Send the received message in uppercase.",
+    "task": "Send `text.upper()` instead of `text`.",
     "before": "send_text(text)",
     "after": "send_text(text.upper())",
     "requests": [
@@ -851,16 +916,18 @@
     "question": "What must happen before receiving text?",
     "right": "Accept the connection",
     "wrong": "Return a JSON response",
-    "docs": "https://fastapi.tiangolo.com/advanced/websockets/"
+    "docs": "https://fastapi.tiangolo.com/advanced/websockets/",
+    "name": "WebSockets",
+    "intro": "A WebSocket lets a client and server exchange messages over one connection. This example echoes a message."
   },
   {
     "slug": "settings",
-    "section": "Testing and delivery",
+    "section": "Testing and Deployment",
     "title": "FastAPI Environment Variables and Configuration",
     "description": "Read a Python environment variable at startup and set a fallback value. Keep configuration separate from request parameters.",
-    "explanation": "The process environment supplies CATALOG_LABEL when the module loads. The recorded application starts without that variable. A query parameter with the same spelling cannot change the server environment. Only expose public settings, and keep secrets out of responses and logs.",
+    "explanation": "When the module loads, Python looks for `CATALOG_LABEL`. If the variable is missing, it uses the default name.\n\nPutting `CATALOG_LABEL` in the URL does not change the server’s environment. Only return settings that are safe to share.",
     "source": "import os\nfrom fastapi import FastAPI\n\napp = FastAPI()\nlabel = os.getenv(\"CATALOG_LABEL\", \"Reading list\")\n\n@app.get(\"/info\")\ndef info():\n    return {\"name\": label}\n",
-    "task": "Use Library as the default name when the variable is absent.",
+    "task": "Change the default name to `Library`.",
     "before": "\"Reading list\"",
     "after": "\"Library\"",
     "requests": [
@@ -873,19 +940,21 @@
         "path": "/info?CATALOG_LABEL=Guest"
       }
     ],
-    "question": "When is label assigned?",
+    "question": "When is `label` assigned?",
     "right": "When the module loads",
     "wrong": "After each request",
-    "docs": "https://fastapi.tiangolo.com/advanced/settings/"
+    "docs": "https://fastapi.tiangolo.com/advanced/settings/",
+    "name": "Environment Variables",
+    "intro": "Read a setting from the environment with `os.getenv()`. This lets you change configuration without rewriting the route."
   },
   {
     "slug": "testing-testclient",
-    "section": "Testing and delivery",
+    "section": "Testing and Deployment",
     "title": "FastAPI Testing with TestClient and pytest",
     "description": "Test a FastAPI route without starting Uvicorn. Assert a status and JSON value using TestClient and run the test with pytest.",
-    "explanation": "TestClient sends a request directly to the ASGI app in the same process. It also works for async handlers. The function below is a real pytest test. Save the file as main.py and run python -m pytest main.py. Keep the assertion in sync with the API contract.",
+    "explanation": "The first assertion checks the HTTP status. The second checks the value of `count` in the response body.\n\nSave this example as `main.py`. Run `python -m pytest main.py` to execute `test_count()`.",
     "source": "from fastapi import FastAPI\nfrom fastapi.testclient import TestClient\n\napp = FastAPI()\n\n@app.get(\"/count\")\ndef count():\n    return {\"count\": 2}\n\ndef test_count():\n    with TestClient(app) as client:\n        response = client.get(\"/count\")\n        assert response.status_code == 200\n        assert response.json()[\"count\"] == 2\n",
-    "task": "Change both the returned count and the expected value to 3.",
+    "task": "Change the count to `3` in both the response and the second assertion.",
     "before": "\"count\": 2",
     "after": "\"count\": 3",
     "requests": [
@@ -898,23 +967,25 @@
         "path": "/counts"
       }
     ],
-    "question": "Which command discovers test_count in main.py?",
+    "question": "Which command runs `test_count()` in `main.py`?",
     "right": "python -m pytest main.py",
     "wrong": "fastapi dev main.py",
     "docs": "https://fastapi.tiangolo.com/tutorial/testing/",
     "secondEdit": [
       "== 2\n",
       "== 3\n"
-    ]
+    ],
+    "name": "Testing with TestClient",
+    "intro": "Use `TestClient` to send a request to a FastAPI app from a Python test. You don’t need to start a server."
   },
   {
     "slug": "dependency-overrides",
-    "section": "Testing and delivery",
+    "section": "Testing and Deployment",
     "title": "FastAPI Dependency Overrides for Isolated Tests",
     "description": "Replace a FastAPI dependency with a predictable fixture using dependency_overrides. Test an endpoint without calling an external service.",
-    "explanation": "Map the original callable to a replacement callable. FastAPI invokes the substitute during request handling. Here the application is a dedicated test app. For a shared test suite, install the override in a fixture and restore the original mapping in its cleanup block.",
+    "explanation": "Use the original function as the key in `app.dependency_overrides`. Its value is the replacement function. Here `sample` returns two books.\n\nRemoving the override restores the original catalog. In a test suite, remove overrides after each test so they don’t affect later tests.",
     "source": "from fastapi import Depends, FastAPI\n\napp = FastAPI()\n\ndef catalog():\n    return [\"Orbit\"]\n\ndef sample():\n    return [\"Ice\", \"Tide\"]\n\n@app.get(\"/books\")\ndef books(items: list[str] = Depends(catalog)):\n    return items\n\napp.dependency_overrides[catalog] = sample\n",
-    "task": "Remove the override so the route uses the original catalog.",
+    "task": "Delete the last line to use the original catalog.",
     "before": "app.dependency_overrides[catalog] = sample",
     "after": "",
     "requests": [
@@ -930,16 +1001,18 @@
     "question": "What is the dictionary key in an override?",
     "right": "The original dependency function",
     "wrong": "The route URL",
-    "docs": "https://fastapi.tiangolo.com/advanced/testing-dependencies/"
+    "docs": "https://fastapi.tiangolo.com/advanced/testing-dependencies/",
+    "name": "Dependency Overrides",
+    "intro": "During a test, replace a dependency with a function that returns predictable data."
   },
   {
     "slug": "deployment-health-checks",
-    "section": "Testing and delivery",
+    "section": "Testing and Deployment",
     "title": "FastAPI Deployment with Uvicorn and Health Checks",
     "description": "Plan a FastAPI deployment using an ASGI server, a readiness check and a separate liveness endpoint. Inspect HTTP 503 and 200.",
-    "explanation": "Save the application as main.py. Run python -m uvicorn main:app locally to import app from main. In production, use a process supervisor, configure HTTPS and observe errors and restarts. A liveness probe asks whether the process responds. Readiness asks whether it can serve traffic. Replace this demo flag with a check of required resources.",
+    "explanation": "Here `/live` succeeds immediately. Until the catalog loads, `/ready` responds with `503` so a load balancer can wait before sending traffic.\n\nRun `python -m uvicorn main:app` locally to serve `app` from `main.py`. In production, check the actual resources your service needs and use HTTPS.",
     "source": "from fastapi import FastAPI, HTTPException\n\napp = FastAPI()\ncatalog_loaded = False\n\n@app.get(\"/live\")\ndef live():\n    return {\"alive\": True}\n\n@app.get(\"/ready\")\ndef ready():\n    if not catalog_loaded:\n        raise HTTPException(503, \"Catalog starting\")\n    return {\"ready\": True}\n",
-    "task": "Simulate a completed startup by setting catalog_loaded to True.",
+    "task": "Set `catalog_loaded` to `True` to simulate a ready service.",
     "before": "catalog_loaded = False",
     "after": "catalog_loaded = True",
     "requests": [
@@ -952,19 +1025,21 @@
         "path": "/live"
       }
     ],
-    "question": "Which probe should block traffic during initialization?",
+    "question": "Which check tells the load balancer when the app can serve traffic?",
     "right": "Readiness",
     "wrong": "Liveness",
-    "docs": "https://fastapi.tiangolo.com/deployment/manually/"
+    "docs": "https://fastapi.tiangolo.com/deployment/manually/",
+    "name": "Health Checks",
+    "intro": "A liveness check asks whether the process responds. A readiness check asks whether it can serve traffic."
   },
   {
     "slug": "reading-list-project",
-    "section": "Testing and delivery",
+    "section": "Testing and Deployment",
     "title": "FastAPI CRUD Project: Build a Reading List API",
     "description": "Combine typed routes, Pydantic validation, error handling and tests in a working reading list API with create, read, update and delete.",
-    "explanation": "Try creating two books with the same title. The first sample posts a title already in the catalog. Make the API reject that duplicate with 409 while allowing the second sample. Download the app to use /docs for the full sequence. Create a book, fetch its ID, mark it read, delete it and confirm the next lookup returns 404. The in-memory store resets on restart and is only for practice.",
+    "explanation": "Start with `POST /books` and add Drift. Use the ID in the response to fetch it, send a `PATCH` with `{\"read\": true}`, then delete it. A second lookup should return `404`.\n\nThe app starts with Orbit in memory. Try adding it again. Add a check so that a duplicate returns `409`, while a new title still returns `201`. Restarting the app resets the list.",
     "source": "from fastapi import FastAPI, HTTPException, Response\nfrom pydantic import BaseModel, Field\n\napp = FastAPI()\nbooks = {1: {\"title\": \"Orbit\", \"read\": False}}\n\nclass Book(BaseModel):\n    title: str = Field(min_length=1)\n    read: bool = False\n\nclass Progress(BaseModel):\n    read: bool\n\n@app.get(\"/books\")\nasync def list_books():\n    return books\n\n@app.get(\"/books/{key}\")\nasync def get_book(key: int):\n    if key not in books:\n        raise HTTPException(404, \"Missing book\")\n    return books[key]\n\n@app.post(\"/books\", status_code=201)\nasync def create(book: Book):\n    # Check duplicates here\n    key = max(books, default=0) + 1\n    books[key] = book.model_dump()\n    return {\"id\": key, **books[key]}\n\n@app.patch(\"/books/{key}\")\nasync def update(key: int, data: Progress):\n    book = await get_book(key)\n    book[\"read\"] = data.read\n    return book\n\n@app.delete(\"/books/{key}\")\nasync def delete(key: int):\n    await get_book(key)\n    del books[key]\n    return Response(status_code=204)\n",
-    "task": "Replace the comment with a duplicate-title check using any. Raise HTTPException(409, \"Duplicate title\") on a match.",
+    "task": "Use `any()` to check the existing titles. Raise `HTTPException(409, \"Duplicate title\")` if the title already exists.",
     "before": "    # Check duplicates here",
     "after": "    if any(b[\"title\"] == book.title for b in books.values()):\n        raise HTTPException(409, \"Duplicate title\")",
     "requests": [
@@ -983,9 +1058,12 @@
         }
       }
     ],
-    "question": "Which case should keep returning 201?",
-    "right": "A title the catalog does not contain",
-    "wrong": "A duplicate title",
-    "docs": "https://fastapi.tiangolo.com/tutorial/testing/"
+    "question": "Which request should return `201 Created` after you add the duplicate check?",
+    "right": "Adding a new title",
+    "wrong": "Adding a title that already exists",
+    "docs": "https://fastapi.tiangolo.com/tutorial/testing/",
+    "name": "Reading List Project",
+    "intro": "Build a reading list API. You’ll add a book, look it up, mark it as read and delete it.",
+    "exampleRequest": 1
   }
 ]
